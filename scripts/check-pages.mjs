@@ -3,23 +3,26 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { start, watch } from './check-lib.mjs';
+import { all, start, watch } from './check-lib.mjs';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const site = ['/', '/destinations', '/destinations?type=region', '/destinations?type=global', '/destinations/thailand', '/destinations/asia', '/destinations/global', '/plans/thailand-5gb-30d', '/plans/india-unlimited-7d', '/plans/india-5gb-30d-calls', '/compare', '/devices', '/checkout/thailand-5gb-30d', '/checkout/india-3gb-15d?topup=SR-DEMO', '/pay/none', '/orders/SR-DEMO', '/orders/SR-DEMO/top-up', '/track', '/sign-in', '/account', '/help', '/help/install', '/contact', '/about', '/blog', '/blog/how-much-data', '/policies/terms', '/policies/privacy', '/policies/refunds', '/policies/cookies', '/policies/payments', '/policies/usage'];
 const extra = ['/compare?place=india', '/sign-in?new=1'], forms = ['/sign-in?reset=1', '/reset-password', '/reset-password?expired=1'];
+const ops = ['/', '/orders', '/orders/SR-26412', '/orders/SR-26411', '/orders/SR-26406', '/fulfilment', '/transfers', '/refunds', '/suppliers', '/catalogue', '/pricing', '/customers', '/payments', '/promotions', '/support', '/reports', '/staff', '/audit'];
+const cms = ['/', '/content/how-much-data', '/content/refunds', '/homepage', '/destinations', '/faqs', '/testimonials', '/media', '/seo', '/schedule', '/revisions'];
 const routes = {
   index: ['/'],
   'concept-a': site,
   ...Object.fromEntries([...'bcdefghi'].map((c) => [`concept-${c}`, [...site, ...extra]])),
   'concept-j': [...site, ...extra, ...forms],
   web: [...site, ...extra, ...forms],
-  ops: ['/', '/orders', '/orders/SR-26412', '/orders/SR-26411', '/orders/SR-26406', '/fulfilment', '/transfers', '/refunds', '/suppliers', '/catalogue', '/pricing', '/customers', '/payments', '/promotions', '/support', '/reports', '/staff', '/audit'],
-  cms: ['/', '/content/how-much-data', '/content/refunds', '/homepage', '/destinations', '/faqs', '/testimonials', '/media', '/seo', '/schedule', '/revisions'],
+  ops, cms, 'preview-ops': ops, 'preview-cms': cms,
 };
 mkdirSync(new URL('../.checks', import.meta.url), { recursive: true });
-const { urls, browser, stop } = await start();
-const only = process.argv.slice(2);
+const only = process.argv.slice(2), web = ['web', 'ops', 'cms'];
+// Named apps start alone, so parts can run at the same time. The apps in the preview folder link to each other, so they start together.
+const need = only.some((a) => !web.includes(a)) ? [...only, ...Object.keys(all).filter((a) => !web.includes(a))] : only;
+const { urls, browser, stop } = await start(only.length ? Object.fromEntries(Object.entries(all).filter(([a]) => need.includes(a))) : all);
 const jobs = Object.entries(routes).filter(([app]) => !only.length || only.includes(app)).flatMap(([app, list]) => list.flatMap((r) => [375, 1440].map((w) => ({ app, r, w }))));
 const total = jobs.length, problems = [], links = new Set();
 async function worker() {
@@ -48,4 +51,4 @@ try {
 } finally { await stop(); }
 console.log(problems.sort().join('\n') || 'No problems');
 console.log(`\n${total} page views, ${links.size} links, ${problems.length} with problems`);
-process.exitCode = problems.length ? 1 : 0;
+process.exit(problems.length ? 1 : 0); // Chrome can leave a connection open, which would keep this waiting forever

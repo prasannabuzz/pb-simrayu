@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Badge, DataTable, PageHead } from '@simrayu/ui';
+import { Badge, DataTable, PageHead } from '@simrayu/kit/portal';
 import { useCms, type Entry } from '@/lib/store';
 const issues = (e: Entry) => [!e.seoTitle && 'No search title', e.seoTitle.length > 60 && 'Title is long', !e.seoText && 'No description', e.seoText.length > 155 && 'Description is long'].filter(Boolean) as string[];
 export default function Seo() {

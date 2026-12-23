@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Badge, DataTable, type Column } from '@simrayu/ui';
+import { Badge, DataTable, type Column } from '@simrayu/kit/portal';
 import { formatMoney, needsAttention, orderLabel, type Order } from '@simrayu/mock-data';
 
 export const npr = (n: number) => formatMoney(Math.round(n / 100) * 100, 'NPR');

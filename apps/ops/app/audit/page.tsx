@@ -1,5 +1,5 @@
 'use client';
-import { DataTable, PageHead } from '@simrayu/ui';
+import { DataTable, PageHead } from '@simrayu/kit/portal';
 import { useOps } from '@/lib/store';
 export default function Audit() {
   const rows = useOps().audit.map((a, i, l) => ({ ...a, n: l.length - i }));

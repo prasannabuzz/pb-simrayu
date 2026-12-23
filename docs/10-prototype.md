@@ -9,9 +9,9 @@ A customer website, an Operations portal and a CMS, all with sample data. The we
 | Website | `npm run dev:web` | http://localhost:3000 |
 | Operations | `npm run dev:ops` | http://localhost:3001 |
 | CMS | `npm run dev:cms` | http://localhost:3002 |
-| Design index and all ten designs | `npm run preview` | http://localhost:3003 |
+| Design index, all ten designs, and the earlier Operations and CMS | `npm run preview` | http://localhost:3003 |
 
-The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept J at `/concept-j`. It also uses ports 3201 to 3210.
+The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept J at `/concept-j`. The earlier Operations and CMS are at `/ops` and `/cms`. It also uses ports 3201 to 3212.
 
 Run `npm install` once first. To check everything: `npm run build` and `npm run build:preview`, then `npm test`, `npm run check:pages` and `npm run check:flows` (the last two need Chrome).
 
@@ -22,6 +22,19 @@ Run `npm install` once first. To check everything: `npm run build` and `npm run 
 - **`packages` is shared.** A change to sample data, prices or shared components there also shows in the preview designs.
 - **Checks:** `npm run check:flows -- site` and `npm run check:pages -- web`. The website takes the same journeys as Concept J until it gets its own list in `scripts/check-flows.mjs`.
 - Notes on Concept J below also apply to the website.
+- **`packages/kit` holds the chosen look:** buttons, cards, dropdowns, background shapes and the portal frame. The website, Operations and the CMS use it, so a change there reaches all three. The preview folder does not use it.
+
+## Operations and CMS
+
+Redesigned on 24 December 2026 to match the website. The earlier versions are kept in `preview/ops` and `preview/cms`.
+
+- **Same look as the website:** light top bar, search box, white cards with soft shadows, round buttons, SIMrayu's own dropdowns, and a dark panel for the most important number.
+- **The menu stays down the side** because Operations has 15 pages. On phones there is a tab bar with four pages, and a Menu button opens the rest.
+- **The search box is new.** In Operations it finds orders (by number, customer name or email) and pages. In the CMS it finds content and pages.
+- **On phones and other narrow windows, each table row is a card,** so tables do not scroll sideways. A Sort button replaces the column headings.
+- **The CMS now matches the website's content.** Homepage lists the website's real sections. Questions, posts and policies start from the website's own text (`packages/storefront/src/content.ts`). Editing them still does not change the website.
+- Date and time fields still use the browser's own picker.
+- **Checks:** `npm run check:flows -- portals`, `npm run check:flows -- before` (the earlier versions), and `npm run check:pages -- ops cms`.
 
 ## Website design concepts
 
@@ -39,7 +52,7 @@ Run `npm install` once first. To check everything: `npm run build` and `npm run 
 - **Concept C sells one eSIM at a time.** Separate eSIMs for a trip are bought one by one; there is no basket. Trip logic: `packages/mock-data/src/route.ts`.
 - **Concept D's blind is a size cue, not a scale.** Each size raises it by a set step; Unlimited opens it fully and still shows its fair-use text. The size buttons do the same job for keyboard and screen reader use.
 - **Concept D's photos** come from Unsplash under the Unsplash License: free for commercial use, credit not required (we credit them on the About page anyway). List and sources: `preview/concept-d/lib/photos.ts`. To replace one, put `<country code>.jpg` files in a folder and run `node scripts/photos.mjs <folder>`. The license covers the photo, not the building or people in it. **Before launch, check** the Kuwait Towers, Gardens by the Bay and Sydney Opera House photos, and people in the Doha photo, for commercial use.
-- **To check one part only:** `npm run check:flows -- c` (or any of `a` to `j`, `site`, or `portals`). The parts can run at the same time. Page checks take app names: `npm run check:pages -- concept-g`.
+- **To check one part only:** `npm run check:flows -- c` (or any of `a` to `j`, `site`, `portals` or `before`). The parts can run at the same time. Page checks take app names: `npm run check:pages -- concept-g`.
 - **Concept E's chat is not an AI and not a person.** Replies are fixed, and the header says "Automatic replies". "Ask a person" opens the contact page. Its "Help me choose" uses the same data estimates as Concept B.
 - **Concept F checks days, not data.** It suggests the cheapest plan that lasts the whole trip and shows the average data per day, but it does not judge whether that is enough. Trips can be up to 90 days. Plans whose days start on installation are marked to install on the day of travel. Logic: `packages/mock-data/src/trip-days.ts`.
 - **Concept F keeps trip dates in the browser only.** If it is chosen, Phase 3 needs optional trip dates on an order, and the privacy policy must mention them.
@@ -83,6 +96,8 @@ Run `npm install` once first. To check everything: `npm run build` and `npm run 
 |---|---|
 | `apps/web` | Website |
 | `apps/ops`, `apps/cms` | Operations and CMS |
+| `packages/kit` | The chosen design's parts, shared by the website, Operations and CMS |
+| `preview/ops`, `preview/cms` | Earlier Operations and CMS |
 | `preview/index` | Design index |
 | `preview/concept-a` to `preview/concept-j` | The ten designs |
 | `packages/storefront` | Orders, currency and page text shared by the website and all designs |
@@ -94,7 +109,7 @@ Run `npm install` once first. To check everything: `npm run build` and `npm run 
 
 File: https://www.figma.com/design/FcCemVidfBLKOF72xfT3vJ (imported 2026-12-22).
 
-Editable layers, not pictures: text in Outfit and Inter, vector logos and icons. It is a snapshot, so later code changes do not update it. The code prototype stays the reference. The website screens in this file are Concept A. Concepts B, D, G, H, I and J have their own files, below. Concepts C, E and F are not in Figma.
+Editable layers, not pictures: text in Outfit and Inter, vector logos and icons. It is a snapshot, so later code changes do not update it. The code prototype stays the reference. The website screens in this file are Concept A, and its Operations and CMS screens are the earlier design. Concepts B, D, G, H, I and J have their own files, below. Concepts C, E and F are not in Figma.
 
 | Figma page | Desktop | Phone |
 |---|---|---|

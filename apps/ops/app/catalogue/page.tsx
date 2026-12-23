@@ -1,12 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { Button, DataTable, PageHead, useToast, type Column } from '@simrayu/ui';
+import { Button, DataTable, PageHead, useToast, type Column } from '@simrayu/kit/portal';
 import { destinationBySlug, destinations, formatMoney, marginPercent, plans, type Plan } from '@simrayu/mock-data';
+import { PlaceMark } from '@/components/place-mark';
 import { useOps } from '@/lib/store';
 export default function Catalogue() {
   const [hidden, setHidden] = useState<string[]>([]); const { log } = useOps(); const toast = useToast();
   const cols: Column<Plan>[] = [
-    { key: 'name', header: 'Plan', cell: (p) => <strong className="font-semibold">{p.name}</strong>, value: (p) => p.name }, { key: 'days', header: 'Days', cell: (p) => p.days, value: (p) => p.days, align: 'right' },
+    { key: 'name', header: 'Plan', wide: true, cell: (p) => { const d = destinationBySlug(p.destination)!; return <span className="inline-flex items-center gap-3 font-semibold"><PlaceMark d={d} />{p.name}</span>; }, value: (p) => p.name }, { key: 'days', header: 'Days', cell: (p) => p.days, value: (p) => p.days, align: 'right' },
     { key: 'net', header: 'Network', cell: (p) => p.network, value: (p) => p.network }, { key: 'cost', header: 'Cost', cell: (p) => formatMoney(p.costCents, 'USD'), value: (p) => p.costCents / 100, align: 'right' },
     { key: 'npr', header: 'NPR price', cell: (p) => formatMoney(p.price.NPR, 'NPR'), value: (p) => p.price.NPR / 100, align: 'right' }, { key: 'usd', header: 'USD price', cell: (p) => formatMoney(p.price.USD, 'USD'), value: (p) => p.price.USD / 100, align: 'right' },
     { key: 'margin', header: 'Margin', cell: (p) => `${marginPercent(p.costCents, p.price.NPR).toFixed(1)}%`, value: (p) => Number(marginPercent(p.costCents, p.price.NPR).toFixed(1)), align: 'right' },

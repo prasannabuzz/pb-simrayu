@@ -1,0 +1,10 @@
+'use client';
+import { useState } from 'react';
+import { Badge, Button, Card, ConfirmButton, Notice, PageHead, Rows, useToast } from '@simrayu/ui';
+import { plans } from '@simrayu/mock-data';
+import { useOps } from '@/lib/store';
+export default function Suppliers() {
+  const [on, setOn] = useState(true); const { log } = useOps(); const toast = useToast();
+  return <><PageHead title="Suppliers">Each supplier plugs into the same connection, so the shop never depends on just one.</PageHead><div className="grid gap-5 lg:grid-cols-2"><Card className="p-5"><div className="flex items-center justify-between"><h2 className="text-xl">Airalo</h2><Badge tone={on ? 'info' : 'neutral'}>{on ? 'Mock connection' : 'Paused'}</Badge></div><Rows className="mt-2" items={[['Mode', 'Mock. No real connection'], ['Plans', plans.length], ['Last sync', '22 Dec, 11:05 (sample)'], ['Balance', 'USD 412.60 (sample)'], ['Warn below', 'USD 150.00'], ['API keys', 'Stored on the server, never shown here']]} /><div className="mt-4 flex flex-wrap gap-2"><Button variant="secondary" onClick={() => { log('Ran sample catalogue sync', 'Airalo (mock)', 'No changes'); toast('Sample sync finished. No changes'); }}>Sync now</Button><ConfirmButton variant={on ? 'danger' : 'primary'} label={on ? 'Pause supplier' : 'Resume supplier'} title={on ? 'Pause Airalo?' : 'Resume Airalo?'} confirm={on ? 'Pause' : 'Resume'} reason onConfirm={(r) => { setOn(!on); log(on ? 'Paused supplier' : 'Resumed supplier', 'Airalo (mock)', r); toast(on ? 'Supplier paused' : 'Supplier resumed'); }}>{on ? 'Its plans stop selling. Orders already paid still finish.' : 'Its plans go back on sale.'}</ConfirmButton></div></Card>
+    <Card className="p-5"><h2 className="text-xl">What went wrong lately</h2><Rows items={[['Timed out', '1 order'], ['Out of stock', '1 order'], ['Plans missing from last sync', '2 hidden automatically'], ['Rejected by our checks', '0 plans']]} /><Notice className="mt-4">When a plan disappears from the supplier’s list, we hide it. We don’t delete it, because past orders still need it.</Notice></Card></div></>;
+}

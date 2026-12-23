@@ -1,9 +1,9 @@
 // Clicks through the main journeys like a person would.
 import assert from 'node:assert/strict';
 import { start, watch } from './check-lib.mjs';
-// Name a part to run only that one: site (the website), a to j (the designs in the preview folder), or portals. Each part has its own ports, so several can run at the same time.
-const parts = { site: ['web'], a: ['concept-a'], b: ['concept-b'], c: ['concept-c'], d: ['concept-d'], e: ['concept-e'], f: ['concept-f'], g: ['concept-g'], h: ['concept-h'], i: ['concept-i'], j: ['concept-j'], portals: ['ops', 'cms'] };
-const ports = { 'concept-a': 4201, web: 4213, 'concept-b': 4202, ops: 4203, cms: 4204, 'concept-c': 4205, 'concept-d': 4206, 'concept-e': 4207, 'concept-f': 4208, 'concept-g': 4209, 'concept-h': 4210, 'concept-i': 4211, 'concept-j': 4212 };
+// Name a part to run only that one: site (the website), a to j (the designs in the preview folder), portals (Operations and CMS), or before (their earlier designs). Each part has its own ports, so several can run at the same time.
+const parts = { site: ['web'], a: ['concept-a'], b: ['concept-b'], c: ['concept-c'], d: ['concept-d'], e: ['concept-e'], f: ['concept-f'], g: ['concept-g'], h: ['concept-h'], i: ['concept-i'], j: ['concept-j'], portals: ['ops', 'cms'], before: ['preview-ops', 'preview-cms'] };
+const ports = { 'concept-a': 4201, web: 4213, 'concept-b': 4202, ops: 4203, cms: 4204, 'concept-c': 4205, 'concept-d': 4206, 'concept-e': 4207, 'concept-f': 4208, 'concept-g': 4209, 'concept-h': 4210, 'concept-i': 4211, 'concept-j': 4212, 'preview-ops': 4214, 'preview-cms': 4215 };
 const only = process.argv[2];
 if (only && !parts[only]) throw new Error(`Choose one of: ${Object.keys(parts).join(', ')}`);
 const apps = only ? parts[only] : Object.keys(ports);
@@ -267,9 +267,18 @@ const flowsI = [
 flows.push(...flowsB, ...flowsC, ...flowsD, ...flowsE, ...flowsF, ...flowsG, ...flowsH, ...flowsI);
 // The website started as a copy of Concept J, so it takes the same journeys. Give it its own list when the two part ways.
 flows.push(...flows.filter((f) => f[1] === 'concept-j').map(([name, , ...rest]) => [name.replace(/^J: /, 'Website: '), 'web', ...rest]));
+// The earlier portals do the same jobs. What only the new design has is tested after this.
+flows.push(...flows.filter((f) => ['ops', 'cms'].includes(f[1])).map(([name, app, ...rest]) => [`Before, ${name}`, `preview-${app}`, ...rest]));
+flows.push(
+  ['Ops: the top search opens an order', 'ops', async (t) => { await t.go('/'); await t.page.type('header [role=combobox]', '26412'); await t.sees('supplier processing'); await t.page.keyboard.press('Enter'); await t.sees('Order SR-26412'); await t.page.type('header [role=combobox]', 'refu'); await t.page.keyboard.press('Enter'); await t.sees('Waiting for approval'); await t.page.type('header [role=combobox]', 'zzz'); await t.sees('Nothing found for'); }],
+  ['Ops: filters use the website’s dropdowns', 'ops', async (t) => { await t.go('/orders'); await pickJ(t, 'Paid with', 'eSewa'); await t.page.waitForFunction(() => { const r = [...document.querySelectorAll('tbody tr')]; return r.length && r.every((x) => x.innerText.includes('eSewa')); }); await pickJ(t, 'Paid with', 'All'); await t.page.waitForFunction(() => [...document.querySelectorAll('tbody tr')].some((x) => x.innerText.includes('Khalti'))); await t.go('/pricing'); await pickJ(t, 'Plan', 'India 5 GB, 30 days'); await t.sees('Customers would pay'); }],
+  ['Ops: phone tab bar, menu panel and sorting', 'ops', async (t) => { await t.go('/'); await t.click('Orders', 'nav[aria-label="Operations, phone"] a'); await t.sees('Search, filter and export'); await pickJ(t, 'Sort', 'Total, highest or Z first'); const totals = () => t.page.$$eval('tbody tr', (r) => r.map((x) => Number(x.children[5].lastElementChild.textContent.replace(/[^0-9]/g, '')))); await t.page.waitForFunction(() => document.querySelector('tbody tr')); const l = await totals(); assert.deepEqual(l, [...l].sort((a, b) => b - a)); await t.click('Open the menu'); await t.click('Audit log', 'dialog a'); await t.sees('Who changed what'); assert.ok(!(await t.page.$('dialog[open]'))); }, 375],
+  ['CMS: homepage sections can be hidden and moved', 'cms', async (t) => { await t.go('/homepage'); const seen = () => t.page.$$eval('section[aria-labelledby=look] li p', (p) => p.map((x) => x.textContent)); assert.ok(!(await seen()).includes('Testimonials')); await t.click('Move Good questions up'); await t.click('Move Good questions up'); await t.page.$$eval('main ol label', (l) => l.find((x) => x.innerText.startsWith('What you can count on')).querySelector('input').click()); assert.deepEqual((await seen()).slice(-2), ['Good questions', 'Will it work on your phone?']); }],
+  ['CMS: questions and policies are the website’s own', 'cms', async (t) => { await t.go('/faqs'); assert.equal((await t.page.$$('main ol > li')).length, 6); await t.page.waitForFunction(() => [...document.querySelectorAll('main input')].some((i) => i.value === 'Can I keep my Nepali number?')); await t.page.type('header [role=combobox]', 'cookie'); await t.page.keyboard.press('Enter'); await t.sees('Publishing is switched off'); }],
+);
 flows.splice(0, Infinity, ...flows.filter((f) => apps.includes(f[1])));
 try { const q = [...flows]; await Promise.all(Array.from({ length: 5 }, async () => { for (let f; (f = q.shift()); ) await flow(...f); })); } finally { await stop(); }
 for (const [ok, n] of results) console.log(ok ? 'pass' : 'FAIL', n);
 const bad = results.filter((r) => !r[0]).length;
 console.log(`\n${results.length - bad} of ${flows.length} journeys pass`);
-process.exitCode = bad ? 1 : 0;
+process.exit(bad ? 1 : 0); // Chrome can leave a connection open, which would keep this waiting forever

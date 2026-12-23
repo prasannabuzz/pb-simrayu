@@ -22,6 +22,10 @@ const screens = [
   { id: 'order', path: '/orders/SR-DEMO', name: 'eSIM ready', a: 'Code, plan and steps in separate cards.', b: 'One line from payment to landing.', c: 'The code comes first. The line on the map fills as the order moves.', d: 'The blind lifts as the order moves, and the code appears.', e: 'The code and install steps arrive as messages.', f: 'The code, with the day to install it marked.', g: 'One column of cards under an illustration.', h: 'The code and data left, side by side.', i: 'One line from payment to landing, with data left as bars.', j: 'The same line and bars as Concept I.' },
   { id: 'account', path: '/account', name: 'My eSIMs', a: 'A card for each eSIM.', b: 'A row for each eSIM, with data left as bars.', c: 'Your eSIMs on the map, with a line for data left.', d: 'A window for each eSIM. The blind comes down as data is used.', e: 'A row for each eSIM, which opens its chat.', f: 'Each eSIM on its own calendar.', g: 'An illustrated card for each eSIM.', h: 'A photo card for each eSIM.', i: 'An illustrated card for each eSIM, with data left as bars.', j: 'The same cards as Concept I.' },
 ] as const;
+const portals = [
+  { id: 'ops', name: 'Operations', idea: 'Orders, bank transfers, refunds, prices and support, with a dark menu down the side.' },
+  { id: 'cms', name: 'CMS', idea: 'Pages, posts, questions and policies, in the same frame as Operations.' },
+] as const;
 const sizes = { desktop: [1440, 1000], phone: [375, 812] } as const;
 
 export default function Designs() {
@@ -56,6 +60,10 @@ export default function Designs() {
           <div className="mt-4 flex gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10">{concepts.map(({ id: c }) => <a key={c} href={`/concept-${c}${s.path}`} className={cx('group flex w-[72vw] max-w-[320px] shrink-0 flex-col justify-between lg:w-full lg:max-w-none', size === 'phone' && 'sm:max-w-[300px]')}><span className="mb-3 block"><strong className="text-pine">Concept {c.toUpperCase()}.</strong> {s[c]}</span>{shot(c, s)}</a>)}</div>
         </section>
       ))}</div>
+
+      <section aria-labelledby="portals" className="border-t-2 border-pine pt-12"><h2 id="portals" className="text-3xl sm:text-4xl">Earlier Operations and CMS</h2>
+        <p className="mt-2 max-w-2xl text-lg text-muted">How the two staff portals looked before they were redesigned to match the chosen website.</p>
+        <div className="mt-8 grid gap-x-10 gap-y-14 md:grid-cols-2">{portals.map((p) => <section key={p.id} aria-labelledby={`p-${p.id}`} className="flex flex-col"><a href={`/${p.id}`} tabIndex={-1} aria-hidden className={cx('group block', size === 'phone' && 'w-full max-w-[300px]')}><img src={`/shots/${p.id}-home-${size}.webp`} width={w} height={h} loading="lazy" alt="" className="block h-auto w-full rounded-card border border-mint transition-colors group-hover:border-forest" /></a><h3 id={`p-${p.id}`} className="mt-6 text-3xl">{p.name}</h3><p className="mt-2 mb-6 max-w-xl text-lg">{p.idea}</p><a href={`/${p.id}`} className="mt-auto inline-flex min-h-13 w-fit items-center rounded-card bg-forest px-7 text-lg font-semibold text-white hover:bg-pine">Open earlier {p.name}</a></section>)}</div></section>
     </main>
   );
 }

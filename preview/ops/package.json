@@ -1,0 +1,13 @@
+{
+  "name": "@simrayu/preview-ops",
+  "private": true,
+  "scripts": {
+    "predev": "npm run brand --prefix ../..",
+    "prebuild": "npm run brand --prefix ../..",
+    "dev": "next dev -p 3211",
+    "build": "next build",
+    "start": "next start -p 3211",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "@simrayu/ui": "*", "@simrayu/mock-data": "*" }
+}

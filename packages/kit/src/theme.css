@@ -1,0 +1,7 @@
+/* The chosen design (Concept J) on top of the brand theme: rounder cards, soft shadows, heavier headings. */
+@theme { --radius-card: 20px; --shadow-soft: 0 4px 14px rgb(0 53 34 / 0.09); }
+@layer base { body { background: var(--color-mist); } h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; } h1 { letter-spacing: -0.025em; } }
+@keyframes dropdown-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+.dropdown-in { animation: dropdown-in 0.14s ease-out; }
+.sheet-in { animation: sheet-in 0.22s ease-out; }

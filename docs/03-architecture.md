@@ -61,9 +61,10 @@ apps/
   ops/         Operations portal (Next.js)
   cms/         CMS (Next.js)
   api/         NestJS: API and worker, with the Prisma schema and migrations
-preview/       The ten website designs and their index (kept for reference)
+preview/       The ten website designs, the earlier Operations and CMS, and their index (kept for reference)
 packages/
-  ui/          Shared components
+  kit/         The chosen look: parts shared by the website, Operations and CMS
+  ui/          Basic components, also used by the preview designs
   tokens/      Brand tokens
   mock-data/   Sample data for the prototype and the mock supplier
 brand/         Official logos and tokens

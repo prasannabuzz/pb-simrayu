@@ -1,5 +1,5 @@
 'use client';
-import { Notice, PageHead } from '@simrayu/ui';
+import { Notice, PageHead } from '@simrayu/kit/portal';
 import { OrderTable } from '@/components/order-table';
 import { useOps } from '@/lib/store';
 export default function Fulfilment() {

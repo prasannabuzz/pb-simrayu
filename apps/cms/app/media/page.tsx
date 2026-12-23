@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Button, Card, Input, PageHead, useToast } from '@simrayu/ui';
+import { Button, Card, Input, PageHead, useToast } from '@simrayu/kit/portal';
 const files = [['simrayu-horizontal-color.svg', 'Main logo', 'SIMrayu'], ['simrayu-horizontal-reverse-transparent.svg', 'Logo for dark backgrounds', 'SIMrayu'], ['simrayu-icon-color.svg', 'Icon', 'SIMrayu icon'], ['simrayu-icon-reverse.svg', 'Icon for dark backgrounds', 'SIMrayu icon'], ['simrayu-app-icon-light.svg', 'App icon, light', 'SIMrayu app icon'], ['simrayu-app-icon-pine.svg', 'App icon, dark', 'SIMrayu app icon']];
 export default function Media() {
   const [alts, setAlts] = useState(files.map((f) => f[2])); const toast = useToast();

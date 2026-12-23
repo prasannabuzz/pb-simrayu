@@ -1,0 +1,14 @@
+'use client';
+import { useState } from 'react';
+import { Badge, Button, Card, PageHead, Textarea, cx, useToast } from '@simrayu/ui';
+import { tickets } from '@simrayu/mock-data';
+import { OrderLink } from '@/components/order-table';
+import { useOps } from '@/lib/store';
+export default function Support() {
+  const [id, setId] = useState(tickets[0].id); const [status, setStatus] = useState<Record<string, string>>({}); const [replies, setReplies] = useState<Record<string, string[]>>({}); const [text, setText] = useState('');
+  const { log } = useOps(); const toast = useToast(); const t = tickets.find((x) => x.id === id)!; const st = (x: typeof t) => status[x.id] ?? x.status;
+  const tone = (s: string) => (s === 'Open' ? 'warn' : s === 'Solved' ? 'good' : 'neutral') as 'warn' | 'good' | 'neutral';
+  return <><PageHead title="Support">Questions from customers, linked to their orders.</PageHead><div className="grid gap-5 lg:grid-cols-[320px_1fr]"><ul className="space-y-2">{tickets.map((x) => <li key={x.id}><button type="button" aria-pressed={x.id === id} onClick={() => { setId(x.id); setText(''); }} className={cx('w-full rounded-card border bg-white p-4 text-left', x.id === id ? 'border-forest ring-1 ring-forest' : 'border-mint hover:border-forest/50')}><span className="flex items-start justify-between gap-2"><strong className="text-[15px]">{x.subject}</strong></span><span className="mt-2 flex items-center justify-between text-sm text-muted"><span>{x.age}{x.priority === 'High' && ', high priority'}</span><Badge tone={tone(st(x))}>{st(x)}</Badge></span></button></li>)}</ul>
+    <Card className="p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl">{t.subject}</h2><p className="text-muted">{t.customer.name}, {t.customer.email}</p></div>{t.order && <OrderLink id={t.order} />}</div><div className="mt-5 space-y-3"><p className="max-w-xl rounded-[12px] bg-mist p-4">Sample message: “{t.subject}. Can you help?”</p>{(replies[id] ?? []).map((r, i) => <p key={i} className="ml-auto max-w-xl rounded-[12px] bg-mint p-4 whitespace-pre-wrap">{r}</p>)}</div>
+      <form className="mt-6" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; setReplies({ ...replies, [id]: [...(replies[id] ?? []), text.trim()] }); setStatus({ ...status, [id]: 'Waiting for customer' }); setText(''); log('Replied to ticket', id); toast('Added to the demo. Nothing was sent'); }}><Textarea label="Reply" value={text} onChange={(e) => setText(e.target.value)} hint="Never include a customer’s QR code or activation details in a reply." /><div className="mt-3 flex flex-wrap gap-2"><Button type="submit" disabled={!text.trim()}>Send reply</Button><Button variant="secondary" disabled={st(t) === 'Solved'} onClick={() => { setStatus({ ...status, [id]: 'Solved' }); log('Solved ticket', id); }}>Mark as solved</Button></div></form></Card></div></>;
+}

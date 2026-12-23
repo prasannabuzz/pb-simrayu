@@ -1,5 +1,5 @@
 'use client';
-import { Badge, DataTable, PageHead, Stat } from '@simrayu/ui';
+import { Badge, DataTable, PageHead, Stat } from '@simrayu/kit/portal';
 import { isRevenue, paymentTone, words, type Order } from '@simrayu/mock-data';
 import { OrderLink, npr } from '@/components/order-table';
 import { useOps } from '@/lib/store';
