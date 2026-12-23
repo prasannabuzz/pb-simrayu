@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Marketing, finance and messages schema",
+    "locale": "en",
+    "output": "docs/archify/erd-marketing-finance.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 110,
+    "gapY": 46
+  },
+  "entities": [
+    {
+      "id": "promotion_rule",
+      "label": "promotion_rule",
+      "tag": "marketing",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "campaign_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "campaign.id"
+        }
+      ]
+    },
+    {
+      "id": "campaign",
+      "label": "campaign",
+      "tag": "marketing",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "coupon",
+      "label": "coupon",
+      "tag": "marketing",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "campaign_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "campaign.id"
+        }
+      ]
+    },
+    {
+      "id": "customer_segment",
+      "label": "customer_segment",
+      "tag": "marketing",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "referral_code",
+      "label": "referral_code",
+      "tag": "customers",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        }
+      ]
+    },
+    {
+      "id": "customer",
+      "label": "customer",
+      "tag": "customers",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "notification",
+      "label": "notification",
+      "tag": "customers",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        },
+        {
+          "name": "template",
+          "type": "string"
+        },
+        {
+          "name": "channel",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "referral",
+      "label": "referral",
+      "tag": "orders",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "referral_code_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "referral_code.id"
+        }
+      ]
+    },
+    {
+      "id": "customer_order",
+      "label": "customer_order",
+      "tag": "orders",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "settlement",
+      "label": "settlement",
+      "tag": "finance",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "gateway",
+          "type": "string"
+        },
+        {
+          "name": "settled_on",
+          "type": "date"
+        },
+        {
+          "name": "gross_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "fee_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "net_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "settlement_line",
+      "label": "settlement_line",
+      "tag": "finance",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "payment_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "payment.id"
+        },
+        {
+          "name": "settlement_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "settlement.id"
+        },
+        {
+          "name": "gateway_transaction_id",
+          "type": "string"
+        },
+        {
+          "name": "match_status",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "label": "payment",
+      "tag": "finance",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "manual_adjustment",
+      "label": "manual_adjustment",
+      "tag": "finance",
+      "row": 3,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "payment_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "payment.id"
+        },
+        {
+          "name": "amount_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid"
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "campaign-coupon",
+      "from": "campaign",
+      "to": "coupon",
+      "label": "issues",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "campaign-promotion_rule",
+      "from": "campaign",
+      "to": "promotion_rule",
+      "label": "applies",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "campaign-customer_segment",
+      "from": "campaign",
+      "to": "customer_segment",
+      "label": "targets",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "customer_segment-customer",
+      "from": "customer_segment",
+      "to": "customer",
+      "label": "groups",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "customer-referral_code",
+      "from": "customer",
+      "to": "referral_code",
+      "label": "owns",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "referral_code-referral",
+      "from": "referral_code",
+      "to": "referral",
+      "label": "used in",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer_order-referral",
+      "from": "customer_order",
+      "to": "referral",
+      "label": "earns",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "settlement-settlement_line",
+      "from": "settlement",
+      "to": "settlement_line",
+      "label": "contains",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "id": "settlement_line-payment",
+      "from": "settlement_line",
+      "to": "payment",
+      "label": "matches",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "payment-manual_adjustment",
+      "from": "payment",
+      "to": "manual_adjustment",
+      "label": "adjusted by",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-notification",
+      "from": "customer",
+      "to": "notification",
+      "label": "receives",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "customer_order-notification",
+      "from": "customer_order",
+      "to": "notification",
+      "label": "about",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Main rule",
+      "items": [
+        "Nobody approves an adjustment they requested.",
+        "requested_by and approved_by point to staff_user, shown in the staff schema."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "How to read this",
+      "items": [
+        "Logical model: key columns only. Full columns are set in Phase 3.",
+        "Foreign keys are derived from the relationships."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Column notes",
+      "items": [
+        "settlement_line.match_status: matched, mismatch or unknown"
+      ]
+    }
+  ]
+}

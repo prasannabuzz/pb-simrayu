@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@simrayu/ui/theme.css";
+@source "../../../packages/ui/src";
+@source "../../../packages/storefront/src";
+
+/* Concept B: white page, flat Mist panels without borders, corners taken from the logo's bars. */
+@theme { --radius-card: 8px; }
+@layer base { body { background: #fff; } h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; } }

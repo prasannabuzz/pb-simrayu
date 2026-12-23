@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SIMrayu system architecture",
+    "locale": "en",
+    "output": "docs/archify/system-architecture.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "customers",
+      "type": "external",
+      "label": "Customers"
+    },
+    {
+      "id": "staff",
+      "type": "external",
+      "label": "Operations staff"
+    },
+    {
+      "id": "editors",
+      "type": "external",
+      "label": "Content editors"
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Customer website",
+      "sublabel": "simrayu.com",
+      "drilldowns": [
+        {
+          "href": "purchase-journey.html",
+          "label": "Purchase journey"
+        }
+      ]
+    },
+    {
+      "id": "ops",
+      "type": "frontend",
+      "label": "Operations portal",
+      "sublabel": "ops.simrayu.com"
+    },
+    {
+      "id": "cms",
+      "type": "frontend",
+      "label": "CMS",
+      "sublabel": "cms.simrayu.com",
+      "drilldowns": [
+        {
+          "href": "publishing-states.html",
+          "label": "Publishing"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API process",
+      "sublabel": "NestJS REST",
+      "drilldowns": [
+        {
+          "href": "purchase-sequence.html",
+          "label": "Behind a purchase"
+        },
+        {
+          "href": "delivery-states.html",
+          "label": "Delivery status"
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker process",
+      "sublabel": "jobs and schedules"
+    },
+    {
+      "id": "storage",
+      "type": "database",
+      "label": "Object storage",
+      "sublabel": "images, proofs"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "main database",
+      "drilldowns": [
+        {
+          "href": "erd-orders.html",
+          "label": "Orders schema"
+        },
+        {
+          "href": "erd-catalogue.html",
+          "label": "Catalogue schema"
+        },
+        {
+          "href": "erd-platform.html",
+          "label": "Platform schema"
+        },
+        {
+          "href": "erd-marketing-finance.html",
+          "label": "Marketing and finance schema"
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "queues and cache"
+    },
+    {
+      "id": "pay",
+      "type": "security",
+      "label": "Payment gateways",
+      "sublabel": "behind adapters",
+      "drilldowns": [
+        {
+          "href": "payment-states.html",
+          "label": "Payment status"
+        }
+      ]
+    },
+    {
+      "id": "airalo",
+      "type": "cloud",
+      "label": "Airalo",
+      "sublabel": "behind an adapter",
+      "drilldowns": [
+        {
+          "href": "airalo-order-safety.html",
+          "label": "Order safety"
+        },
+        {
+          "href": "fulfilment-states.html",
+          "label": "Fulfilment status"
+        }
+      ]
+    },
+    {
+      "id": "fx",
+      "type": "external",
+      "label": "Nepal Rastra Bank",
+      "sublabel": "exchange rates"
+    },
+    {
+      "id": "msg",
+      "type": "external",
+      "label": "Email, WhatsApp",
+      "sublabel": "customer messages"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Backend: one codebase",
+      "wraps": [
+        "api",
+        "worker"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "customers-web",
+      "from": "customers",
+      "to": "web"
+    },
+    {
+      "id": "staff-ops",
+      "from": "staff",
+      "to": "ops"
+    },
+    {
+      "id": "editors-cms",
+      "from": "editors",
+      "to": "cms"
+    },
+    {
+      "id": "web-api",
+      "from": "web",
+      "to": "api",
+      "label": "REST",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ops-api",
+      "from": "ops",
+      "to": "api",
+      "label": "REST"
+    },
+    {
+      "id": "cms-api",
+      "from": "cms",
+      "to": "api",
+      "label": "REST"
+    },
+    {
+      "id": "api-pg",
+      "from": "api",
+      "to": "pg",
+      "label": "SQL"
+    },
+    {
+      "id": "api-redis",
+      "from": "api",
+      "to": "redis",
+      "label": "jobs"
+    },
+    {
+      "id": "api-storage",
+      "from": "api",
+      "to": "storage",
+      "label": "files"
+    },
+    {
+      "id": "worker-pg",
+      "from": "worker",
+      "to": "pg",
+      "label": "SQL"
+    },
+    {
+      "id": "worker-redis",
+      "from": "worker",
+      "to": "redis",
+      "label": "jobs"
+    },
+    {
+      "id": "worker-airalo",
+      "from": "worker",
+      "to": "airalo",
+      "label": "orders, sync",
+      "variant": "emphasis"
+    },
+    {
+      "id": "worker-fx",
+      "from": "worker",
+      "to": "fx",
+      "label": "daily rates"
+    },
+    {
+      "id": "worker-msg",
+      "from": "worker",
+      "to": "msg",
+      "label": "send"
+    },
+    {
+      "id": "api-pay",
+      "from": "api",
+      "to": "pay",
+      "label": "start, verify",
+      "variant": "security"
+    },
+    {
+      "id": "worker-pay",
+      "from": "worker",
+      "to": "pay",
+      "label": "recheck",
+      "variant": "security"
+    },
+    {
+      "id": "pay-api",
+      "from": "pay",
+      "to": "api",
+      "label": "callbacks",
+      "variant": "dashed"
+    },
+    {
+      "id": "airalo-api",
+      "from": "airalo",
+      "to": "api",
+      "label": "webhooks",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One backend, two processes",
+      "items": [
+        "The API answers requests; the worker runs jobs and schedules."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Go deeper",
+      "items": [
+        "Select the website, CMS, API, PostgreSQL, gateways or Airalo to open its detailed diagrams."
+      ]
+    }
+  ]
+}

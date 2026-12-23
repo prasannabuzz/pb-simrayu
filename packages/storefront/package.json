@@ -1,0 +1,2 @@
+{ "name": "@simrayu/storefront", "version": "0.0.0", "private": true, "type": "module",
+  "exports": { "./store": "./src/store.tsx", "./content": "./src/content.ts", "./checkout": "./src/checkout.ts", "./order": "./src/order.ts", "./concept-bar": "./src/concept-bar.tsx" } }

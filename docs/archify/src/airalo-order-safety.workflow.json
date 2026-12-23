@@ -1,0 +1,220 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Ordering from Airalo without duplicates",
+    "locale": "en",
+    "output": "docs/archify/airalo-order-safety.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Start"
+        },
+        "database": {
+          "label": "Our record"
+        },
+        "backend": {
+          "label": "Airalo call"
+        },
+        "cloud": {
+          "label": "Success"
+        },
+        "messagebus": {
+          "label": "Wait"
+        },
+        "security": {
+          "label": "Staff needed"
+        },
+        "external": {
+          "label": "Decision"
+        }
+      }
+    },
+    "parentHref": "system-architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "unsure",
+      "label": "No clear answer",
+      "variant": "exception"
+    },
+    {
+      "id": "order",
+      "label": "Place the order"
+    },
+    {
+      "id": "reject",
+      "label": "Clear rejection"
+    }
+  ],
+  "mainPath": [
+    "paid",
+    "row",
+    "post",
+    "saved"
+  ],
+  "nodes": [
+    {
+      "id": "paid",
+      "lane": "order",
+      "col": 0,
+      "type": "frontend",
+      "label": "Payment verified"
+    },
+    {
+      "id": "row",
+      "lane": "order",
+      "col": 1,
+      "type": "database",
+      "label": "Create order row",
+      "sublabel": "unique reference"
+    },
+    {
+      "id": "post",
+      "lane": "order",
+      "col": 2,
+      "type": "backend",
+      "label": "POST /v2/orders",
+      "sublabel": "our reference in description"
+    },
+    {
+      "id": "saved",
+      "lane": "order",
+      "col": 5,
+      "type": "cloud",
+      "label": "Save eSIM",
+      "sublabel": "mark fulfilled"
+    },
+    {
+      "id": "unknown",
+      "lane": "unsure",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Mark unknown",
+      "sublabel": "do not order again"
+    },
+    {
+      "id": "search",
+      "lane": "unsure",
+      "col": 4,
+      "type": "backend",
+      "label": "Search orders",
+      "sublabel": "by reference, several times"
+    },
+    {
+      "id": "staff",
+      "lane": "unsure",
+      "col": 5,
+      "type": "security",
+      "label": "Staff review",
+      "sublabel": "no automatic re-order"
+    },
+    {
+      "id": "backoff",
+      "lane": "reject",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Back off",
+      "sublabel": "then retry"
+    },
+    {
+      "id": "retry",
+      "lane": "reject",
+      "col": 3,
+      "type": "external",
+      "label": "Retryable?"
+    },
+    {
+      "id": "fail",
+      "lane": "reject",
+      "col": 4,
+      "type": "security",
+      "label": "Fulfilment failed",
+      "sublabel": "staff alert, refund path"
+    }
+  ],
+  "edges": [
+    {
+      "id": "paid-row",
+      "from": "paid",
+      "to": "row"
+    },
+    {
+      "id": "row-post",
+      "from": "row",
+      "to": "post"
+    },
+    {
+      "id": "post-saved",
+      "from": "post",
+      "to": "saved",
+      "label": "success",
+      "variant": "emphasis"
+    },
+    {
+      "id": "post-unknown",
+      "from": "post",
+      "to": "unknown",
+      "label": "timeout, 5xx or 83",
+      "variant": "security"
+    },
+    {
+      "id": "unknown-search",
+      "from": "unknown",
+      "to": "search"
+    },
+    {
+      "id": "search-saved",
+      "from": "search",
+      "to": "saved",
+      "label": "exact match",
+      "variant": "emphasis",
+      "toSide": "top"
+    },
+    {
+      "id": "search-staff",
+      "from": "search",
+      "to": "staff",
+      "label": "not found",
+      "variant": "security"
+    },
+    {
+      "id": "post-retry",
+      "from": "post",
+      "to": "retry",
+      "label": "rejected"
+    },
+    {
+      "id": "retry-backoff",
+      "from": "retry",
+      "to": "backoff",
+      "label": "yes",
+      "variant": "dashed"
+    },
+    {
+      "id": "backoff-post",
+      "from": "backoff",
+      "to": "post",
+      "label": "try again",
+      "variant": "dashed"
+    },
+    {
+      "id": "retry-fail",
+      "from": "retry",
+      "to": "fail",
+      "label": "no",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Why this matters",
+      "items": [
+        "Airalo documents no idempotency key for orders.",
+        "Its own pages disagree on retrying a timed-out order."
+      ]
+    }
+  ]
+}

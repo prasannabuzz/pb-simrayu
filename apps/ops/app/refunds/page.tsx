@@ -1,0 +1,13 @@
+'use client';
+import { Badge, Card, ConfirmButton, Empty, PageHead, Rows, useToast } from '@simrayu/ui';
+import { formatMoney } from '@simrayu/mock-data';
+import { OrderLink, OrderTable } from '@/components/order-table';
+import { useOps } from '@/lib/store';
+export default function Refunds() {
+  const { orders, act } = useOps(); const toast = useToast();
+  const waiting = orders.filter((o) => o.refundRequested), sending = orders.filter((o) => o.payment === 'refund_pending' && !o.refundRequested);
+  return <><PageHead title="Refunds">One person asks, another approves. Within 30 days and before any data is used, unless we failed to deliver.</PageHead>
+    <h2 className="mb-3 text-xl">Waiting for approval</h2><div className="space-y-4">{waiting.map((o) => <Card key={o.id} className="grid gap-5 p-5 md:grid-cols-2"><div><OrderLink id={o.id} /><p className="mt-2">{o.note}</p><div className="mt-4 flex flex-wrap gap-2"><ConfirmButton label="Approve refund" title={`Refund ${formatMoney(o.totalNpr, 'NPR')}?`} confirm="Approve" reason onConfirm={(r) => { act(o.id, { payment: 'refund_pending', refundRequested: false, note: undefined }, 'Approved refund', r); toast('Approved. Finance can send it'); }}>It goes back through {o.gateway}.</ConfirmButton><ConfirmButton variant="danger" label="Decline" title="Decline this refund?" confirm="Decline" reason onConfirm={(r) => { act(o.id, { refundRequested: false, note: undefined }, 'Declined refund', r); toast('Declined'); }}>The customer receives your reason.</ConfirmButton></div></div><Rows items={[['Amount', formatMoney(o.totalNpr, 'NPR')], ['Issued by supplier', o.supplierRef ? 'Yes' : 'No'], ['Data used', o.supplierRef ? '0 GB (sample)' : 'Not issued']]} /></Card>)}{!waiting.length && <Empty title="Nothing to approve" />}</div>
+    <h2 className="mt-9 mb-3 text-xl">Approved, not sent yet</h2><div className="space-y-3">{sending.map((o) => <Card key={o.id} className="flex flex-wrap items-center gap-4 p-4"><OrderLink id={o.id} /><span className="flex-1">{formatMoney(o.totalNpr, 'NPR')} through {o.gateway}</span><Badge tone="warn">Not sent</Badge><ConfirmButton size="sm" label="Mark as sent" title="Has the money left?" confirm="Yes, it was sent" onConfirm={() => { act(o.id, { payment: 'refunded' }, 'Completed refund', formatMoney(o.totalNpr, 'NPR')); toast('Refund completed'); }}>Confirm it in {o.gateway} first.</ConfirmButton></Card>)}{!sending.length && <Empty title="Nothing to send" />}</div>
+    <h2 className="mt-9 mb-3 text-xl">Finished</h2><OrderTable rows={orders.filter((o) => ['refunded', 'partially_refunded'].includes(o.payment))} simple /></>;
+}

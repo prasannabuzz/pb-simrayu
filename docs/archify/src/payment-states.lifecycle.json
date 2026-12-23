@@ -1,0 +1,201 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Payment status",
+    "locale": "en",
+    "output": "docs/archify/payment-states.html",
+    "quality_profile": "showcase",
+    "parentHref": "system-architecture.html"
+  },
+  "mainPath": [
+    "pending",
+    "processing",
+    "paid",
+    "refund_pending",
+    "refunded"
+  ],
+  "states": [
+    {
+      "id": "pending",
+      "type": "start",
+      "label": "Pending",
+      "sublabel": "waiting to pay"
+    },
+    {
+      "id": "processing",
+      "type": "active",
+      "label": "Processing",
+      "sublabel": "at the gateway"
+    },
+    {
+      "id": "paid",
+      "type": "success",
+      "label": "Paid",
+      "sublabel": "verified by server"
+    },
+    {
+      "id": "refund_pending",
+      "type": "waiting",
+      "label": "Refund pending",
+      "sublabel": "approved, not sent"
+    },
+    {
+      "id": "refunded",
+      "type": "neutral",
+      "label": "Refunded",
+      "sublabel": "full amount"
+    },
+    {
+      "id": "failed",
+      "type": "failure",
+      "label": "Failed",
+      "sublabel": "payment declined"
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Cancelled",
+      "sublabel": "customer stopped"
+    },
+    {
+      "id": "expired",
+      "type": "neutral",
+      "label": "Expired",
+      "sublabel": "session ended"
+    },
+    {
+      "id": "review",
+      "type": "decision",
+      "label": "Review",
+      "sublabel": "staff decide"
+    },
+    {
+      "id": "partially_refunded",
+      "type": "neutral",
+      "label": "Partly refunded",
+      "sublabel": "part returned"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "pending-processing",
+      "from": "pending",
+      "to": "processing",
+      "label": "start payment"
+    },
+    {
+      "id": "processing-paid",
+      "from": "processing",
+      "to": "paid",
+      "label": "verified"
+    },
+    {
+      "id": "processing-failed",
+      "from": "processing",
+      "to": "failed",
+      "label": "declined"
+    },
+    {
+      "id": "processing-cancelled",
+      "from": "processing",
+      "to": "cancelled",
+      "label": "cancelled"
+    },
+    {
+      "id": "processing-expired",
+      "from": "processing",
+      "to": "expired",
+      "label": "timed out"
+    },
+    {
+      "id": "processing-review",
+      "from": "processing",
+      "to": "review",
+      "label": "mismatch",
+      "variant": "security"
+    },
+    {
+      "id": "expired-review",
+      "from": "expired",
+      "to": "review",
+      "label": "late payment",
+      "variant": "security"
+    },
+    {
+      "id": "cancelled-review",
+      "from": "cancelled",
+      "to": "review",
+      "label": "late payment",
+      "variant": "security"
+    },
+    {
+      "id": "review-paid",
+      "from": "review",
+      "to": "paid",
+      "label": "accepted"
+    },
+    {
+      "id": "review-refund_pending",
+      "from": "review",
+      "to": "refund_pending",
+      "label": "return money"
+    },
+    {
+      "id": "failed-pending",
+      "from": "failed",
+      "to": "pending",
+      "label": "try again",
+      "variant": "dashed"
+    },
+    {
+      "id": "cancelled-pending",
+      "from": "cancelled",
+      "to": "pending",
+      "label": "try again",
+      "variant": "dashed"
+    },
+    {
+      "id": "paid-refund_pending",
+      "from": "paid",
+      "to": "refund_pending",
+      "label": "refund approved"
+    },
+    {
+      "id": "refund_pending-partially_refunded",
+      "from": "refund_pending",
+      "to": "partially_refunded",
+      "label": "part sent"
+    },
+    {
+      "id": "refund_pending-refunded",
+      "from": "refund_pending",
+      "to": "refunded",
+      "label": "all sent"
+    },
+    {
+      "id": "partially_refunded-refund_pending",
+      "from": "partially_refunded",
+      "to": "refund_pending",
+      "label": "another refund",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Paid means verified",
+      "items": [
+        "The server checks status, amount and currency with the gateway.",
+        "A browser redirect never confirms a payment."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Review",
+      "items": [
+        "Mismatched or late money is never fulfilled automatically."
+      ]
+    }
+  ]
+}

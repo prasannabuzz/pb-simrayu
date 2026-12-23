@@ -1,0 +1,393 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Staff, content and platform schema",
+    "locale": "en",
+    "output": "docs/archify/erd-platform.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 110,
+    "gapY": 46
+  },
+  "entities": [
+    {
+      "id": "permission",
+      "label": "permission",
+      "tag": "access",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "role",
+      "label": "role",
+      "tag": "access",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "staff_user",
+      "label": "staff_user",
+      "tag": "access",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "audit_log",
+      "label": "audit_log",
+      "tag": "access",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "staff_user_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "staff_user.id"
+        },
+        {
+          "name": "action",
+          "type": "string"
+        },
+        {
+          "name": "entity",
+          "type": "string"
+        },
+        {
+          "name": "before",
+          "type": "jsonb"
+        },
+        {
+          "name": "after",
+          "type": "jsonb"
+        }
+      ]
+    },
+    {
+      "id": "seo_meta",
+      "label": "seo_meta",
+      "tag": "content",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "content_entry_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "content_entry.id"
+        }
+      ]
+    },
+    {
+      "id": "content_entry",
+      "label": "content_entry",
+      "tag": "content",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "content_revision",
+      "label": "content_revision",
+      "tag": "content",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "staff_user_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "staff_user.id"
+        },
+        {
+          "name": "content_entry_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "content_entry.id"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "publish_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "media_asset",
+      "label": "media_asset",
+      "tag": "content",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "webhook_event",
+      "label": "webhook_event",
+      "tag": "events",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "source",
+          "type": "string"
+        },
+        {
+          "name": "dedupe_key",
+          "type": "string"
+        },
+        {
+          "name": "signature_valid",
+          "type": "boolean"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "outbox_job",
+      "label": "outbox_job",
+      "tag": "events",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "webhook_event_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "webhook_event.id"
+        },
+        {
+          "name": "type",
+          "type": "string"
+        },
+        {
+          "name": "dedupe_key",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "attempts",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "device_brand",
+      "label": "device_brand",
+      "tag": "devices",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "device_model",
+      "label": "device_model",
+      "tag": "devices",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "device_brand_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "device_brand.id"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "staff_user-role",
+      "from": "staff_user",
+      "to": "role",
+      "label": "assigned",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "role-permission",
+      "from": "role",
+      "to": "permission",
+      "label": "grants",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "staff_user-audit_log",
+      "from": "staff_user",
+      "to": "audit_log",
+      "label": "performs",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "content_entry-content_revision",
+      "from": "content_entry",
+      "to": "content_revision",
+      "label": "versions",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "id": "staff_user-content_revision",
+      "from": "staff_user",
+      "to": "content_revision",
+      "label": "edits",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "content_entry-seo_meta",
+      "from": "content_entry",
+      "to": "seo_meta",
+      "label": "has",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "media_asset-content_revision",
+      "from": "media_asset",
+      "to": "content_revision",
+      "label": "used in",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "webhook_event-outbox_job",
+      "from": "webhook_event",
+      "to": "outbox_job",
+      "label": "triggers",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "device_brand-device_model",
+      "from": "device_brand",
+      "to": "device_model",
+      "label": "makes",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Main rule",
+      "items": [
+        "Audit rows can be added, never changed or deleted.",
+        "Webhook and job keys are unique, so repeats are ignored."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "How to read this",
+      "items": [
+        "Logical model: key columns only. Full columns are set in Phase 3.",
+        "Foreign keys are derived from the relationships."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Column notes",
+      "items": [
+        "webhook_event.dedupe_key: unique per source",
+        "content_revision.status: draft, scheduled, published or unpublished"
+      ]
+    }
+  ]
+}

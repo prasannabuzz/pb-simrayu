@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Customer delivery status",
+    "locale": "en",
+    "output": "docs/archify/delivery-states.html",
+    "quality_profile": "showcase",
+    "parentHref": "system-architecture.html"
+  },
+  "mainPath": [
+    "not_ready",
+    "available",
+    "sent",
+    "delivered"
+  ],
+  "states": [
+    {
+      "id": "not_ready",
+      "type": "start",
+      "label": "Not ready",
+      "sublabel": "no eSIM yet"
+    },
+    {
+      "id": "available",
+      "type": "active",
+      "label": "Available",
+      "sublabel": "QR code on order page"
+    },
+    {
+      "id": "sent",
+      "type": "waiting",
+      "label": "Sent",
+      "sublabel": "email accepted"
+    },
+    {
+      "id": "delivered",
+      "type": "success",
+      "label": "Delivered",
+      "sublabel": "customer opened it"
+    },
+    {
+      "id": "send_failed",
+      "type": "failure",
+      "label": "Send failed",
+      "sublabel": "email rejected"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "not_ready-available",
+      "from": "not_ready",
+      "to": "available",
+      "label": "details complete"
+    },
+    {
+      "id": "available-sent",
+      "from": "available",
+      "to": "sent",
+      "label": "email accepted"
+    },
+    {
+      "id": "sent-delivered",
+      "from": "sent",
+      "to": "delivered",
+      "label": "opened or viewed"
+    },
+    {
+      "id": "available-send_failed",
+      "from": "available",
+      "to": "send_failed",
+      "label": "email failed",
+      "variant": "security"
+    },
+    {
+      "id": "send_failed-sent",
+      "from": "send_failed",
+      "to": "sent",
+      "label": "resent"
+    },
+    {
+      "id": "available-delivered",
+      "from": "available",
+      "to": "delivered",
+      "label": "viewed on website"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Email is not the only way",
+      "items": [
+        "The QR code stays on the order page even if email fails."
+      ]
+    }
+  ]
+}

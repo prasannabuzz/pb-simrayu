@@ -1,0 +1,34 @@
+/* SIMrayu design tokens. Source: Brand guidelines v1.0 (December 2026).
+   Values under "Brand" are official. "Functional" values are our additions for
+   UI states the guidelines do not cover, and need brand-owner approval. */
+:root {
+  /* Brand */
+  --sr-pine: #003522;
+  --sr-forest: #005f35;
+  --sr-emerald: #01924f;
+  --sr-lime: #6dc863;
+  --sr-mint: #cbecdc;
+  --sr-mist: #eef8f2;
+  --sr-ink: #0f2a1e;
+  --sr-white: #ffffff;
+  --sr-font-display: "Outfit", system-ui, sans-serif;
+  --sr-font-body: "Inter", system-ui, sans-serif;
+
+  /* Semantic roles, chosen to pass WCAG AA */
+  --sr-bg: var(--sr-mist);
+  --sr-surface: var(--sr-white);
+  --sr-surface-tint: var(--sr-mint);
+  --sr-surface-dark: var(--sr-pine);
+  --sr-text: var(--sr-ink);
+  --sr-heading: var(--sr-pine);
+  --sr-link: var(--sr-forest);
+  --sr-border: var(--sr-mint);
+  --sr-action: var(--sr-forest);       /* white label: 7.8:1 */
+  --sr-action-hover: var(--sr-pine);   /* white label: 13.7:1 */
+  --sr-action-on-dark: var(--sr-lime); /* Pine label: 6.6:1 */
+
+  /* Functional: PROPOSED, not in the brand guide */
+  --sr-danger: #b42318;
+  --sr-warning: #8a5a00;
+  --sr-info: #175cd3;
+}

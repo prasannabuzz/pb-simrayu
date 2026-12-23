@@ -1,0 +1,11 @@
+import type { Metadata, Viewport } from 'next';
+import { ToastProvider } from '@simrayu/ui';
+import { Footer, Header } from '@/components/chrome';
+import { StoreProvider } from '@/lib/store';
+import './globals.css';
+
+export const metadata: Metadata = { title: { default: 'SIMrayu: travel eSIMs from Nepal', template: '%s | SIMrayu' }, description: 'Find a travel eSIM, pay in rupees and connect when you land.', icons: { icon: '/concept-a/brand/simrayu-app-icon-light.svg' }, robots: { index: false, follow: false } };
+export const viewport: Viewport = { themeColor: '#003522' };
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <html lang="en"><body><a href="#main" className="sr-only z-50 bg-white p-3 focus:not-sr-only focus:absolute">Skip to content</a><StoreProvider><ToastProvider><Header /><main id="main">{children}</main><Footer /></ToastProvider></StoreProvider></body></html>;
+}

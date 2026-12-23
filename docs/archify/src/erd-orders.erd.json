@@ -1,0 +1,821 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Orders, payments and eSIMs schema",
+    "locale": "en",
+    "output": "docs/archify/erd-orders.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 110,
+    "gapY": 46
+  },
+  "entities": [
+    {
+      "id": "payment_refund",
+      "label": "payment_refund",
+      "tag": "payments",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "payment_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "payment.id"
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "label": "payment",
+      "tag": "payments",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "gateway",
+          "type": "string"
+        },
+        {
+          "name": "merchant_reference",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "gateway_transaction_id",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "amount_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        },
+        {
+          "name": "gateway_fee_minor",
+          "type": "bigint"
+        }
+      ]
+    },
+    {
+      "id": "payment_proof",
+      "label": "payment_proof",
+      "tag": "payments",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "payment_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "payment.id"
+        }
+      ]
+    },
+    {
+      "id": "order_event",
+      "label": "order_event",
+      "tag": "order records",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        }
+      ]
+    },
+    {
+      "id": "order_note",
+      "label": "order_note",
+      "tag": "order records",
+      "row": 4,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "label": "delivery",
+      "tag": "order records",
+      "row": 5,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "channel",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "support_ticket",
+      "label": "support_ticket",
+      "tag": "customer care",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        }
+      ]
+    },
+    {
+      "id": "customer_session",
+      "label": "customer_session",
+      "tag": "customer care",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        }
+      ]
+    },
+    {
+      "id": "customer",
+      "label": "customer",
+      "tag": "orders",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "customer_order",
+      "label": "customer_order",
+      "tag": "orders",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "number",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        },
+        {
+          "name": "email",
+          "type": "string"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "payment_status",
+          "type": "string"
+        },
+        {
+          "name": "fulfilment_status",
+          "type": "string"
+        },
+        {
+          "name": "delivery_status",
+          "type": "string"
+        },
+        {
+          "name": "pay_currency",
+          "type": "string"
+        },
+        {
+          "name": "subtotal_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "discount_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "tax_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "fee_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "total_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "fx_rate_snapshot",
+          "type": "decimal"
+        },
+        {
+          "name": "quote_expires_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "package",
+      "label": "package",
+      "tag": "order lines",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "order_item",
+      "label": "order_item",
+      "tag": "order lines",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "package_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "package.id"
+        },
+        {
+          "name": "customer_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "package_snapshot",
+          "type": "jsonb"
+        },
+        {
+          "name": "cost_snapshot",
+          "type": "decimal"
+        },
+        {
+          "name": "cost_currency",
+          "type": "string"
+        },
+        {
+          "name": "unit_price_minor",
+          "type": "bigint"
+        }
+      ]
+    },
+    {
+      "id": "coupon_redemption",
+      "label": "coupon_redemption",
+      "tag": "order lines",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "coupon_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "coupon.id"
+        },
+        {
+          "name": "customer_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        }
+      ]
+    },
+    {
+      "id": "coupon",
+      "label": "coupon",
+      "tag": "order lines",
+      "row": 3,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "supplier_refund",
+      "label": "supplier_refund",
+      "tag": "fulfilment",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplier_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_order.id"
+        }
+      ]
+    },
+    {
+      "id": "supplier_order",
+      "label": "supplier_order",
+      "tag": "fulfilment",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "order_item_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "order_item.id"
+        },
+        {
+          "name": "attempt",
+          "type": "int"
+        },
+        {
+          "name": "our_reference",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "external_order_id",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "top_up",
+      "label": "top_up",
+      "tag": "fulfilment",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplier_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_order.id"
+        },
+        {
+          "name": "order_item_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "order_item.id"
+        },
+        {
+          "name": "esim_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "esim.id"
+        }
+      ]
+    },
+    {
+      "id": "esim_installation",
+      "label": "esim_installation",
+      "tag": "eSIMs",
+      "row": 0,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "esim_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "esim.id"
+        },
+        {
+          "name": "activation_code_encrypted",
+          "type": "bytes"
+        },
+        {
+          "name": "smdp_address",
+          "type": "string"
+        },
+        {
+          "name": "ios_direct_url",
+          "type": "string"
+        },
+        {
+          "name": "android_direct_url",
+          "type": "string"
+        },
+        {
+          "name": "confirmation_code_encrypted",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "id": "esim",
+      "label": "esim",
+      "tag": "eSIMs",
+      "row": 1,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplier_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_order.id"
+        },
+        {
+          "name": "iccid",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "activated_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "esim_usage",
+      "label": "esim_usage",
+      "tag": "eSIMs",
+      "row": 2,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "esim_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "esim.id"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "customer-customer_order",
+      "from": "customer",
+      "to": "customer_order",
+      "label": "places",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "customer-customer_session",
+      "from": "customer",
+      "to": "customer_session",
+      "label": "has",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-support_ticket",
+      "from": "customer",
+      "to": "support_ticket",
+      "label": "opens",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "customer_order-order_item",
+      "from": "customer_order",
+      "to": "order_item",
+      "label": "contains",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "id": "customer_order-payment",
+      "from": "customer_order",
+      "to": "payment",
+      "label": "paid by attempts",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer_order-order_event",
+      "from": "customer_order",
+      "to": "order_event",
+      "label": "logs",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer_order-order_note",
+      "from": "customer_order",
+      "to": "order_note",
+      "label": "has",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer_order-coupon_redemption",
+      "from": "customer_order",
+      "to": "coupon_redemption",
+      "label": "uses",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "coupon-coupon_redemption",
+      "from": "coupon",
+      "to": "coupon_redemption",
+      "label": "redeemed as",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "package-order_item",
+      "from": "package",
+      "to": "order_item",
+      "label": "sold as",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "payment-payment_refund",
+      "from": "payment",
+      "to": "payment_refund",
+      "label": "refunded by",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "payment-payment_proof",
+      "from": "payment",
+      "to": "payment_proof",
+      "label": "bank transfer proof",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "order_item-supplier_order",
+      "from": "order_item",
+      "to": "supplier_order",
+      "label": "fulfilled by attempts",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier_order-esim",
+      "from": "supplier_order",
+      "to": "esim",
+      "label": "produces",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier_order-supplier_refund",
+      "from": "supplier_order",
+      "to": "supplier_refund",
+      "label": "refunded by",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "esim-esim_installation",
+      "from": "esim",
+      "to": "esim_installation",
+      "label": "installed with",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "id": "esim-esim_usage",
+      "from": "esim",
+      "to": "esim_usage",
+      "label": "usage snapshots",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "esim-top_up",
+      "from": "esim",
+      "to": "top_up",
+      "label": "recharged by",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "order_item-top_up",
+      "from": "order_item",
+      "to": "top_up",
+      "label": "pays",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "supplier_order-top_up",
+      "from": "supplier_order",
+      "to": "top_up",
+      "label": "fulfils",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "customer_order-delivery",
+      "from": "customer_order",
+      "to": "delivery",
+      "label": "sent as",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Main rule",
+      "items": [
+        "Payment, fulfilment and delivery each have their own status.",
+        "An order item keeps a permanent copy of package, cost and price."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "How to read this",
+      "items": [
+        "Logical model: key columns only. Full columns are set in Phase 3.",
+        "Foreign keys are derived from the relationships."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Column notes",
+      "items": [
+        "customer_order.number: public order number",
+        "customer_order.customer_id: null for guests",
+        "order_item.kind: esim or topup",
+        "payment.gateway_transaction_id: unique per gateway",
+        "esim_installation.confirmation_code_encrypted: nullable",
+        "delivery.channel: email, whatsapp or account"
+      ]
+    }
+  ]
+}

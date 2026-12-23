@@ -1,0 +1,11 @@
+// Starts the design index and the ten designs in the preview folder. Open http://localhost:3003
+// Add --built to serve the builds from `npm run build:preview` instead of the development servers.
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import './sync-brand.mjs';
+const root = fileURLToPath(new URL('..', import.meta.url));
+const mode = process.argv.includes('--built') ? 'start' : 'dev';
+const running = [['index', 3003], ...[...'abcdefghij'].map((c, i) => [`concept-${c}`, 3201 + i])].map(([app, port]) => spawn(process.execPath, [`${root}node_modules/next/dist/bin/next`, mode, '-p', String(port)], { cwd: `${root}preview/${app}`, stdio: 'inherit' }));
+const stop = () => running.forEach((p) => p.kill());
+running.forEach((p) => p.on('exit', (code) => { stop(); if (code) process.exitCode = code; }));
+process.on('SIGINT', stop); process.on('SIGTERM', stop);

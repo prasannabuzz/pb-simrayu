@@ -1,0 +1,32 @@
+/** One photo for each country, all from Unsplash under the Unsplash License (free for commercial use, credit not required).
+ *  Files: public/photos/<code>-l.webp and -s.webp, made by scripts/photos.mjs. The place was checked on each photo's own page. `focus` is the part to keep when a window is split into strips. */
+export const photos: Record<string, { file: string; by: string; page: string; place: string; alt: string; focus?: string }> = {
+  in: { file: 'photo-1585506942812-e72b29cef752', by: 'Sanin SN', page: 'people-walking-near-white-concrete-building-during-daytime-p4-d9whI0Ts', place: 'Taj Mahal, Agra', alt: 'The Taj Mahal and its pool at sunrise' },
+  lk: { file: 'photo-1738834690173-811b6c916dde', by: 'Chathuranga Roshan', page: 'a-view-of-a-mountain-with-trees-and-mountains-in-the-background-I_gPmLfeCcQ', place: 'Sigiriya, Sri Lanka', alt: 'Sigiriya rock rising out of forest', focus: '60% 50%' },
+  bd: { file: 'photo-1586948298331-a07cd866d3bb', by: 'Keramot UL Islam', page: 'white-and-blue-boat-on-body-of-water-during-daytime-pWP-rG5nZgs', place: 'Sangu River, Bandarban', alt: 'Two wooden boats on a green river', focus: '45% 50%' },
+  bt: { file: 'photo-1585940043926-92f50991d354', by: 'Jaanam Haleem', page: 'white-and-brown-concrete-house-on-mountain-19qxrmIqSrg', place: 'Paro Taktsang, Bhutan', alt: 'Paro Taktsang monastery on its cliff', focus: '52% 50%' },
+  mv: { file: 'photo-1574223706388-0e0f6f0390b2', by: 'Rayyu Maldives', page: 'houses-on-islet-_vKhLrN3gM8', place: 'An island in the Maldives', alt: 'A boat heading for a small island in clear water' },
+  th: { file: 'photo-1762950297584-23ea657c1bf8', by: 'Haley Hong', page: 'golden-temple-illuminated-against-a-colorful-sunset-sky-BVB6A30FI4c', place: 'Wat Arun, Bangkok', alt: 'Wat Arun lit up at sunset' },
+  my: { file: 'photo-1646977860771-beafae0cd4a1', by: 'Tony Shi Hou Tang', page: 'a-lush-green-field-with-yellow-flowers-in-the-foreground-zKbuDPNGwjo', place: 'Cameron Highlands, Pahang', alt: 'Tea hills with yellow flowers in front' },
+  sg: { file: 'photo-1508964942454-1a56651d54ac', by: 'Coleen Rivas', page: 'supertrees-at-gardens-by-the-bay-singapore-OZ2rS2zCjNo', place: 'Gardens by the Bay, Singapore', alt: 'The Supertrees above the gardens', focus: '88% 50%' },
+  id: { file: 'photo-1652407782575-3f5805f9d220', by: 'Norbert Braun', page: 'a-small-hut-in-a-field-of-grass-with-trees-in-the-background-P1obHxv04zU', place: 'Rice terraces, Bali', alt: 'Green rice terraces with palms and a small hut' },
+  vn: { file: 'photo-1663602020492-ee3aea145f2b', by: 'Filipe Freitas', page: 'a-group-of-boats-on-a-body-of-water-surrounded-by-mountains-egODIYXZmMY', place: 'Ha Long Bay, Vietnam', alt: 'Boats between the limestone hills of Ha Long Bay' },
+  jp: { file: 'photo-1574236170880-fbbca132d83d', by: 'Svetlana Gumerova', page: 'temple-near-trees-during-day-PMkQ7WVWqr0', place: 'Chureito Pagoda, Fujiyoshida', alt: 'A red pagoda with Mount Fuji behind it', focus: '15% 50%' },
+  kr: { file: 'photo-1556190287-0d552391051c', by: 'Jack Brind', page: 'white-and-red-concrete-building-dvg1NvSuxEQ', place: 'Gyeongbokgung Palace, Seoul', alt: 'A palace pavilion beside its lake', focus: '55% 50%' },
+  cn: { file: 'photo-1761160781452-77b984fe94e0', by: 'HsinKai Tai', page: 'great-wall-of-china-winding-up-a-lush-green-hill-qaQWjYOfszY', place: 'Great Wall, Huairou', alt: 'The Great Wall climbing a green hill', focus: '50% 50%' },
+  hk: { file: 'photo-1576788369575-4ab045b9287e', by: 'Sébastien Goldberg', page: 'cityscape-photography-during-daytime-YmvYdFU4LvE', place: 'Victoria Harbour, Hong Kong', alt: 'A Star Ferry in front of the skyline', focus: '62% 50%' },
+  ae: { file: 'photo-1637935068558-a1f39612620d', by: 'Haris Khan', page: 'a-desert-landscape-with-sand-dunes-and-a-blue-sky-Mz5DQNWnNc0', place: 'The desert near Dubai', alt: 'Golden dunes under a blue sky' },
+  qa: { file: 'photo-1656792215040-730286510fb2', by: 'Emre', page: 'a-person-walking-down-a-street-next-to-a-building-6xfzWTeeFDM', place: 'Souq Waqif, Doha', alt: 'A street in the old market', focus: '50% 50%' },
+  sa: { file: 'photo-1730917889738-cbaea7f9e4dc', by: 'Purvang Panchal', page: 'a-large-building-in-the-middle-of-a-desert-WgCNeDhNWXY', place: 'Hegra, AlUla', alt: 'A tomb cut into desert rock' },
+  kw: { file: 'photo-1567074994308-df304d5611db', by: 'Masrur Rahman', page: 'cn-tower-near-ocean-RvBN5Maxg5c', place: 'Kuwait Towers, Kuwait City', alt: 'The Kuwait Towers beside the sea', focus: '62% 50%' },
+  gb: { file: 'photo-1773665230277-3304cfcf0c48', by: 'Andri Aeschlimann', page: 'red-double-decker-bus-passing-big-ben-in-london-xqT1dfWb9RE', place: 'Big Ben, London', alt: 'A red bus passing Big Ben', focus: '60% 50%' },
+  fr: { file: 'photo-1604175287072-b5e71423060c', by: 'Filip Andrejevic', page: 'eiffel-tower-under-blue-sky-during-daytime-FJYS6vuf39k', place: 'Eiffel Tower, Paris', alt: 'The Eiffel Tower on a clear day' },
+  de: { file: 'photo-1688511274183-d3cc7ea49732', by: 'Gabriel Tovar', page: 'a-large-castle-with-towers-surrounded-by-trees-UkbotMeO8Jw', place: 'Neuschwanstein, Bavaria', alt: 'Neuschwanstein Castle above the trees' },
+  ch: { file: 'photo-1508090384705-1597adb57fdb', by: 'Evan Qu', page: 'landscape-of-river-and-mountain-gmNfkl9YUM8', place: 'Matterhorn, Zermatt', alt: 'The Matterhorn reflected in a lake', focus: '36% 50%' },
+  tr: { file: 'photo-1699519324068-8cade0601b53', by: 'Chloé Lefleur', page: 'a-group-of-hot-air-balloons-flying-over-a-valley-ygtKS8lyjb4', place: 'Göreme, Cappadocia', alt: 'Hot air balloons over a rocky valley', focus: '85% 50%' },
+  us: { file: 'photo-1764983265011-744b7a2622db', by: 'Leo_Visions', page: 'the-golden-gate-bridge-at-dusk-with-ocean-waves-k-KE-gyuj4I', place: 'Golden Gate Bridge, San Francisco', alt: 'The Golden Gate Bridge from the shore', focus: '54% 50%' },
+  ca: { file: 'photo-1542854644-5de6b6c8b09c', by: 'Alex Hawthorne', page: 'pine-trees-near-lake-and-mountains-EzbYxaZL0L0', place: 'Moraine Lake, Banff', alt: 'A blue lake below snowy mountains' },
+  au: { file: 'photo-1552560229-a32ccbc218e0', by: 'Andreas Rasmussen', page: 'sydney-opera-house-K1bi_VBZHng', place: 'Opera House, Sydney', alt: 'Sydney Opera House beside the harbour', focus: '40% 50%' },
+};
+export const photoOf = (code: string) => photos[code]!;
+export const pageUrl = (page: string) => `https://unsplash.com/photos/${page}`;

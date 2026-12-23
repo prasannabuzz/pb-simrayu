@@ -1,0 +1,40 @@
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/inter";
+@import "flag-icons/css/flag-icons.min.css";
+
+/* Values mirror brand/tokens.css (Brand guidelines v1.0). */
+@theme {
+  --color-pine: #003522;
+  --color-forest: #005f35;
+  --color-emerald: #01924f;
+  --color-lime: #6dc863;
+  --color-mint: #cbecdc;
+  --color-mist: #eef8f2;
+  --color-ink: #0f2a1e;
+  --color-muted: #48635a;
+  /* Functional colours: proposed, awaiting brand-owner approval. */
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeceA;
+  --color-warning: #7a4f00;
+  --color-warning-soft: #fdf3dc;
+  --color-info: #175cd3;
+  --color-info-soft: #e8f0fd;
+  --font-display: "Outfit Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --radius-card: 14px;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-mist); color: var(--color-ink); font-family: var(--font-sans); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; color: var(--color-pine); text-wrap: balance; }
+  h1 { letter-spacing: -0.01em; }
+  p { text-wrap: pretty; }
+  button, [role="button"], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 2px; border-radius: 4px; }
+  .on-dark :focus-visible { outline-color: var(--color-lime); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+}
+.on-dark :is(h1, h2, h3) { color: #fff; }
+.tnum { font-variant-numeric: tabular-nums; }

@@ -1,0 +1,119 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Content publishing",
+    "locale": "en",
+    "output": "docs/archify/publishing-states.html",
+    "quality_profile": "showcase",
+    "parentHref": "system-architecture.html"
+  },
+  "mainPath": [
+    "draft",
+    "preview",
+    "scheduled",
+    "published",
+    "unpublished"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Draft",
+      "sublabel": "being written"
+    },
+    {
+      "id": "preview",
+      "type": "decision",
+      "label": "Preview",
+      "sublabel": "checked on the site"
+    },
+    {
+      "id": "published",
+      "type": "success",
+      "label": "Published",
+      "sublabel": "live"
+    },
+    {
+      "id": "unpublished",
+      "type": "neutral",
+      "label": "Unpublished",
+      "sublabel": "taken down"
+    },
+    {
+      "id": "scheduled",
+      "type": "waiting",
+      "label": "Scheduled",
+      "sublabel": "waits for set time"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "draft-preview",
+      "from": "draft",
+      "to": "preview",
+      "label": "preview"
+    },
+    {
+      "id": "preview-draft",
+      "from": "preview",
+      "to": "draft",
+      "label": "edit again",
+      "variant": "dashed"
+    },
+    {
+      "id": "preview-published",
+      "from": "preview",
+      "to": "published",
+      "label": "publish"
+    },
+    {
+      "id": "preview-scheduled",
+      "from": "preview",
+      "to": "scheduled",
+      "label": "schedule"
+    },
+    {
+      "id": "scheduled-published",
+      "from": "scheduled",
+      "to": "published",
+      "label": "at set time"
+    },
+    {
+      "id": "scheduled-draft",
+      "from": "scheduled",
+      "to": "draft",
+      "label": "cancel",
+      "variant": "dashed"
+    },
+    {
+      "id": "published-unpublished",
+      "from": "published",
+      "to": "unpublished",
+      "label": "unpublish"
+    },
+    {
+      "id": "unpublished-draft",
+      "from": "unpublished",
+      "to": "draft",
+      "label": "edit again",
+      "variant": "dashed"
+    },
+    {
+      "id": "published-draft",
+      "from": "published",
+      "to": "draft",
+      "label": "new revision",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Every page is previewed",
+      "items": [
+        "Nothing goes from draft straight to live."
+      ]
+    }
+  ]
+}

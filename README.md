@@ -1,0 +1,21 @@
+# SIMrayu
+
+A multi-supplier eSIM marketplace from Nepal: customer website, Operations portal and CMS on one backend.
+
+**Status:** Phase 1 (architecture) is approved. The Phase 2 prototype is built with sample data and awaits review. The website is built from design Concept J: run `npm run dev:web` and open http://localhost:3000. All ten designs are in the `preview` folder: run `npm run preview` and open http://localhost:3003. No backend, supplier or payment is connected.
+
+| Document | Contents |
+|---|---|
+| [1. Brand and design](docs/01-brand-and-design.md) | Brand rules, accessible colours, gaps |
+| [2. Research](docs/02-research.md) | eYatra, competitors, price position |
+| [3. Architecture](docs/03-architecture.md) | System, modules, security, roles |
+| [4. Database](docs/04-database.md) | ERD and safety constraints |
+| [5. Suppliers and Airalo](docs/05-suppliers-and-airalo.md) | Supplier interface, API findings |
+| [6. Payments](docs/06-payments.md) | What is available in Nepal, gateway design |
+| [7. Pricing and currency](docs/07-pricing-and-currency.md) | Calculation order, exchange rates |
+| [8. User flows](docs/08-user-flows.md) | Journeys, order states, failures |
+| [9. Blockers and roadmap](docs/09-blockers-and-roadmap.md) | **Start here:** launch risks and decisions |
+| [10. Prototype](docs/10-prototype.md) | How to run it, what is sample data |
+| [Progress](docs/PROGRESS.md) | Checklist |
+
+**Interactive diagrams:** [docs/archify](docs/archify/README.md). The documents also contain simpler Mermaid versions, with image copies in [docs/diagrams](docs/diagrams).

@@ -1,0 +1,51 @@
+// Opens every page at phone and desktop size. Name apps to check only those, such as: npm run check:pages -- web concept-g
+// Checks script errors, sideways scrolling, accessibility and links.
+import { mkdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { start, watch } from './check-lib.mjs';
+
+const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const site = ['/', '/destinations', '/destinations?type=region', '/destinations?type=global', '/destinations/thailand', '/destinations/asia', '/destinations/global', '/plans/thailand-5gb-30d', '/plans/india-unlimited-7d', '/plans/india-5gb-30d-calls', '/compare', '/devices', '/checkout/thailand-5gb-30d', '/checkout/india-3gb-15d?topup=SR-DEMO', '/pay/none', '/orders/SR-DEMO', '/orders/SR-DEMO/top-up', '/track', '/sign-in', '/account', '/help', '/help/install', '/contact', '/about', '/blog', '/blog/how-much-data', '/policies/terms', '/policies/privacy', '/policies/refunds', '/policies/cookies', '/policies/payments', '/policies/usage'];
+const extra = ['/compare?place=india', '/sign-in?new=1'], forms = ['/sign-in?reset=1', '/reset-password', '/reset-password?expired=1'];
+const routes = {
+  index: ['/'],
+  'concept-a': site,
+  ...Object.fromEntries([...'bcdefghi'].map((c) => [`concept-${c}`, [...site, ...extra]])),
+  'concept-j': [...site, ...extra, ...forms],
+  web: [...site, ...extra, ...forms],
+  ops: ['/', '/orders', '/orders/SR-26412', '/orders/SR-26411', '/orders/SR-26406', '/fulfilment', '/transfers', '/refunds', '/suppliers', '/catalogue', '/pricing', '/customers', '/payments', '/promotions', '/support', '/reports', '/staff', '/audit'],
+  cms: ['/', '/content/how-much-data', '/content/refunds', '/homepage', '/destinations', '/faqs', '/testimonials', '/media', '/seo', '/schedule', '/revisions'],
+};
+mkdirSync(new URL('../.checks', import.meta.url), { recursive: true });
+const { urls, browser, stop } = await start();
+const only = process.argv.slice(2);
+const jobs = Object.entries(routes).filter(([app]) => !only.length || only.includes(app)).flatMap(([app, list]) => list.flatMap((r) => [375, 1440].map((w) => ({ app, r, w }))));
+const total = jobs.length, problems = [], links = new Set();
+async function worker() {
+  for (let j; (j = jobs.shift()); ) {
+    const page = await browser.newPage(), found = [];
+    watch(page, found);
+    try {
+      await page.setViewport({ width: j.w, height: j.w < 500 ? 812 : 900 });
+      await page.goto(urls[j.app] + (j.r === '/' ? '' : j.r), { waitUntil: 'networkidle0', timeout: 20000 });
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (over > 0) found.push(`scrolls sideways by ${over}px`);
+      (await page.$$eval('a[href^="/"]', (a) => a.map((x) => x.getAttribute('href')))).forEach((h) => links.add(new URL(h, urls[j.app]).href));
+      await page.evaluate(axe);
+      const bad = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => `${n.target} ${n.any[0]?.message ?? ''}`).join(' | ')} (${v.nodes.length})`));
+      found.push(...bad);
+      await page.screenshot({ path: fileURLToPath(new URL(`../.checks/${j.app}${j.r.replace(/[^a-zA-Z0-9]+/g, '_')}-${j.w}.png`, import.meta.url)), fullPage: true });
+    } catch (e) { found.push(`could not check: ${e.message}`); }
+    await page.close();
+    if (found.length) problems.push(`${j.app}${j.r} at ${j.w}\n  ${[...new Set(found)].join('\n  ')}`);
+  }
+}
+try {
+  await Promise.all(Array.from({ length: 8 }, worker));
+  const list = [...links];
+  await Promise.all(Array.from({ length: 10 }, async () => { for (let l; (l = list.pop()); ) { const r = await fetch(l); if (r.status !== 200) problems.push(`broken link ${r.status} ${l}`); } }));
+} finally { await stop(); }
+console.log(problems.sort().join('\n') || 'No problems');
+console.log(`\n${total} page views, ${links.size} links, ${problems.length} with problems`);
+process.exitCode = problems.length ? 1 : 0;

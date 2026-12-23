@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "What happens behind a purchase",
+    "locale": "en",
+    "output": "docs/archify/purchase-sequence.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "dashed": {
+          "label": "background work"
+        },
+        "security": {
+          "label": "payment check"
+        }
+      }
+    },
+    "parentHref": "system-architecture.html"
+  },
+  "participants": [
+    {
+      "id": "customer",
+      "type": "external",
+      "label": "Customer",
+      "sublabel": "browser"
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Website",
+      "sublabel": "Next.js"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "NestJS"
+    },
+    {
+      "id": "gateway",
+      "type": "security",
+      "label": "Gateway",
+      "sublabel": "payment provider"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Database",
+      "sublabel": "PostgreSQL"
+    },
+    {
+      "id": "worker",
+      "type": "messagebus",
+      "label": "Worker",
+      "sublabel": "background jobs"
+    },
+    {
+      "id": "airalo",
+      "type": "cloud",
+      "label": "Airalo",
+      "sublabel": "supplier"
+    }
+  ],
+  "segments": [
+    {
+      "from": 149,
+      "to": 315,
+      "label": "Order"
+    },
+    {
+      "from": 353,
+      "to": 553,
+      "label": "Payment"
+    },
+    {
+      "from": 591,
+      "to": 825,
+      "label": "Fulfilment and delivery"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1-customer-web",
+      "from": "customer",
+      "to": "web",
+      "y": 165,
+      "label": "place order",
+      "variant": "default"
+    },
+    {
+      "id": "m2-web-api",
+      "from": "web",
+      "to": "api",
+      "y": 199,
+      "label": "create order + key",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m3-api-db",
+      "from": "api",
+      "to": "db",
+      "y": 233,
+      "label": "save order and price",
+      "variant": "default"
+    },
+    {
+      "id": "m4-api-gateway",
+      "from": "api",
+      "to": "gateway",
+      "y": 267,
+      "label": "start payment",
+      "variant": "security"
+    },
+    {
+      "id": "m5-gateway-customer",
+      "from": "gateway",
+      "to": "customer",
+      "y": 301,
+      "label": "payment page",
+      "variant": "return"
+    },
+    {
+      "id": "m6-customer-gateway",
+      "from": "customer",
+      "to": "gateway",
+      "y": 369,
+      "label": "pays",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m7-gateway-web",
+      "from": "gateway",
+      "to": "web",
+      "y": 403,
+      "label": "redirect back",
+      "variant": "return"
+    },
+    {
+      "id": "m8-web-api",
+      "from": "web",
+      "to": "api",
+      "y": 437,
+      "label": "payment returned",
+      "variant": "default"
+    },
+    {
+      "id": "m9-api-gateway",
+      "from": "api",
+      "to": "gateway",
+      "y": 471,
+      "label": "verify status, amount, currency",
+      "variant": "security"
+    },
+    {
+      "id": "m10-gateway-api",
+      "from": "gateway",
+      "to": "api",
+      "y": 505,
+      "label": "complete",
+      "variant": "return"
+    },
+    {
+      "id": "m11-api-db",
+      "from": "api",
+      "to": "db",
+      "y": 539,
+      "label": "mark paid + queue job",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m12-worker-db",
+      "from": "worker",
+      "to": "db",
+      "y": 607,
+      "label": "pick up job",
+      "variant": "dashed"
+    },
+    {
+      "id": "m13-worker-airalo",
+      "from": "worker",
+      "to": "airalo",
+      "y": 641,
+      "label": "create order + our reference",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m14-airalo-worker",
+      "from": "airalo",
+      "to": "worker",
+      "y": 675,
+      "label": "eSIM, QR data, links",
+      "variant": "return"
+    },
+    {
+      "id": "m15-worker-db",
+      "from": "worker",
+      "to": "db",
+      "y": 709,
+      "label": "save eSIM, fulfilled",
+      "variant": "default"
+    },
+    {
+      "id": "m16-worker-customer",
+      "from": "worker",
+      "to": "customer",
+      "y": 743,
+      "label": "email with secure link",
+      "variant": "dashed"
+    },
+    {
+      "id": "m17-web-api",
+      "from": "web",
+      "to": "api",
+      "y": 777,
+      "label": "check status",
+      "variant": "default"
+    },
+    {
+      "id": "m18-api-web",
+      "from": "api",
+      "to": "web",
+      "y": 811,
+      "label": "ready, show QR code",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One transaction",
+      "items": [
+        "Marking the order paid and queuing the job happen together."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "If the customer never returns",
+      "items": [
+        "The worker verifies the payment with the gateway instead."
+      ]
+    }
+  ]
+}

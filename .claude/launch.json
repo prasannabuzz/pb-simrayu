@@ -1,0 +1,9 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "web", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:web"], "port": 3000 },
+    { "name": "preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview"], "port": 3003 },
+    { "name": "ops", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:ops"], "port": 3001 },
+    { "name": "cms", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:cms"], "port": 3002 }
+  ]
+}

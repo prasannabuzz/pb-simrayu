@@ -1,0 +1,711 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Catalogue and pricing schema",
+    "locale": "en",
+    "output": "docs/archify/erd-catalogue.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 110,
+    "gapY": 46
+  },
+  "entities": [
+    {
+      "id": "supplier_credential",
+      "label": "supplier_credential",
+      "tag": "supplier setup",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplier_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier.id"
+        }
+      ]
+    },
+    {
+      "id": "supplier",
+      "label": "supplier",
+      "tag": "supplier setup",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "environment",
+          "type": "string"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "supplier_capability",
+      "label": "supplier_capability",
+      "tag": "supplier setup",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplier_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier.id"
+        }
+      ]
+    },
+    {
+      "id": "supplier_sync_run",
+      "label": "supplier_sync_run",
+      "tag": "supplier setup",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplier_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier.id"
+        }
+      ]
+    },
+    {
+      "id": "supplier_location",
+      "label": "supplier_location",
+      "tag": "supplier data",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "destination_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "destination.id"
+        },
+        {
+          "name": "supplier_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier.id"
+        },
+        {
+          "name": "external_id",
+          "type": "string"
+        },
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "supplier_operator",
+      "label": "supplier_operator",
+      "tag": "supplier data",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplier_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier.id"
+        }
+      ]
+    },
+    {
+      "id": "supplier_package",
+      "label": "supplier_package",
+      "tag": "supplier data",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplier_operator_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_operator.id"
+        },
+        {
+          "name": "external_id",
+          "type": "string"
+        },
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "raw_payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "availability",
+          "type": "string"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "supplier_package_cost",
+      "label": "supplier_package_cost",
+      "tag": "supplier data",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplier_package_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_package.id"
+        },
+        {
+          "name": "net_cost",
+          "type": "decimal"
+        },
+        {
+          "name": "recommended_retail",
+          "type": "decimal"
+        },
+        {
+          "name": "minimum_price",
+          "type": "decimal"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        },
+        {
+          "name": "valid_from",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "destination",
+      "label": "destination",
+      "tag": "SIMrayu catalogue",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "iso2",
+          "type": "string"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "key": "uk"
+        }
+      ]
+    },
+    {
+      "id": "package_coverage",
+      "label": "package_coverage",
+      "tag": "SIMrayu catalogue",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "destination_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "destination.id"
+        },
+        {
+          "name": "package_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "package.id"
+        }
+      ]
+    },
+    {
+      "id": "package",
+      "label": "package",
+      "tag": "SIMrayu catalogue",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "data_mb",
+          "type": "bigint"
+        },
+        {
+          "name": "is_unlimited",
+          "type": "boolean"
+        },
+        {
+          "name": "validity_days",
+          "type": "int"
+        },
+        {
+          "name": "voice_minutes",
+          "type": "int"
+        },
+        {
+          "name": "sms_count",
+          "type": "int"
+        },
+        {
+          "name": "hotspot",
+          "type": "boolean"
+        },
+        {
+          "name": "rechargeable",
+          "type": "boolean"
+        },
+        {
+          "name": "activation_policy",
+          "type": "string"
+        },
+        {
+          "name": "visible",
+          "type": "boolean"
+        },
+        {
+          "name": "featured",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "package_source",
+      "label": "package_source",
+      "tag": "SIMrayu catalogue",
+      "row": 3,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "package_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "package.id"
+        },
+        {
+          "name": "supplier_package_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_package.id"
+        },
+        {
+          "name": "priority",
+          "type": "int"
+        },
+        {
+          "name": "verified_equivalent",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "destination_member",
+      "label": "destination_member",
+      "tag": "regions",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "destination_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "destination.id"
+        }
+      ]
+    },
+    {
+      "id": "exchange_rate",
+      "label": "exchange_rate",
+      "tag": "pricing",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "pair",
+          "type": "string"
+        },
+        {
+          "name": "rate",
+          "type": "decimal"
+        },
+        {
+          "name": "buffer_percent",
+          "type": "decimal"
+        },
+        {
+          "name": "source",
+          "type": "string"
+        },
+        {
+          "name": "effective_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "package_price",
+      "label": "package_price",
+      "tag": "pricing",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "exchange_rate_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "exchange_rate.id"
+        },
+        {
+          "name": "pricing_rule_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "pricing_rule.id"
+        },
+        {
+          "name": "package_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "package.id"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        },
+        {
+          "name": "amount_minor",
+          "type": "bigint"
+        },
+        {
+          "name": "manual_override",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "pricing_rule",
+      "label": "pricing_rule",
+      "tag": "pricing",
+      "row": 3,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "price_history",
+      "label": "price_history",
+      "tag": "pricing",
+      "row": 4,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "package_price_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "package_price.id"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "supplier-supplier_credential",
+      "from": "supplier",
+      "to": "supplier_credential",
+      "label": "has",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-supplier_capability",
+      "from": "supplier",
+      "to": "supplier_capability",
+      "label": "declares",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-supplier_sync_run",
+      "from": "supplier",
+      "to": "supplier_sync_run",
+      "label": "logs",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-supplier_location",
+      "from": "supplier",
+      "to": "supplier_location",
+      "label": "lists",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-supplier_operator",
+      "from": "supplier",
+      "to": "supplier_operator",
+      "label": "lists",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier_operator-supplier_package",
+      "from": "supplier_operator",
+      "to": "supplier_package",
+      "label": "offers",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier_location-destination",
+      "from": "supplier_location",
+      "to": "destination",
+      "label": "maps to",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    },
+    {
+      "id": "supplier_package-supplier_package_cost",
+      "from": "supplier_package",
+      "to": "supplier_package_cost",
+      "label": "cost history",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier_package-package_source",
+      "from": "supplier_package",
+      "to": "package_source",
+      "label": "is source for",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "package-package_source",
+      "from": "package",
+      "to": "package_source",
+      "label": "fulfilled by",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "id": "package-package_coverage",
+      "from": "package",
+      "to": "package_coverage",
+      "label": "covers",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "id": "destination-package_coverage",
+      "from": "destination",
+      "to": "package_coverage",
+      "label": "covered by",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "destination-destination_member",
+      "from": "destination",
+      "to": "destination_member",
+      "label": "region contains",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "package-package_price",
+      "from": "package",
+      "to": "package_price",
+      "label": "NPR and USD",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "package_price-price_history",
+      "from": "package_price",
+      "to": "price_history",
+      "label": "records",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "pricing_rule-package_price",
+      "from": "pricing_rule",
+      "to": "package_price",
+      "label": "produced",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "exchange_rate-package_price",
+      "from": "exchange_rate",
+      "to": "package_price",
+      "label": "converted with",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Main rule",
+      "items": [
+        "Catalogue sync writes only to supplier tables.",
+        "SIMrayu names, prices and visibility are never overwritten."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "How to read this",
+      "items": [
+        "Logical model: key columns only. Full columns are set in Phase 3.",
+        "Foreign keys are derived from the relationships."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Column notes",
+      "items": [
+        "supplier.environment: mock, sandbox or production",
+        "supplier_location.kind: country, region or global",
+        "supplier_package.external_id: unique per supplier",
+        "supplier_package.kind: sim or topup",
+        "supplier_package.availability: active, missing or discontinued",
+        "supplier_package_cost.minimum_price: nullable",
+        "package.data_mb: null when unlimited",
+        "package.voice_minutes: nullable",
+        "package.sms_count: nullable",
+        "package.hotspot: nullable means unknown",
+        "package.rechargeable: nullable means unknown",
+        "destination.kind: country, region or global",
+        "destination.iso2: countries only",
+        "package_price.currency: NPR or USD"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@simrayu/preview",
+  "private": true,
+  "scripts": {
+    "prebuild": "npm run brand --prefix ../..",
+    "build": "next build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "@simrayu/ui": "*" }
+}

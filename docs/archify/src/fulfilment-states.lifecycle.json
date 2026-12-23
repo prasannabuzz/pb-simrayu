@@ -1,0 +1,136 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Supplier fulfilment status",
+    "locale": "en",
+    "output": "docs/archify/fulfilment-states.html",
+    "quality_profile": "showcase",
+    "parentHref": "system-architecture.html"
+  },
+  "mainPath": [
+    "not_started",
+    "queued",
+    "submitted",
+    "fulfilled"
+  ],
+  "states": [
+    {
+      "id": "not_started",
+      "type": "start",
+      "label": "Not started",
+      "sublabel": "awaiting payment"
+    },
+    {
+      "id": "queued",
+      "type": "waiting",
+      "label": "Queued",
+      "sublabel": "job is ready"
+    },
+    {
+      "id": "submitted",
+      "type": "active",
+      "label": "Submitted",
+      "sublabel": "sent to supplier"
+    },
+    {
+      "id": "fulfilled",
+      "type": "success",
+      "label": "Fulfilled",
+      "sublabel": "supplier confirmed"
+    },
+    {
+      "id": "unknown",
+      "type": "decision",
+      "label": "Unknown",
+      "sublabel": "order may exist"
+    },
+    {
+      "id": "failed",
+      "type": "failure",
+      "label": "Failed",
+      "sublabel": "staff alerted"
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Cancelled",
+      "sublabel": "order closed"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "not_started-queued",
+      "from": "not_started",
+      "to": "queued",
+      "label": "payment confirmed"
+    },
+    {
+      "id": "queued-submitted",
+      "from": "queued",
+      "to": "submitted",
+      "label": "send order"
+    },
+    {
+      "id": "submitted-fulfilled",
+      "from": "submitted",
+      "to": "fulfilled",
+      "label": "eSIM received"
+    },
+    {
+      "id": "submitted-queued",
+      "from": "submitted",
+      "to": "queued",
+      "label": "retryable rejection",
+      "variant": "dashed"
+    },
+    {
+      "id": "submitted-unknown",
+      "from": "submitted",
+      "to": "unknown",
+      "label": "timeout",
+      "variant": "security"
+    },
+    {
+      "id": "unknown-fulfilled",
+      "from": "unknown",
+      "to": "fulfilled",
+      "label": "order found"
+    },
+    {
+      "id": "unknown-failed",
+      "from": "unknown",
+      "to": "failed",
+      "label": "staff confirm no order"
+    },
+    {
+      "id": "submitted-failed",
+      "from": "submitted",
+      "to": "failed",
+      "label": "final rejection"
+    },
+    {
+      "id": "failed-queued",
+      "from": "failed",
+      "to": "queued",
+      "label": "staff retry",
+      "variant": "dashed"
+    },
+    {
+      "id": "failed-cancelled",
+      "from": "failed",
+      "to": "cancelled",
+      "label": "refunded"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Why Unknown exists",
+      "items": [
+        "A timed-out order may still exist at the supplier.",
+        "Ordering again could buy two eSIMs, so staff decide."
+      ]
+    }
+  ]
+}

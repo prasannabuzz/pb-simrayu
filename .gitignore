@@ -1,0 +1,10 @@
+node_modules
+.next
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+.DS_Store
+apps/*/public/brand
+preview/*/public/brand
+.checks

@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "@simrayu/ui/theme.css";
+@source "../../../packages/ui/src";
+@source "../../../packages/storefront/src";
+
+/* Concept C: a Mint sea and white land behind everything, with white sheets on top. */
+@theme { --radius-card: 16px; }
+@layer base {
+  body { background: var(--color-mint); }
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; }
+}
+.sea { background: var(--color-mint) url("/concept-c/map.svg") center / cover fixed no-repeat; }
+.glide { transition: transform 0.8s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.3s; }

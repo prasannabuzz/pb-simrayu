@@ -1,0 +1,345 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Customer purchase journey",
+    "locale": "en",
+    "output": "docs/archify/purchase-journey.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Customer step"
+        },
+        "external": {
+          "label": "Decision"
+        },
+        "messagebus": {
+          "label": "Waiting or help"
+        },
+        "security": {
+          "label": "Problem"
+        },
+        "backend": {
+          "label": "System work"
+        },
+        "cloud": {
+          "label": "eSIM delivered"
+        }
+      }
+    },
+    "parentHref": "system-architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "help",
+      "label": "Phone help",
+      "variant": "exception"
+    },
+    {
+      "id": "choose",
+      "label": "Choose and check out"
+    },
+    {
+      "id": "pay",
+      "label": "Pay"
+    },
+    {
+      "id": "get",
+      "label": "Get the eSIM"
+    },
+    {
+      "id": "after",
+      "label": "Follow-up"
+    }
+  ],
+  "mainPath": [
+    "search",
+    "compare",
+    "phone",
+    "plan",
+    "checkout",
+    "review",
+    "paynow"
+  ],
+  "nodes": [
+    {
+      "id": "search",
+      "lane": "choose",
+      "col": 0,
+      "type": "frontend",
+      "label": "Search destination"
+    },
+    {
+      "id": "compare",
+      "lane": "choose",
+      "col": 1,
+      "type": "frontend",
+      "label": "Compare plans"
+    },
+    {
+      "id": "phone",
+      "lane": "choose",
+      "col": 2,
+      "type": "external",
+      "label": "Phone supported?"
+    },
+    {
+      "id": "plan",
+      "lane": "choose",
+      "col": 3,
+      "type": "frontend",
+      "label": "Choose plan"
+    },
+    {
+      "id": "checkout",
+      "lane": "choose",
+      "col": 4,
+      "type": "frontend",
+      "label": "Checkout",
+      "sublabel": "name, email, phone"
+    },
+    {
+      "id": "review",
+      "lane": "choose",
+      "col": 5,
+      "type": "frontend",
+      "label": "Review",
+      "sublabel": "price, currency, refunds"
+    },
+    {
+      "id": "no",
+      "lane": "help",
+      "col": 2,
+      "type": "security",
+      "label": "Explain why",
+      "sublabel": "offer another phone"
+    },
+    {
+      "id": "unsure",
+      "lane": "help",
+      "col": 3,
+      "type": "messagebus",
+      "label": "How to check",
+      "sublabel": "dial *#06#, find EID"
+    },
+    {
+      "id": "paynow",
+      "lane": "pay",
+      "col": 5,
+      "type": "frontend",
+      "label": "Pay"
+    },
+    {
+      "id": "verified",
+      "lane": "pay",
+      "col": 4,
+      "type": "external",
+      "label": "Verified by server?"
+    },
+    {
+      "id": "pending",
+      "lane": "pay",
+      "col": 3,
+      "type": "messagebus",
+      "label": "We are checking",
+      "sublabel": "we will email"
+    },
+    {
+      "id": "ready",
+      "lane": "get",
+      "col": 4,
+      "type": "backend",
+      "label": "Getting it ready"
+    },
+    {
+      "id": "supplier",
+      "lane": "get",
+      "col": 3,
+      "type": "external",
+      "label": "Supplier confirmed?"
+    },
+    {
+      "id": "show",
+      "lane": "get",
+      "col": 2,
+      "type": "cloud",
+      "label": "Show QR code",
+      "sublabel": "install link and guide"
+    },
+    {
+      "id": "account",
+      "lane": "get",
+      "col": 1,
+      "type": "cloud",
+      "label": "Order link or account",
+      "sublabel": "usage, top-up, support"
+    },
+    {
+      "id": "delayed",
+      "lane": "after",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Payment is safe",
+      "sublabel": "email when ready"
+    },
+    {
+      "id": "cannot",
+      "lane": "after",
+      "col": 4,
+      "type": "security",
+      "label": "Cannot fulfil",
+      "sublabel": "another plan or refund"
+    },
+    {
+      "id": "email",
+      "lane": "after",
+      "col": 2,
+      "type": "cloud",
+      "label": "Email",
+      "sublabel": "optional WhatsApp"
+    }
+  ],
+  "edges": [
+    {
+      "id": "search-compare",
+      "from": "search",
+      "to": "compare"
+    },
+    {
+      "id": "compare-phone",
+      "from": "compare",
+      "to": "phone"
+    },
+    {
+      "id": "phone-plan",
+      "from": "phone",
+      "to": "plan",
+      "label": "yes"
+    },
+    {
+      "id": "phone-unsure",
+      "from": "phone",
+      "to": "unsure",
+      "label": "not sure",
+      "variant": "dashed"
+    },
+    {
+      "id": "unsure-plan",
+      "from": "unsure",
+      "to": "plan"
+    },
+    {
+      "id": "phone-no",
+      "from": "phone",
+      "to": "no",
+      "label": "no",
+      "variant": "security"
+    },
+    {
+      "id": "plan-checkout",
+      "from": "plan",
+      "to": "checkout"
+    },
+    {
+      "id": "checkout-review",
+      "from": "checkout",
+      "to": "review"
+    },
+    {
+      "id": "review-paynow",
+      "from": "review",
+      "to": "paynow"
+    },
+    {
+      "id": "paynow-verified",
+      "from": "paynow",
+      "to": "verified"
+    },
+    {
+      "id": "verified-paynow",
+      "from": "verified",
+      "to": "paynow",
+      "label": "failed or cancelled",
+      "variant": "security"
+    },
+    {
+      "id": "verified-pending",
+      "from": "verified",
+      "to": "pending",
+      "label": "pending",
+      "variant": "dashed"
+    },
+    {
+      "id": "pending-verified",
+      "from": "pending",
+      "to": "verified",
+      "variant": "dashed"
+    },
+    {
+      "id": "verified-ready",
+      "from": "verified",
+      "to": "ready",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ready-supplier",
+      "from": "ready",
+      "to": "supplier"
+    },
+    {
+      "id": "supplier-show",
+      "from": "supplier",
+      "to": "show",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "supplier-delayed",
+      "from": "supplier",
+      "to": "delayed",
+      "label": "delayed",
+      "variant": "dashed"
+    },
+    {
+      "id": "delayed-supplier",
+      "from": "delayed",
+      "to": "supplier",
+      "variant": "dashed"
+    },
+    {
+      "id": "supplier-cannot",
+      "from": "supplier",
+      "to": "cannot",
+      "label": "no",
+      "variant": "security"
+    },
+    {
+      "id": "show-email",
+      "from": "show",
+      "to": "email"
+    },
+    {
+      "id": "show-account",
+      "from": "show",
+      "to": "account"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Account not required",
+      "items": [
+        "Customers can buy as a guest or signed in."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Reading order",
+      "items": [
+        "The path runs right along the top, then back left through payment and delivery."
+      ]
+    }
+  ]
+}
