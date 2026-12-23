@@ -51,7 +51,7 @@ flowchart TB
   AIR -. webhooks .-> A
 ```
 
-The API never waits on a supplier while a customer's page loads. The one exception is starting or verifying a payment, which needs an immediate answer.
+The API never waits on a supplier while a customer's page loads. There are two exceptions: starting or verifying a payment, which needs an immediate answer, and data usage, which asks the supplier at most once every 20 minutes.
 
 ## Repository layout
 
@@ -60,14 +60,12 @@ apps/
   web/         Customer website (Next.js)
   ops/         Operations portal (Next.js)
   cms/         CMS (Next.js)
-  api/         NestJS: API and worker entry points
+  api/         NestJS: API and worker, with the Prisma schema and migrations
 preview/       The ten website designs and their index (kept for reference)
 packages/
   ui/          Shared components
   tokens/      Brand tokens
-  contracts/   API schemas and generated client
-  database/    Prisma schema and migrations
-  config/      Shared TypeScript, lint and test settings
+  mock-data/   Sample data for the prototype and the mock supplier
 brand/         Official logos and tokens
 docs/
 ```
@@ -98,7 +96,7 @@ docs/
 | Engagement | Notifications, support, CMS, media |
 | Platform | Webhooks, jobs, health, monitoring |
 
-Modules call each other's services, never each other's tables. The CMS module has no access to order, payment or supplier-inventory services.
+In code these are folders in one NestJS module. They call each other's services. The CMS module has no access to order, payment or supplier-inventory services.
 
 ## Security
 

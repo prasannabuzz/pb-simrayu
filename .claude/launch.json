@@ -4,6 +4,7 @@
     { "name": "web", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:web"], "port": 3000 },
     { "name": "preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview"], "port": 3003 },
     { "name": "ops", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:ops"], "port": 3001 },
-    { "name": "cms", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:cms"], "port": 3002 }
+    { "name": "cms", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:cms"], "port": 3002 },
+    { "name": "api", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:api"], "port": 4000, "url": "http://localhost:4000" }
   ]
 }

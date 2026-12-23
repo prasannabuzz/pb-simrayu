@@ -12,9 +12,13 @@
     "dev:web": "npm run dev -w @simrayu/web",
     "dev:ops": "npm run dev -w @simrayu/ops",
     "dev:cms": "npm run dev -w @simrayu/cms",
+    "services": "docker compose up -d --wait",
+    "setup:api": "npm run setup -w @simrayu/api",
+    "dev:api": "npm run dev -w @simrayu/api",
     "build": "npm run build -w @simrayu/web -w @simrayu/ops -w @simrayu/cms",
     "build:preview": "npm run build -w @simrayu/preview -w @simrayu/concept-a -w @simrayu/concept-b -w @simrayu/concept-c -w @simrayu/concept-d -w @simrayu/concept-e -w @simrayu/concept-f -w @simrayu/concept-g -w @simrayu/concept-h -w @simrayu/concept-i -w @simrayu/concept-j",
     "test": "node --test packages/mock-data/src/*.test.ts",
+    "test:api": "npm test -w @simrayu/api",
     "shots": "node scripts/design-shots.mjs",
     "check:pages": "node scripts/check-pages.mjs",
     "check:flows": "node scripts/check-flows.mjs"
@@ -38,5 +42,9 @@
     "puppeteer-core": "^26.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.26.1"
   }
 }

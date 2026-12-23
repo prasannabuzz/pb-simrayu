@@ -1,0 +1,56 @@
+import { type DynamicModule, Module } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { CatalogueController } from './catalogue/catalogue.controller.ts';
+import { Catalogue } from './catalogue/catalogue.service.ts';
+import { CatalogueSync } from './catalogue/sync.service.ts';
+import { CmsController, ContentController } from './cms/cms.controller.ts';
+import { ErrorFilter } from './common/errors.ts';
+import { RateLimiter, RateLimitGuard } from './common/rate-limit.ts';
+import { CONFIG, type Config } from './config.ts';
+import { Db } from './db/db.service.ts';
+import { Fulfilment } from './fulfilment/fulfilment.service.ts';
+import { HealthController } from './health.controller.ts';
+import { Audit } from './identity/audit.service.ts';
+import { AuthGuard, Sessions } from './identity/auth.ts';
+import { CustomersController } from './identity/customers.controller.ts';
+import { StaffController } from './identity/staff.controller.ts';
+import { Tokens } from './identity/tokens.service.ts';
+import { Jobs } from './jobs/jobs.service.ts';
+import { JobRunner } from './jobs/runner.ts';
+import { MOCK_GATEWAY, MockController } from './mock/mock.controller.ts';
+import { Mailer, MockMailer } from './notify/mailer.ts';
+import { Notify } from './notify/notify.service.ts';
+import { OpsCatalogueController } from './ops/catalogue.controller.ts';
+import { OpsOrdersController } from './ops/orders.controller.ts';
+import { OrderAccessService } from './orders/access.service.ts';
+import { OrdersController } from './orders/orders.controller.ts';
+import { Orders } from './orders/orders.service.ts';
+import { Quotes } from './orders/quotes.service.ts';
+import { GATEWAYS } from './payments/gateway.ts';
+import { MockGateway } from './payments/mock.gateway.ts';
+import { Payments } from './payments/payments.service.ts';
+import { Refunds } from './payments/refunds.service.ts';
+import { Settings } from './platform-settings.ts';
+import { Pricing } from './pricing/pricing.service.ts';
+import { MockSupplier } from './suppliers/mock.adapter.ts';
+import { ADAPTERS, Suppliers } from './suppliers/registry.ts';
+import { WebhooksController } from './suppliers/webhooks.controller.ts';
+
+@Module({})
+export class AppModule {
+  /** Pretend suppliers, gateways and controls are only created in local development. Phases 4 and 5 add the real ones to these lists. */
+  static with(config: Config): DynamicModule {
+    return {
+      module: AppModule,
+      controllers: [HealthController, CatalogueController, CustomersController, OrdersController, ContentController, StaffController, OpsOrdersController, OpsCatalogueController, CmsController, WebhooksController, ...(config.local ? [MockController] : [])],
+      providers: [
+        { provide: CONFIG, useValue: config }, Db, Settings, RateLimiter, Sessions, Tokens, Audit, Jobs, JobRunner, Notify, { provide: Mailer, useClass: MockMailer },
+        { provide: ADAPTERS, inject: [Db], useFactory: (db: Db) => (config.local ? [new MockSupplier(db)] : []) }, Suppliers,
+        { provide: MOCK_GATEWAY, inject: [Db], useFactory: (db: Db) => new MockGateway(db, `http://localhost:${config.port}/v1/mock/pay`) },
+        { provide: GATEWAYS, inject: [MOCK_GATEWAY], useFactory: (g: MockGateway) => (config.local ? [g] : []) },
+        Catalogue, CatalogueSync, Pricing, Quotes, OrderAccessService, Orders, Payments, Refunds, Fulfilment,
+        { provide: APP_FILTER, useClass: ErrorFilter }, { provide: APP_GUARD, useClass: RateLimitGuard }, { provide: APP_GUARD, useClass: AuthGuard },
+      ],
+    };
+  }
+}

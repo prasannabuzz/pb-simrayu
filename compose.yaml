@@ -1,0 +1,18 @@
+# Local development only. Ports are bound to this computer and differ from the usual ones to avoid clashes.
+name: simrayu
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: simrayu, POSTGRES_PASSWORD: simrayu-local, POSTGRES_DB: simrayu }
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U simrayu"], interval: 2s, timeout: 3s, retries: 20 }
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:6380:6379"]
+    volumes: ["redis:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, timeout: 3s, retries: 20 }
+volumes:
+  postgres:
+  redis:

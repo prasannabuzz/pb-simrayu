@@ -1,0 +1,790 @@
+{
+ "india-1gb-7d": {
+  "USD": 299,
+  "NPR": 44500
+ },
+ "india-3gb-15d": {
+  "USD": 649,
+  "NPR": 93500
+ },
+ "india-5gb-30d": {
+  "USD": 899,
+  "NPR": 129000
+ },
+ "india-10gb-30d": {
+  "USD": 1449,
+  "NPR": 213500
+ },
+ "india-20gb-30d": {
+  "USD": 2249,
+  "NPR": 337500
+ },
+ "india-unlimited-7d": {
+  "USD": 2149,
+  "NPR": 320000
+ },
+ "india-5gb-30d-calls": {
+  "USD": 1299,
+  "NPR": 195500
+ },
+ "thailand-1gb-7d": {
+  "USD": 299,
+  "NPR": 40500
+ },
+ "thailand-3gb-15d": {
+  "USD": 599,
+  "NPR": 84500
+ },
+ "thailand-5gb-30d": {
+  "USD": 799,
+  "NPR": 116500
+ },
+ "thailand-10gb-30d": {
+  "USD": 1299,
+  "NPR": 193000
+ },
+ "thailand-20gb-30d": {
+  "USD": 2049,
+  "NPR": 305500
+ },
+ "thailand-unlimited-7d": {
+  "USD": 1949,
+  "NPR": 289500
+ },
+ "united-arab-emirates-1gb-7d": {
+  "USD": 349,
+  "NPR": 49000
+ },
+ "united-arab-emirates-3gb-15d": {
+  "USD": 699,
+  "NPR": 102500
+ },
+ "united-arab-emirates-5gb-30d": {
+  "USD": 949,
+  "NPR": 141500
+ },
+ "united-arab-emirates-10gb-30d": {
+  "USD": 1549,
+  "NPR": 234000
+ },
+ "united-arab-emirates-20gb-30d": {
+  "USD": 2449,
+  "NPR": 370000
+ },
+ "united-arab-emirates-unlimited-7d": {
+  "USD": 2349,
+  "NPR": 350500
+ },
+ "malaysia-1gb-7d": {
+  "USD": 299,
+  "NPR": 42500
+ },
+ "malaysia-3gb-15d": {
+  "USD": 599,
+  "NPR": 89000
+ },
+ "malaysia-5gb-30d": {
+  "USD": 849,
+  "NPR": 123000
+ },
+ "malaysia-10gb-30d": {
+  "USD": 1349,
+  "NPR": 203500
+ },
+ "malaysia-20gb-30d": {
+  "USD": 2149,
+  "NPR": 321500
+ },
+ "malaysia-unlimited-7d": {
+  "USD": 2049,
+  "NPR": 305000
+ },
+ "malaysia-5gb-30d-calls": {
+  "USD": 1249,
+  "NPR": 186500
+ },
+ "japan-1gb-7d": {
+  "USD": 299,
+  "NPR": 43500
+ },
+ "japan-3gb-15d": {
+  "USD": 649,
+  "NPR": 91500
+ },
+ "japan-5gb-30d": {
+  "USD": 849,
+  "NPR": 126000
+ },
+ "japan-10gb-30d": {
+  "USD": 1399,
+  "NPR": 208500
+ },
+ "japan-20gb-30d": {
+  "USD": 2199,
+  "NPR": 329500
+ },
+ "japan-unlimited-7d": {
+  "USD": 2099,
+  "NPR": 312500
+ },
+ "qatar-1gb-7d": {
+  "USD": 349,
+  "NPR": 51000
+ },
+ "qatar-3gb-15d": {
+  "USD": 749,
+  "NPR": 107000
+ },
+ "qatar-5gb-30d": {
+  "USD": 999,
+  "NPR": 147500
+ },
+ "qatar-10gb-30d": {
+  "USD": 1649,
+  "NPR": 244000
+ },
+ "qatar-20gb-30d": {
+  "USD": 2599,
+  "NPR": 386000
+ },
+ "qatar-unlimited-7d": {
+  "USD": 2449,
+  "NPR": 365500
+ },
+ "saudi-arabia-1gb-7d": {
+  "USD": 349,
+  "NPR": 52000
+ },
+ "saudi-arabia-3gb-15d": {
+  "USD": 749,
+  "NPR": 109000
+ },
+ "saudi-arabia-5gb-30d": {
+  "USD": 999,
+  "NPR": 150500
+ },
+ "saudi-arabia-10gb-30d": {
+  "USD": 1649,
+  "NPR": 249000
+ },
+ "saudi-arabia-20gb-30d": {
+  "USD": 2649,
+  "NPR": 394000
+ },
+ "saudi-arabia-unlimited-7d": {
+  "USD": 2499,
+  "NPR": 373500
+ },
+ "saudi-arabia-5gb-30d-calls": {
+  "USD": 1549,
+  "NPR": 228000
+ },
+ "singapore-1gb-7d": {
+  "USD": 299,
+  "NPR": 41500
+ },
+ "singapore-3gb-15d": {
+  "USD": 599,
+  "NPR": 87000
+ },
+ "singapore-5gb-30d": {
+  "USD": 799,
+  "NPR": 120000
+ },
+ "singapore-10gb-30d": {
+  "USD": 1349,
+  "NPR": 198000
+ },
+ "singapore-20gb-30d": {
+  "USD": 2099,
+  "NPR": 313500
+ },
+ "singapore-unlimited-7d": {
+  "USD": 1999,
+  "NPR": 297000
+ },
+ "south-korea-1gb-7d": {
+  "USD": 299,
+  "NPR": 42500
+ },
+ "south-korea-3gb-15d": {
+  "USD": 599,
+  "NPR": 89000
+ },
+ "south-korea-5gb-30d": {
+  "USD": 849,
+  "NPR": 123000
+ },
+ "south-korea-10gb-30d": {
+  "USD": 1349,
+  "NPR": 203500
+ },
+ "south-korea-20gb-30d": {
+  "USD": 2149,
+  "NPR": 321500
+ },
+ "south-korea-unlimited-7d": {
+  "USD": 2049,
+  "NPR": 305000
+ },
+ "australia-1gb-7d": {
+  "USD": 349,
+  "NPR": 50000
+ },
+ "australia-3gb-15d": {
+  "USD": 699,
+  "NPR": 105000
+ },
+ "australia-5gb-30d": {
+  "USD": 999,
+  "NPR": 144500
+ },
+ "australia-10gb-30d": {
+  "USD": 1599,
+  "NPR": 239000
+ },
+ "australia-20gb-30d": {
+  "USD": 2549,
+  "NPR": 378000
+ },
+ "australia-unlimited-7d": {
+  "USD": 2399,
+  "NPR": 358000
+ },
+ "australia-5gb-30d-calls": {
+  "USD": 1449,
+  "NPR": 219000
+ },
+ "united-kingdom-1gb-7d": {
+  "USD": 349,
+  "NPR": 45500
+ },
+ "united-kingdom-3gb-15d": {
+  "USD": 649,
+  "NPR": 96000
+ },
+ "united-kingdom-5gb-30d": {
+  "USD": 899,
+  "NPR": 132500
+ },
+ "united-kingdom-10gb-30d": {
+  "USD": 1449,
+  "NPR": 218500
+ },
+ "united-kingdom-20gb-30d": {
+  "USD": 2299,
+  "NPR": 346000
+ },
+ "united-kingdom-unlimited-7d": {
+  "USD": 2199,
+  "NPR": 327500
+ },
+ "united-states-1gb-7d": {
+  "USD": 349,
+  "NPR": 48000
+ },
+ "united-states-3gb-15d": {
+  "USD": 699,
+  "NPR": 100500
+ },
+ "united-states-5gb-30d": {
+  "USD": 949,
+  "NPR": 138500
+ },
+ "united-states-10gb-30d": {
+  "USD": 1549,
+  "NPR": 228500
+ },
+ "united-states-20gb-30d": {
+  "USD": 2399,
+  "NPR": 362000
+ },
+ "united-states-unlimited-7d": {
+  "USD": 2299,
+  "NPR": 343000
+ },
+ "china-1gb-7d": {
+  "USD": 349,
+  "NPR": 49000
+ },
+ "china-3gb-15d": {
+  "USD": 699,
+  "NPR": 102500
+ },
+ "china-5gb-30d": {
+  "USD": 949,
+  "NPR": 141500
+ },
+ "china-10gb-30d": {
+  "USD": 1549,
+  "NPR": 234000
+ },
+ "china-20gb-30d": {
+  "USD": 2449,
+  "NPR": 370000
+ },
+ "china-unlimited-7d": {
+  "USD": 2349,
+  "NPR": 350500
+ },
+ "china-5gb-30d-calls": {
+  "USD": 1449,
+  "NPR": 214500
+ },
+ "hong-kong-1gb-7d": {
+  "USD": 299,
+  "NPR": 43500
+ },
+ "hong-kong-3gb-15d": {
+  "USD": 649,
+  "NPR": 91500
+ },
+ "hong-kong-5gb-30d": {
+  "USD": 849,
+  "NPR": 126000
+ },
+ "hong-kong-10gb-30d": {
+  "USD": 1399,
+  "NPR": 208500
+ },
+ "hong-kong-20gb-30d": {
+  "USD": 2199,
+  "NPR": 329500
+ },
+ "hong-kong-unlimited-7d": {
+  "USD": 2099,
+  "NPR": 312500
+ },
+ "indonesia-1gb-7d": {
+  "USD": 299,
+  "NPR": 42500
+ },
+ "indonesia-3gb-15d": {
+  "USD": 599,
+  "NPR": 89000
+ },
+ "indonesia-5gb-30d": {
+  "USD": 849,
+  "NPR": 123000
+ },
+ "indonesia-10gb-30d": {
+  "USD": 1349,
+  "NPR": 203500
+ },
+ "indonesia-20gb-30d": {
+  "USD": 2149,
+  "NPR": 321500
+ },
+ "indonesia-unlimited-7d": {
+  "USD": 2049,
+  "NPR": 305000
+ },
+ "vietnam-1gb-7d": {
+  "USD": 299,
+  "NPR": 39500
+ },
+ "vietnam-3gb-15d": {
+  "USD": 549,
+  "NPR": 82500
+ },
+ "vietnam-5gb-30d": {
+  "USD": 799,
+  "NPR": 114000
+ },
+ "vietnam-10gb-30d": {
+  "USD": 1249,
+  "NPR": 188000
+ },
+ "vietnam-20gb-30d": {
+  "USD": 1999,
+  "NPR": 297500
+ },
+ "vietnam-unlimited-7d": {
+  "USD": 1899,
+  "NPR": 282000
+ },
+ "vietnam-5gb-30d-calls": {
+  "USD": 1149,
+  "NPR": 172500
+ },
+ "sri-lanka-1gb-7d": {
+  "USD": 299,
+  "NPR": 43500
+ },
+ "sri-lanka-3gb-15d": {
+  "USD": 649,
+  "NPR": 91500
+ },
+ "sri-lanka-5gb-30d": {
+  "USD": 849,
+  "NPR": 126000
+ },
+ "sri-lanka-10gb-30d": {
+  "USD": 1399,
+  "NPR": 208500
+ },
+ "sri-lanka-20gb-30d": {
+  "USD": 2199,
+  "NPR": 329500
+ },
+ "sri-lanka-unlimited-7d": {
+  "USD": 2099,
+  "NPR": 312500
+ },
+ "bangladesh-1gb-7d": {
+  "USD": 349,
+  "NPR": 45500
+ },
+ "bangladesh-3gb-15d": {
+  "USD": 649,
+  "NPR": 96000
+ },
+ "bangladesh-5gb-30d": {
+  "USD": 899,
+  "NPR": 132500
+ },
+ "bangladesh-10gb-30d": {
+  "USD": 1449,
+  "NPR": 218500
+ },
+ "bangladesh-20gb-30d": {
+  "USD": 2299,
+  "NPR": 346000
+ },
+ "bangladesh-unlimited-7d": {
+  "USD": 2199,
+  "NPR": 327500
+ },
+ "bhutan-1gb-7d": {
+  "USD": 449,
+  "NPR": 61500
+ },
+ "bhutan-3gb-15d": {
+  "USD": 899,
+  "NPR": 129000
+ },
+ "bhutan-5gb-30d": {
+  "USD": 1199,
+  "NPR": 178000
+ },
+ "bhutan-10gb-30d": {
+  "USD": 1949,
+  "NPR": 294500
+ },
+ "bhutan-20gb-30d": {
+  "USD": 3099,
+  "NPR": 466500
+ },
+ "bhutan-unlimited-7d": {
+  "USD": 2949,
+  "NPR": 442000
+ },
+ "bhutan-5gb-30d-calls": {
+  "USD": 1799,
+  "NPR": 270000
+ },
+ "maldives-1gb-7d": {
+  "USD": 449,
+  "NPR": 66000
+ },
+ "maldives-3gb-15d": {
+  "USD": 949,
+  "NPR": 138000
+ },
+ "maldives-5gb-30d": {
+  "USD": 1299,
+  "NPR": 190500
+ },
+ "maldives-10gb-30d": {
+  "USD": 2099,
+  "NPR": 315000
+ },
+ "maldives-20gb-30d": {
+  "USD": 3299,
+  "NPR": 498500
+ },
+ "maldives-unlimited-7d": {
+  "USD": 3149,
+  "NPR": 472500
+ },
+ "turkey-1gb-7d": {
+  "USD": 299,
+  "NPR": 42500
+ },
+ "turkey-3gb-15d": {
+  "USD": 599,
+  "NPR": 89000
+ },
+ "turkey-5gb-30d": {
+  "USD": 849,
+  "NPR": 123000
+ },
+ "turkey-10gb-30d": {
+  "USD": 1349,
+  "NPR": 203500
+ },
+ "turkey-20gb-30d": {
+  "USD": 2149,
+  "NPR": 321500
+ },
+ "turkey-unlimited-7d": {
+  "USD": 2049,
+  "NPR": 305000
+ },
+ "france-1gb-7d": {
+  "USD": 299,
+  "NPR": 41500
+ },
+ "france-3gb-15d": {
+  "USD": 599,
+  "NPR": 87000
+ },
+ "france-5gb-30d": {
+  "USD": 799,
+  "NPR": 120000
+ },
+ "france-10gb-30d": {
+  "USD": 1349,
+  "NPR": 198000
+ },
+ "france-20gb-30d": {
+  "USD": 2099,
+  "NPR": 313500
+ },
+ "france-unlimited-7d": {
+  "USD": 1999,
+  "NPR": 297000
+ },
+ "france-5gb-30d-calls": {
+  "USD": 1249,
+  "NPR": 181500
+ },
+ "germany-1gb-7d": {
+  "USD": 299,
+  "NPR": 41500
+ },
+ "germany-3gb-15d": {
+  "USD": 599,
+  "NPR": 87000
+ },
+ "germany-5gb-30d": {
+  "USD": 799,
+  "NPR": 120000
+ },
+ "germany-10gb-30d": {
+  "USD": 1349,
+  "NPR": 198000
+ },
+ "germany-20gb-30d": {
+  "USD": 2099,
+  "NPR": 313500
+ },
+ "germany-unlimited-7d": {
+  "USD": 1999,
+  "NPR": 297000
+ },
+ "switzerland-1gb-7d": {
+  "USD": 299,
+  "NPR": 44500
+ },
+ "switzerland-3gb-15d": {
+  "USD": 649,
+  "NPR": 93500
+ },
+ "switzerland-5gb-30d": {
+  "USD": 899,
+  "NPR": 129000
+ },
+ "switzerland-10gb-30d": {
+  "USD": 1449,
+  "NPR": 213500
+ },
+ "switzerland-20gb-30d": {
+  "USD": 2249,
+  "NPR": 337500
+ },
+ "switzerland-unlimited-7d": {
+  "USD": 2149,
+  "NPR": 320000
+ },
+ "canada-1gb-7d": {
+  "USD": 349,
+  "NPR": 51000
+ },
+ "canada-3gb-15d": {
+  "USD": 749,
+  "NPR": 107000
+ },
+ "canada-5gb-30d": {
+  "USD": 999,
+  "NPR": 147500
+ },
+ "canada-10gb-30d": {
+  "USD": 1649,
+  "NPR": 244000
+ },
+ "canada-20gb-30d": {
+  "USD": 2599,
+  "NPR": 386000
+ },
+ "canada-unlimited-7d": {
+  "USD": 2449,
+  "NPR": 365500
+ },
+ "canada-5gb-30d-calls": {
+  "USD": 1499,
+  "NPR": 223500
+ },
+ "kuwait-1gb-7d": {
+  "USD": 349,
+  "NPR": 52000
+ },
+ "kuwait-3gb-15d": {
+  "USD": 749,
+  "NPR": 109000
+ },
+ "kuwait-5gb-30d": {
+  "USD": 999,
+  "NPR": 150500
+ },
+ "kuwait-10gb-30d": {
+  "USD": 1649,
+  "NPR": 249000
+ },
+ "kuwait-20gb-30d": {
+  "USD": 2649,
+  "NPR": 394000
+ },
+ "kuwait-unlimited-7d": {
+  "USD": 2499,
+  "NPR": 373500
+ },
+ "asia-1gb-7d": {
+  "USD": 499,
+  "NPR": 70000
+ },
+ "asia-3gb-15d": {
+  "USD": 999,
+  "NPR": 147000
+ },
+ "asia-5gb-30d": {
+  "USD": 1349,
+  "NPR": 202500
+ },
+ "asia-10gb-30d": {
+  "USD": 2249,
+  "NPR": 335500
+ },
+ "asia-20gb-30d": {
+  "USD": 3549,
+  "NPR": 530500
+ },
+ "asia-unlimited-7d": {
+  "USD": 3349,
+  "NPR": 502500
+ },
+ "gulf-1gb-7d": {
+  "USD": 549,
+  "NPR": 78500
+ },
+ "gulf-3gb-15d": {
+  "USD": 1099,
+  "NPR": 164500
+ },
+ "gulf-5gb-30d": {
+  "USD": 1549,
+  "NPR": 227000
+ },
+ "gulf-10gb-30d": {
+  "USD": 2499,
+  "NPR": 376000
+ },
+ "gulf-20gb-30d": {
+  "USD": 3949,
+  "NPR": 595000
+ },
+ "gulf-unlimited-7d": {
+  "USD": 3749,
+  "NPR": 563500
+ },
+ "gulf-5gb-30d-calls": {
+  "USD": 2299,
+  "NPR": 344500
+ },
+ "europe-1gb-7d": {
+  "USD": 449,
+  "NPR": 66000
+ },
+ "europe-3gb-15d": {
+  "USD": 949,
+  "NPR": 138000
+ },
+ "europe-5gb-30d": {
+  "USD": 1299,
+  "NPR": 190500
+ },
+ "europe-10gb-30d": {
+  "USD": 2099,
+  "NPR": 315000
+ },
+ "europe-20gb-30d": {
+  "USD": 3299,
+  "NPR": 498500
+ },
+ "europe-unlimited-7d": {
+  "USD": 3149,
+  "NPR": 472500
+ },
+ "north-america-1gb-7d": {
+  "USD": 499,
+  "NPR": 72000
+ },
+ "north-america-3gb-15d": {
+  "USD": 1049,
+  "NPR": 151500
+ },
+ "north-america-5gb-30d": {
+  "USD": 1399,
+  "NPR": 208500
+ },
+ "north-america-10gb-30d": {
+  "USD": 2299,
+  "NPR": 345500
+ },
+ "north-america-20gb-30d": {
+  "USD": 3649,
+  "NPR": 547000
+ },
+ "north-america-unlimited-7d": {
+  "USD": 3449,
+  "NPR": 518000
+ },
+ "global-1gb-7d": {
+  "USD": 799,
+  "NPR": 118500
+ },
+ "global-3gb-15d": {
+  "USD": 1649,
+  "NPR": 249000
+ },
+ "global-5gb-30d": {
+  "USD": 2299,
+  "NPR": 344000
+ },
+ "global-10gb-30d": {
+  "USD": 3799,
+  "NPR": 568500
+ },
+ "global-20gb-30d": {
+  "USD": 5999,
+  "NPR": 900500
+ },
+ "global-unlimited-7d": {
+  "USD": 5649,
+  "NPR": 853000
+ },
+ "global-5gb-30d-calls": {
+  "USD": 3499,
+  "NPR": 521500
+ }
+}

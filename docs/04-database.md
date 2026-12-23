@@ -7,7 +7,7 @@ PostgreSQL, managed with Prisma migrations. This is the logical model; column-le
 1. **Supplier data and SIMrayu data are separate.** Sync writes only `supplier_*` tables. Merchandising lives in `package`. A sync can never overwrite our names, prices or visibility.
 2. **Orders are snapshots.** An order item copies the package details, cost, price and exchange rate. Later changes cannot alter it.
 3. **Three independent statuses** on every order: payment, fulfilment and delivery.
-4. **Money** charged to customers is an integer in minor units (paisa, cents) plus a currency code. Supplier costs and rates use fixed-precision decimals. Never floating point.
+4. **Money** charged to customers is an integer in minor units (paisa, cents) plus a currency code. Supplier costs and rates use fixed-precision decimals. Never floating point. In the built database these are 32-bit integers, up to about NPR 21 million for one amount, not the `bigint` drawn below.
 5. **History is append-only:** `price_history`, `exchange_rate`, `order_event`, `audit_log`, `webhook_event`.
 6. **Unknown is not "no".** Attributes such as hotspot or 5G are nullable. Null is shown as "not confirmed" and never advertised.
 7. **The database enforces the critical guarantees**, not only the application code (see the constraints below).

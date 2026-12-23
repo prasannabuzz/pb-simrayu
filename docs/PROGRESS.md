@@ -1,6 +1,6 @@
 # Progress checklist
 
-Updated 23 December 2026.
+Updated 24 December 2026.
 
 ## Phase 1: discovery and architecture
 
@@ -40,11 +40,25 @@ Updated 23 December 2026.
 - [x] 235 journeys clicked through automatically
 - [ ] Tested on real phones, in Safari, and with a screen reader
 - [x] **Website design chosen: Concept J** (23 December 2026)
+- [x] Approval from the business (23 December 2026, by asking to start Phase 3)
+
+## Phase 3: core backend
+
+Details in [document 11](11-backend.md).
+
+- [x] Git started: `main` holds Phases 1 and 2
+- [x] Database, migrations and sample data
+- [x] Customer and staff sign-in, two-factor for staff, roles, audit log
+- [x] Catalogue, mock supplier, sync, pricing and exchange rates
+- [x] Quotes, orders, mock payments, bank transfers, refunds
+- [x] Fulfilment worker, delivery, top-ups, usage
+- [x] Operations and CMS APIs, API documentation
+- [x] **A mock purchase passes every failure test** (80 tests)
+- [ ] Customer website connected to the API
 - [ ] **Approval from the business**
 
 ## Later phases
 
-- [ ] Phase 3: core backend
 - [ ] Phase 4: Airalo sandbox
 - [ ] Phase 5: payments
 - [ ] Phase 6: Operations and CMS
@@ -59,7 +73,7 @@ Updated 23 December 2026.
 | Khalti, eSewa | Designed. No merchant account. Not connected |
 | ConnectIPS, Fonepay, bank cards | Specification needed |
 | Stripe, Link, PayPal | Not available to a Nepal merchant, as far as we found |
-| Nepal Rastra Bank rates | Public API tested once. Not integrated |
+| Nepal Rastra Bank rates | Integrated and tested. Local work uses a fixed rate |
 | Email, WhatsApp | Provider not chosen |
 
 ## Deliverables (specification section 15)
@@ -68,10 +82,10 @@ Updated 23 December 2026.
 |---|---|---|
 | Architecture diagrams, ERD | 1 | Done |
 | Customer site, Operations, CMS | 2, 3, 6 | Prototype built with sample data |
-| Backend APIs, database, accounts, pricing, API docs | 3 | Designed |
-| Airalo and supplier layer, delivery, email | 4 | Designed |
-| Payment framework | 5 | Designed |
+| Backend APIs, database, accounts, pricing, API docs | 3 | Built, with a mock supplier and mock payments |
+| Airalo and supplier layer, delivery, email | 4 | Supplier layer and delivery built. Airalo and real email designed |
+| Payment framework | 5 | Built, with mock payments and bank transfer. Gateways designed |
 | Reporting, staff documentation | 6 | Not started |
-| Automated tests | 3 to 7 | Prototype checks written |
+| Automated tests | 3 to 7 | Prototype checks and backend tests written |
 | Environment, deployment and staging | 3 to 7 | Not started |
 | Production guide | 8 | Not started |

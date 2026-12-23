@@ -1,0 +1,4141 @@
+{
+ "openapi": "3.0.0",
+ "paths": {
+  "/v1/health": {
+   "get": {
+    "operationId": "HealthController_alive",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Health"
+    ]
+   }
+  },
+  "/v1/health/ready": {
+   "get": {
+    "operationId": "HealthController_ready",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Health"
+    ]
+   }
+  },
+  "/v1/destinations": {
+   "get": {
+    "operationId": "CatalogueController_destinations",
+    "parameters": [
+     {
+      "name": "kind",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "country",
+        "region",
+        "global"
+       ]
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 80
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Destinations with something on sale. Prices are in paisa and cents",
+    "tags": [
+     "Catalogue"
+    ]
+   }
+  },
+  "/v1/destinations/{slug}": {
+   "get": {
+    "operationId": "CatalogueController_destination",
+    "parameters": [
+     {
+      "name": "slug",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Catalogue"
+    ]
+   }
+  },
+  "/v1/packages/{slug}": {
+   "get": {
+    "operationId": "CatalogueController_package",
+    "parameters": [
+     {
+      "name": "slug",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Catalogue"
+    ]
+   }
+  },
+  "/v1/devices": {
+   "get": {
+    "operationId": "CatalogueController_devices",
+    "parameters": [
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 80
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Phones we know about. A phone that is not listed is unknown, not unsupported",
+    "tags": [
+     "Catalogue"
+    ]
+   }
+  },
+  "/v1/auth/register": {
+   "post": {
+    "operationId": "CustomersController_register",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         },
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         },
+         "phone": {
+          "type": "string",
+          "maxLength": 30
+         }
+        },
+        "required": [
+         "name",
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "summary": "Create an account. The answer is the same whether or not the address is already registered",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/verify-email": {
+   "post": {
+    "operationId": "CustomersController_verifyEmail",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "signUpId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         },
+         "code": {
+          "type": "string",
+          "pattern": "^\\d{6}$"
+         }
+        },
+        "required": [
+         "signUpId",
+         "email",
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Enter the emailed code to finish creating the account, and sign in",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/login": {
+   "post": {
+    "operationId": "CustomersController_login",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         },
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/logout": {
+   "post": {
+    "operationId": "CustomersController_logout",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/sessions": {
+   "delete": {
+    "operationId": "CustomersController_logoutAll",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Sign out on every device",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/me": {
+   "get": {
+    "operationId": "CustomersController_me",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Who is signed in, and the CSRF token to send as x-csrf-token with every change",
+    "tags": [
+     "Customer account"
+    ]
+   },
+   "patch": {
+    "operationId": "CustomersController_update",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "phone": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 30
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/forgot-password": {
+   "post": {
+    "operationId": "CustomersController_forgot",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "summary": "Email a link to choose a new password. The answer never says whether the account exists",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/reset-password": {
+   "post": {
+    "operationId": "CustomersController_reset",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "token",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Choose a new password with the emailed link. Signs out every device",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/change-password": {
+   "post": {
+    "operationId": "CustomersController_change",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "current",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Change password. Signs out other devices",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/quotes": {
+   "post": {
+    "operationId": "OrdersController_quote",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "packageSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "quantity": {
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+         },
+         "currency": {
+          "default": "NPR",
+          "description": "What the customer will be charged in",
+          "type": "string",
+          "enum": [
+           "NPR",
+           "USD"
+          ]
+         },
+         "displayCurrency": {
+          "default": "NPR",
+          "description": "What the website shows",
+          "type": "string",
+          "enum": [
+           "NPR",
+           "USD"
+          ]
+         },
+         "coupon": {
+          "type": "string",
+          "maxLength": 40
+         }
+        },
+        "required": [
+         "packageSlug"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "summary": "Hold a price for 15 minutes",
+    "tags": [
+     "Orders"
+    ]
+   }
+  },
+  "/v1/orders": {
+   "post": {
+    "operationId": "OrdersController_place",
+    "parameters": [
+     {
+      "name": "idempotency-key",
+      "in": "header",
+      "description": "A new UUID for each checkout. Sending it again returns the same order",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "quoteId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         },
+         "phone": {
+          "type": "string",
+          "maxLength": 30
+         },
+         "phoneSupportsEsim": {
+          "type": "boolean",
+          "const": true
+         },
+         "acceptsTerms": {
+          "type": "boolean",
+          "const": true
+         }
+        },
+        "required": [
+         "quoteId",
+         "name",
+         "email",
+         "phone",
+         "phoneSupportsEsim",
+         "acceptsTerms"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "summary": "Place an order. Returns a token that lets this browser follow it and see the QR code for a day",
+    "tags": [
+     "Orders"
+    ]
+   },
+   "get": {
+    "operationId": "OrdersController_mine",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Orders"
+    ]
+   }
+  },
+  "/v1/orders/lookup": {
+   "post": {
+    "operationId": "OrdersController_lookup",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "number": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+         },
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         }
+        },
+        "required": [
+         "number",
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "summary": "Email a link to an order. The answer never says whether the order exists",
+    "tags": [
+     "Orders"
+    ]
+   }
+  },
+  "/v1/orders/{number}": {
+   "get": {
+    "operationId": "OrdersController_view",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Orders"
+    ]
+   }
+  },
+  "/v1/orders/{number}/code": {
+   "post": {
+    "operationId": "OrdersController_sendCode",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "summary": "Email a 6-digit code, for someone who opened the order from its emailed link",
+    "tags": [
+     "Orders"
+    ]
+   }
+  },
+  "/v1/orders/{number}/code/verify": {
+   "post": {
+    "operationId": "OrdersController_useCode",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string",
+          "pattern": "^\\d{6}$"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Swap the code for a token that can see the QR code for 30 minutes",
+    "tags": [
+     "Orders"
+    ]
+   }
+  },
+  "/v1/payment-methods": {
+   "get": {
+    "operationId": "OrdersController_methods",
+    "parameters": [
+     {
+      "name": "currency",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "NPR",
+       "type": "string",
+       "enum": [
+        "NPR",
+        "USD"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Orders",
+     "Payments"
+    ]
+   }
+  },
+  "/v1/orders/{number}/payments": {
+   "post": {
+    "operationId": "OrdersController_pay",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+         }
+        },
+        "required": [
+         "method"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Orders",
+     "Payments"
+    ]
+   }
+  },
+  "/v1/orders/{number}/bank-transfer": {
+   "post": {
+    "operationId": "OrdersController_transfer",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "transactionNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "transactionNumber"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "summary": "Send the bank’s transaction number. A person then checks the bank statement",
+    "tags": [
+     "Orders",
+     "Payments"
+    ]
+   }
+  },
+  "/v1/payments/returned": {
+   "post": {
+    "operationId": "OrdersController_returned",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+         },
+         "query": {
+          "type": "object",
+          "propertyNames": {
+           "type": "string",
+           "maxLength": 100
+          },
+          "additionalProperties": {
+           "type": "string",
+           "maxLength": 4000
+          }
+         }
+        },
+        "required": [
+         "method",
+         "query"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "The customer came back from the payment page. This makes the server ask the gateway. It proves nothing by itself",
+    "tags": [
+     "Orders",
+     "Payments"
+    ]
+   }
+  },
+  "/v1/orders/{number}/refund-request": {
+   "post": {
+    "operationId": "OrdersController_refund",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "summary": "Ask for a refund. Staff decide",
+    "tags": [
+     "Orders"
+    ]
+   }
+  },
+  "/v1/orders/{number}/esims": {
+   "get": {
+    "operationId": "OrdersController_esims",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Orders",
+     "eSIMs"
+    ]
+   }
+  },
+  "/v1/orders/{number}/esims/{id}/usage": {
+   "get": {
+    "operationId": "OrdersController_usage",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Orders",
+     "eSIMs"
+    ]
+   }
+  },
+  "/v1/orders/{number}/esims/{id}/top-ups": {
+   "get": {
+    "operationId": "OrdersController_topUps",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Plans that can be added to this eSIM",
+    "tags": [
+     "Orders",
+     "eSIMs"
+    ]
+   }
+  },
+  "/v1/orders/{number}/esims/{id}/top-up-quotes": {
+   "post": {
+    "operationId": "OrdersController_topUpQuote",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "packageSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "currency": {
+          "default": "NPR",
+          "description": "What the customer will be charged in",
+          "type": "string",
+          "enum": [
+           "NPR",
+           "USD"
+          ]
+         },
+         "displayCurrency": {
+          "default": "NPR",
+          "description": "What the website shows",
+          "type": "string",
+          "enum": [
+           "NPR",
+           "USD"
+          ]
+         },
+         "coupon": {
+          "type": "string",
+          "maxLength": 40
+         }
+        },
+        "required": [
+         "packageSlug"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "summary": "Hold a price for a top-up. Then place an order with the quote as usual",
+    "tags": [
+     "Orders",
+     "eSIMs"
+    ]
+   }
+  },
+  "/v1/content/{type}": {
+   "get": {
+    "operationId": "ContentController_list",
+    "parameters": [
+     {
+      "name": "type",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Content"
+    ]
+   }
+  },
+  "/v1/content/{type}/{slug}": {
+   "get": {
+    "operationId": "ContentController_one",
+    "parameters": [
+     {
+      "name": "type",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "slug",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Content"
+    ]
+   }
+  },
+  "/v1/staff/login": {
+   "post": {
+    "operationId": "StaffController_login",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         },
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "code": {
+          "type": "string",
+          "pattern": "^\\d{6}$"
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Sign in. Without two-factor set up, the session can only set it up",
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/logout": {
+   "post": {
+    "operationId": "StaffController_logout",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/me": {
+   "get": {
+    "operationId": "StaffController_me",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/two-factor": {
+   "post": {
+    "operationId": "StaffController_enrol",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Start two-factor setup. Show the address as a QR code",
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/two-factor/confirm": {
+   "post": {
+    "operationId": "StaffController_confirm",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string",
+          "pattern": "^\\d{6}$"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Finish two-factor setup with a code from the app",
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/users": {
+   "get": {
+    "operationId": "StaffController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Staff"
+    ]
+   },
+   "post": {
+    "operationId": "StaffController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         },
+         "roleIds": {
+          "minItems": 1,
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+         }
+        },
+        "required": [
+         "email",
+         "name",
+         "password",
+         "roleIds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/users/{id}": {
+   "patch": {
+    "operationId": "StaffController_edit",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "active": {
+          "type": "boolean"
+         },
+         "roleIds": {
+          "minItems": 1,
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/users/{id}/reset-two-factor": {
+   "post": {
+    "operationId": "StaffController_resetTwoFactor",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Clear a lost phone. The person sets up two-factor again at their next sign-in",
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/roles": {
+   "get": {
+    "operationId": "StaffController_roles",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Staff"
+    ]
+   },
+   "post": {
+    "operationId": "StaffController_createRole",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "permissions": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "orders.view",
+            "orders.edit",
+            "orders.resend",
+            "customers.view",
+            "customers.edit",
+            "refunds.view",
+            "refunds.request",
+            "refunds.approve",
+            "suppliers.view",
+            "suppliers.manage",
+            "costs.view",
+            "catalogue.edit",
+            "pricing.view",
+            "pricing.edit",
+            "promotions.edit",
+            "finance.view",
+            "finance.edit",
+            "content.view",
+            "content.edit",
+            "content.publish",
+            "users.manage",
+            "audit.view"
+           ]
+          }
+         }
+        },
+        "required": [
+         "name",
+         "permissions"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/roles/{id}": {
+   "put": {
+    "operationId": "StaffController_editRole",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "permissions": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "orders.view",
+            "orders.edit",
+            "orders.resend",
+            "customers.view",
+            "customers.edit",
+            "refunds.view",
+            "refunds.request",
+            "refunds.approve",
+            "suppliers.view",
+            "suppliers.manage",
+            "costs.view",
+            "catalogue.edit",
+            "pricing.view",
+            "pricing.edit",
+            "promotions.edit",
+            "finance.view",
+            "finance.edit",
+            "content.view",
+            "content.edit",
+            "content.publish",
+            "users.manage",
+            "audit.view"
+           ]
+          }
+         }
+        },
+        "required": [
+         "name",
+         "permissions"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/staff/audit": {
+   "get": {
+    "operationId": "StaffController_auditLog",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "entity",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 50
+      }
+     },
+     {
+      "name": "entityId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
+  "/v1/ops/orders": {
+   "get": {
+    "operationId": "OpsOrdersController_list",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "payment",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "pending",
+        "processing",
+        "paid",
+        "failed",
+        "cancelled",
+        "expired",
+        "review",
+        "refund_pending",
+        "partially_refunded",
+        "refunded"
+       ]
+      }
+     },
+     {
+      "name": "fulfilment",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "not_started",
+        "queued",
+        "submitted",
+        "unknown",
+        "fulfilled",
+        "failed",
+        "cancelled"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "to",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "needsAttention",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}": {
+   "get": {
+    "operationId": "OpsOrdersController_one",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Everything about one order. Costs appear only for roles that may see them. QR codes are never shown to staff",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}/notes": {
+   "post": {
+    "operationId": "OpsOrdersController_note",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}/retry": {
+   "post": {
+    "operationId": "OpsOrdersController_retry",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Order again after a failure",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}/confirm-no-supplier-order": {
+   "post": {
+    "operationId": "OpsOrdersController_missing",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "note"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Record that the supplier confirmed no order exists. Searches once more first",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}/resend": {
+   "post": {
+    "operationId": "OpsOrdersController_resend",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/payments/waiting": {
+   "get": {
+    "operationId": "OpsOrdersController_waiting",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Payments waiting for a person: bank transfers, mismatches and late money",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}/bank-transfer": {
+   "post": {
+    "operationId": "OpsOrdersController_enterTransfer",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "transactionNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "transactionNumber"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Enter transfer details for a customer. Someone else must approve them",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/payments/{id}/bank-transfer": {
+   "post": {
+    "operationId": "OpsOrdersController_decideTransfer",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "approve": {
+            "type": "boolean",
+            "const": true
+           },
+           "statementReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+           },
+           "amountMinor": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+           }
+          },
+          "required": [
+           "approve",
+           "statementReference",
+           "amountMinor"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "approve": {
+            "type": "boolean",
+            "const": false
+           },
+           "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+           }
+          },
+          "required": [
+           "approve",
+           "reason"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Approve or reject a transfer after checking the bank statement",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/payments/{id}/review": {
+   "post": {
+    "operationId": "OpsOrdersController_review",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "decision": {
+          "type": "string",
+          "enum": [
+           "accept",
+           "refund",
+           "close"
+          ]
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "decision",
+         "note"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/refunds": {
+   "get": {
+    "operationId": "OpsOrdersController_refundList",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "requested",
+        "rejected",
+        "processing",
+        "manual",
+        "completed"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}/refund-facts": {
+   "get": {
+    "operationId": "OpsOrdersController_facts",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "What to check before refunding: when the eSIM was ready, whether it was opened, and data used",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}/refunds": {
+   "post": {
+    "operationId": "OpsOrdersController_askRefund",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amountMinor": {
+          "description": "Leave out for the whole amount",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/refunds/{id}/decision": {
+   "post": {
+    "operationId": "OpsOrdersController_decideRefund",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "approve": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "approve",
+         "note"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Approve or reject. Nobody can approve a refund they requested",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/refunds/{id}/sent": {
+   "post": {
+    "operationId": "OpsOrdersController_sent",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         }
+        },
+        "required": [
+         "reference"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Record a refund that Finance sent outside this system",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/customers": {
+   "get": {
+    "operationId": "OpsOrdersController_customers",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/customers/{id}": {
+   "patch": {
+    "operationId": "OpsOrdersController_restrict",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "active",
+           "restricted"
+          ]
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Restrict or restore an account. Restricting signs the customer out",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/alerts": {
+   "get": {
+    "operationId": "OpsOrdersController_alerts",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "open",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/alerts/{id}/resolve": {
+   "post": {
+    "operationId": "OpsOrdersController_resolve",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/summary": {
+   "get": {
+    "operationId": "OpsOrdersController_summary",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Counts for the dashboard. Money appears only for roles with finance access",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/suppliers": {
+   "get": {
+    "operationId": "OpsCatalogueController_suppliers",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/suppliers/{id}": {
+   "patch": {
+    "operationId": "OpsCatalogueController_editSupplier",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "orderingPaused": {
+          "type": "boolean"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Switch a supplier off, or pause and resume ordering",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/suppliers/{id}/sync": {
+   "post": {
+    "operationId": "OpsCatalogueController_runSync",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "acceptLargeLoss": {
+          "default": false,
+          "description": "Only after checking why a sync was held",
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/suppliers/{id}/packages": {
+   "get": {
+    "operationId": "OpsCatalogueController_supplierPackages",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "notImported",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "What the supplier offers. Costs appear only for roles that may see them",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/suppliers/{id}/locations": {
+   "get": {
+    "operationId": "OpsCatalogueController_locations",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/supplier-locations/{id}/destination": {
+   "put": {
+    "operationId": "OpsCatalogueController_mapLocation",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "destinationId": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "destinationId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Match a supplier’s location to one of our destinations",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/packages": {
+   "get": {
+    "operationId": "OpsCatalogueController_packages",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "destination",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "visible",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "kind",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "sim",
+        "topup"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/packages/import": {
+   "post": {
+    "operationId": "OpsCatalogueController_import",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "supplierPackageIds": {
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+         }
+        },
+        "required": [
+         "supplierPackageIds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "summary": "Add supplier packages to our catalogue. They start hidden",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/packages/{id}": {
+   "patch": {
+    "operationId": "OpsCatalogueController_editPackage",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+         },
+         "visible": {
+          "type": "boolean"
+         },
+         "featured": {
+          "type": "boolean"
+         },
+         "fairUse": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 500
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/packages/{id}/manual-price": {
+   "put": {
+    "operationId": "OpsCatalogueController_manualPrice",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "currency": {
+          "type": "string",
+          "enum": [
+           "NPR",
+           "USD"
+          ]
+         },
+         "amountMinor": {
+          "anyOf": [
+           {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Null goes back to the calculated price"
+         }
+        },
+        "required": [
+         "currency",
+         "amountMinor"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Set a price by hand. It cannot go below the supplier’s minimum or our minimum margin",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/packages/{id}/price-history": {
+   "get": {
+    "operationId": "OpsCatalogueController_history",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/destinations": {
+   "get": {
+    "operationId": "OpsCatalogueController_destinations",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/destinations/{id}": {
+   "patch": {
+    "operationId": "OpsCatalogueController_editDestination",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "note": {
+          "type": "string",
+          "maxLength": 500
+         },
+         "popular": {
+          "anyOf": [
+           {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "visible": {
+          "type": "boolean"
+         },
+         "tags": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 40
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/pricing-rules": {
+   "get": {
+    "operationId": "OpsCatalogueController_rules",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   },
+   "put": {
+    "operationId": "OpsCatalogueController_setRule",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "scope": {
+          "type": "string",
+          "enum": [
+           "global",
+           "supplier",
+           "destination",
+           "package"
+          ]
+         },
+         "targetId": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "markupPercent": {
+          "type": "string",
+          "pattern": "^\\d{1,8}(\\.\\d{1,4})?$"
+         },
+         "markupFixed": {
+          "default": "0",
+          "description": "US dollars",
+          "type": "string",
+          "pattern": "^\\d{1,8}(\\.\\d{1,4})?$"
+         }
+        },
+        "required": [
+         "scope",
+         "targetId",
+         "markupPercent"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Set the markup for everything, a supplier, a destination or one package. Replaces the rule already there",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/pricing-rules/{id}": {
+   "delete": {
+    "operationId": "OpsCatalogueController_removeRule",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/exchange-rates": {
+   "get": {
+    "operationId": "OpsCatalogueController_rates",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   },
+   "post": {
+    "operationId": "OpsCatalogueController_setRate",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rate": {
+          "type": "string",
+          "pattern": "^\\d{2,3}(\\.\\d{1,6})?$"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "expiresAt": {}
+        },
+        "required": [
+         "rate",
+         "reason",
+         "expiresAt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/exchange-rates/{id}/approve": {
+   "post": {
+    "operationId": "OpsCatalogueController_approveRate",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/coupons": {
+   "get": {
+    "operationId": "OpsCatalogueController_coupons",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   },
+   "post": {
+    "operationId": "OpsCatalogueController_addCoupon",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3,20}$"
+         },
+         "percent": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 90
+         },
+         "startsAt": {},
+         "endsAt": {},
+         "maxUses": {
+          "anyOf": [
+           {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "perEmail": {
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+         },
+         "destinations": {
+          "default": [],
+          "maxItems": 300,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 100
+          }
+         }
+        },
+        "required": [
+         "code",
+         "percent",
+         "startsAt",
+         "endsAt",
+         "maxUses"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/coupons/{id}": {
+   "patch": {
+    "operationId": "OpsCatalogueController_editCoupon",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "active": {
+          "type": "boolean"
+         },
+         "endsAt": {},
+         "maxUses": {
+          "anyOf": [
+           {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/settings": {
+   "get": {
+    "operationId": "OpsCatalogueController_allSettings",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/settings/{key}": {
+   "put": {
+    "operationId": "OpsCatalogueController_setSetting",
+    "parameters": [
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "value": {}
+        },
+        "required": [
+         "value"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Change one group: pricing, fx, payment_methods or bank_account",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/cms/entries": {
+   "get": {
+    "operationId": "CmsController_list",
+    "parameters": [
+     {
+      "name": "type",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "blog",
+        "page",
+        "policy",
+        "guide",
+        "banner",
+        "faq"
+       ]
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "draft",
+        "in_review",
+        "scheduled",
+        "published",
+        "unpublished",
+        "superseded"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   },
+   "post": {
+    "operationId": "CmsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "summary": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         },
+         "body": {
+          "default": "",
+          "type": "string",
+          "maxLength": 100000
+         },
+         "seoTitle": {
+          "default": "",
+          "type": "string",
+          "maxLength": 200
+         },
+         "seoText": {
+          "default": "",
+          "type": "string",
+          "maxLength": 400
+         },
+         "note": {
+          "default": "",
+          "type": "string",
+          "maxLength": 300
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "blog",
+           "page",
+           "policy",
+           "guide",
+           "banner",
+           "faq"
+          ]
+         },
+         "slug": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+         }
+        },
+        "required": [
+         "title",
+         "type",
+         "slug"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/entries/{id}": {
+   "get": {
+    "operationId": "CmsController_one",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/entries/{id}/revisions": {
+   "post": {
+    "operationId": "CmsController_save",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "summary": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         },
+         "body": {
+          "default": "",
+          "type": "string",
+          "maxLength": 100000
+         },
+         "seoTitle": {
+          "default": "",
+          "type": "string",
+          "maxLength": 200
+         },
+         "seoText": {
+          "default": "",
+          "type": "string",
+          "maxLength": 400
+         },
+         "note": {
+          "default": "",
+          "type": "string",
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "summary": "Save. Always adds a revision and never touches the live version",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/revisions/{id}/submit": {
+   "post": {
+    "operationId": "CmsController_submit",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/revisions/{id}/return": {
+   "post": {
+    "operationId": "CmsController_sendBack",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Send back to draft. Also cancels a schedule",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/revisions/{id}/publish": {
+   "post": {
+    "operationId": "CmsController_publish",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/revisions/{id}/schedule": {
+   "post": {
+    "operationId": "CmsController_schedule",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "publishAt": {}
+        },
+        "required": [
+         "publishAt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/entries/{id}/unpublish": {
+   "post": {
+    "operationId": "CmsController_unpublish",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/revisions/{id}/restore": {
+   "post": {
+    "operationId": "CmsController_restore",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "summary": "Bring an old version back as a new draft",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/webhooks/suppliers/{code}": {
+   "head": {
+    "operationId": "WebhooksController_check",
+    "parameters": [
+     {
+      "name": "code",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Webhooks"
+    ]
+   },
+   "post": {
+    "operationId": "WebhooksController_receive",
+    "parameters": [
+     {
+      "name": "code",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Checks the signature, stores the event once, and answers straight away",
+    "tags": [
+     "Webhooks"
+    ]
+   }
+  },
+  "/v1/mock/pay/{reference}": {
+   "get": {
+    "operationId": "MockController_page",
+    "parameters": [
+     {
+      "name": "reference",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "The pretend payment page",
+    "tags": [
+     "Mock controls (local only)"
+    ]
+   },
+   "post": {
+    "operationId": "MockController_decide",
+    "parameters": [
+     {
+      "name": "reference",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "outcome": {
+          "type": "string",
+          "enum": [
+           "complete",
+           "pending",
+           "failed",
+           "cancelled",
+           "expired",
+           "wrong_amount",
+           "down"
+          ]
+         }
+        },
+        "required": [
+         "outcome"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Decide what the pretend gateway says about a payment",
+    "tags": [
+     "Mock controls (local only)"
+    ]
+   }
+  },
+  "/v1/mock/supplier/scenarios": {
+   "post": {
+    "operationId": "MockController_scenarios",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "packageSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "scenarios": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "ok",
+            "maintenance",
+            "no_credit",
+            "low_stock",
+            "out_of_stock",
+            "timeout_created",
+            "timeout_lost",
+            "no_installation",
+            "accepted"
+           ]
+          }
+         }
+        },
+        "required": [
+         "packageSlug",
+         "scenarios"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Decide what the pretend supplier does with the next orders for a plan",
+    "tags": [
+     "Mock controls (local only)"
+    ]
+   }
+  },
+  "/v1/mock/supplier/usage": {
+   "post": {
+    "operationId": "MockController_used",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "iccid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "usedMb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         }
+        },
+        "required": [
+         "iccid",
+         "usedMb"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Pretend an eSIM used some data",
+    "tags": [
+     "Mock controls (local only)"
+    ]
+   }
+  },
+  "/v1/mock/mail": {
+   "get": {
+    "operationId": "MockController_mail",
+    "parameters": [
+     {
+      "name": "to",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 254
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Emails that would have been sent, newest first",
+    "tags": [
+     "Mock controls (local only)"
+    ]
+   }
+  }
+ },
+ "info": {
+  "title": "SIMrayu API",
+  "description": "Amounts are whole numbers of paisa or cents. Browsers sign in with cookies and send x-csrf-token with every change.",
+  "version": "0.3.0",
+  "contact": {}
+ },
+ "tags": [],
+ "servers": [],
+ "components": {
+  "schemas": {}
+ }
+}
