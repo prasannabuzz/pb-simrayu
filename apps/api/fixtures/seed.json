@@ -1,0 +1,654 @@
+{
+ "destinations": [
+  {
+   "slug": "india",
+   "name": "India",
+   "kind": "country",
+   "code": "in",
+   "note": "Pilgrimages, business and family visits across the border.",
+   "popular": 1,
+   "tags": [
+    "Close to home"
+   ]
+  },
+  {
+   "slug": "thailand",
+   "name": "Thailand",
+   "kind": "country",
+   "code": "th",
+   "note": "Bangkok streets to island ferries.",
+   "popular": 2,
+   "tags": [
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "united-arab-emirates",
+   "name": "United Arab Emirates",
+   "kind": "country",
+   "code": "ae",
+   "note": "Dubai, Abu Dhabi and everywhere between shifts and stopovers.",
+   "popular": 3,
+   "tags": [
+    "Work abroad"
+   ]
+  },
+  {
+   "slug": "malaysia",
+   "name": "Malaysia",
+   "kind": "country",
+   "code": "my",
+   "note": "Kuala Lumpur, Penang and Langkawi.",
+   "popular": 4,
+   "tags": [
+    "Work abroad",
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "japan",
+   "name": "Japan",
+   "kind": "country",
+   "code": "jp",
+   "note": "Trains, translation and finding the right exit.",
+   "popular": 5,
+   "tags": [
+    "Study",
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "qatar",
+   "name": "Qatar",
+   "kind": "country",
+   "code": "qa",
+   "note": "Doha and beyond, from the moment you land.",
+   "popular": 6,
+   "tags": [
+    "Work abroad"
+   ]
+  },
+  {
+   "slug": "saudi-arabia",
+   "name": "Saudi Arabia",
+   "kind": "country",
+   "code": "sa",
+   "note": "Hajj, Umrah and work trips.",
+   "popular": 7,
+   "tags": [
+    "Work abroad",
+    "Pilgrimage"
+   ]
+  },
+  {
+   "slug": "singapore",
+   "name": "Singapore",
+   "kind": "country",
+   "code": "sg",
+   "note": "Stopovers, study and business.",
+   "popular": 8,
+   "tags": [
+    "Holidays",
+    "Study"
+   ]
+  },
+  {
+   "slug": "south-korea",
+   "name": "South Korea",
+   "kind": "country",
+   "code": "kr",
+   "note": "Seoul, Busan and the slow train between.",
+   "popular": 9,
+   "tags": [
+    "Work abroad",
+    "Study"
+   ]
+  },
+  {
+   "slug": "australia",
+   "name": "Australia",
+   "kind": "country",
+   "code": "au",
+   "note": "Term starts, family visits and long drives.",
+   "popular": 10,
+   "tags": [
+    "Study"
+   ]
+  },
+  {
+   "slug": "united-kingdom",
+   "name": "United Kingdom",
+   "kind": "country",
+   "code": "gb",
+   "note": "London to the Highlands.",
+   "popular": 11,
+   "tags": [
+    "Study"
+   ]
+  },
+  {
+   "slug": "united-states",
+   "name": "United States",
+   "kind": "country",
+   "code": "us",
+   "note": "Coast to coast, campus to campus.",
+   "popular": 12,
+   "tags": [
+    "Study"
+   ]
+  },
+  {
+   "slug": "china",
+   "name": "China",
+   "kind": "country",
+   "code": "cn",
+   "note": "Trade fairs, study and sightseeing.",
+   "tags": [
+    "Close to home"
+   ]
+  },
+  {
+   "slug": "hong-kong",
+   "name": "Hong Kong",
+   "kind": "country",
+   "code": "hk",
+   "note": "Island, Kowloon and the ferry in between."
+  },
+  {
+   "slug": "indonesia",
+   "name": "Indonesia",
+   "kind": "country",
+   "code": "id",
+   "note": "Bali, Java and beyond.",
+   "tags": [
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "vietnam",
+   "name": "Vietnam",
+   "kind": "country",
+   "code": "vn",
+   "note": "Hanoi to Ho Chi Minh City.",
+   "tags": [
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "sri-lanka",
+   "name": "Sri Lanka",
+   "kind": "country",
+   "code": "lk",
+   "note": "Tea country and the southern coast.",
+   "tags": [
+    "Close to home",
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "bangladesh",
+   "name": "Bangladesh",
+   "kind": "country",
+   "code": "bd",
+   "note": "Dhaka, Chittagong and business travel.",
+   "tags": [
+    "Close to home"
+   ]
+  },
+  {
+   "slug": "bhutan",
+   "name": "Bhutan",
+   "kind": "country",
+   "code": "bt",
+   "note": "Paro, Thimphu and the high passes.",
+   "tags": [
+    "Close to home"
+   ]
+  },
+  {
+   "slug": "maldives",
+   "name": "Maldives",
+   "kind": "country",
+   "code": "mv",
+   "note": "Malé and the atolls.",
+   "tags": [
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "turkey",
+   "name": "Turkey",
+   "kind": "country",
+   "code": "tr",
+   "note": "Istanbul, Cappadocia and the coast.",
+   "tags": [
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "france",
+   "name": "France",
+   "kind": "country",
+   "code": "fr",
+   "note": "Paris and well past it.",
+   "tags": [
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "germany",
+   "name": "Germany",
+   "kind": "country",
+   "code": "de",
+   "note": "Study, trade fairs and Christmas markets.",
+   "tags": [
+    "Study"
+   ]
+  },
+  {
+   "slug": "switzerland",
+   "name": "Switzerland",
+   "kind": "country",
+   "code": "ch",
+   "note": "Mountains, for a change.",
+   "tags": [
+    "Holidays"
+   ]
+  },
+  {
+   "slug": "canada",
+   "name": "Canada",
+   "kind": "country",
+   "code": "ca",
+   "note": "Families, campuses and wide open roads.",
+   "tags": [
+    "Study"
+   ]
+  },
+  {
+   "slug": "kuwait",
+   "name": "Kuwait",
+   "kind": "country",
+   "code": "kw",
+   "note": "Work trips and transit.",
+   "tags": [
+    "Work abroad"
+   ]
+  },
+  {
+   "slug": "asia",
+   "name": "Asia",
+   "kind": "region",
+   "note": "One eSIM for a trip with several stops.",
+   "popular": 1,
+   "covers": [
+    "in",
+    "th",
+    "my",
+    "sg",
+    "jp",
+    "kr",
+    "hk",
+    "id",
+    "vn",
+    "lk"
+   ]
+  },
+  {
+   "slug": "gulf",
+   "name": "Gulf",
+   "kind": "region",
+   "note": "The Emirates, Qatar, Saudi Arabia and Kuwait on one plan.",
+   "popular": 2,
+   "covers": [
+    "ae",
+    "qa",
+    "sa",
+    "kw"
+   ]
+  },
+  {
+   "slug": "europe",
+   "name": "Europe",
+   "kind": "region",
+   "note": "Cross borders without changing anything.",
+   "popular": 3,
+   "covers": [
+    "gb",
+    "fr",
+    "de",
+    "ch",
+    "tr"
+   ]
+  },
+  {
+   "slug": "north-america",
+   "name": "North America",
+   "kind": "region",
+   "note": "The United States and Canada together.",
+   "popular": 4,
+   "covers": [
+    "us",
+    "ca"
+   ]
+  },
+  {
+   "slug": "global",
+   "name": "Global",
+   "kind": "global",
+   "note": "For long trips, crews and people who don’t know where next.",
+   "covers": [
+    "in",
+    "th",
+    "ae",
+    "my",
+    "jp",
+    "qa",
+    "sa",
+    "sg",
+    "kr",
+    "au",
+    "gb",
+    "us",
+    "cn",
+    "hk",
+    "id",
+    "vn",
+    "tr",
+    "fr",
+    "de",
+    "ch",
+    "ca"
+   ]
+  }
+ ],
+ "devices": [
+  {
+   "brand": "Apple",
+   "model": "iPhone XS",
+   "support": "yes",
+   "note": "Some iPhones sold in mainland China, Hong Kong and Macao have no eSIM or limited eSIM."
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone XR",
+   "support": "yes",
+   "note": "Some iPhones sold in mainland China, Hong Kong and Macao have no eSIM or limited eSIM."
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone 11",
+   "support": "yes",
+   "note": "Some iPhones sold in mainland China, Hong Kong and Macao have no eSIM or limited eSIM."
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone 12",
+   "support": "yes",
+   "note": "Some iPhones sold in mainland China, Hong Kong and Macao have no eSIM or limited eSIM."
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone 13",
+   "support": "yes",
+   "note": "Some iPhones sold in mainland China, Hong Kong and Macao have no eSIM or limited eSIM."
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone 14",
+   "support": "yes",
+   "note": "Some iPhones sold in mainland China, Hong Kong and Macao have no eSIM or limited eSIM."
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone 15",
+   "support": "yes",
+   "note": "Some iPhones sold in mainland China, Hong Kong and Macao have no eSIM or limited eSIM."
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone 16",
+   "support": "yes",
+   "note": "Some iPhones sold in mainland China, Hong Kong and Macao have no eSIM or limited eSIM."
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone 7",
+   "support": "no"
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone 8",
+   "support": "no"
+  },
+  {
+   "brand": "Apple",
+   "model": "iPhone X",
+   "support": "no"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S23",
+   "support": "yes"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S24",
+   "support": "yes"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Flip5",
+   "support": "yes"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Fold5",
+   "support": "yes"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S20",
+   "support": "check",
+   "note": "eSIM on this model depends on where it was sold."
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S21",
+   "support": "check",
+   "note": "eSIM on this model depends on where it was sold."
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A54",
+   "support": "check",
+   "note": "eSIM on this model depends on where it was sold."
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S9",
+   "support": "no"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A12",
+   "support": "no"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 6",
+   "support": "yes"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 7",
+   "support": "yes"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 8",
+   "support": "yes"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 9",
+   "support": "yes"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 3",
+   "support": "check",
+   "note": "eSIM on this model depends on where it was sold."
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 13",
+   "support": "check",
+   "note": "eSIM on this model depends on where it was sold."
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 14",
+   "support": "check",
+   "note": "eSIM on this model depends on where it was sold."
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 13",
+   "support": "check",
+   "note": "eSIM on this model depends on where it was sold."
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 11",
+   "support": "check",
+   "note": "eSIM on this model depends on where it was sold."
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 12",
+   "support": "check",
+   "note": "eSIM on this model depends on where it was sold."
+  }
+ ],
+ "coupons": [
+  {
+   "code": "FIRSTTRIP",
+   "percent": 10,
+   "status": "Active",
+   "used": 34,
+   "limit": 200,
+   "ends": "2027-01-31",
+   "applies": "All destinations"
+  },
+  {
+   "code": "GULF5",
+   "percent": 5,
+   "status": "Active",
+   "used": 12,
+   "limit": 100,
+   "ends": "2027-02-28",
+   "applies": "Gulf countries"
+  },
+  {
+   "code": "LOSAR15",
+   "percent": 15,
+   "status": "Scheduled",
+   "used": 0,
+   "limit": 150,
+   "ends": "2027-03-15",
+   "applies": "All destinations"
+  },
+  {
+   "code": "DASHAIN",
+   "percent": 12,
+   "status": "Ended",
+   "used": 188,
+   "limit": 200,
+   "ends": "2026-10-31",
+   "applies": "All destinations"
+  }
+ ],
+ "rolePermissions": {
+  "Super Administrator": [
+   "Full",
+   "Approve",
+   "Full",
+   "Full",
+   "Full",
+   "Full",
+   "Full",
+   "Full"
+  ],
+  "Operations Manager": [
+   "Full",
+   "Approve",
+   "Manage",
+   "Edit",
+   "View",
+   "View",
+   "View",
+   "–"
+  ],
+  "Operations Staff": [
+   "Edit",
+   "Request",
+   "View",
+   "–",
+   "–",
+   "–",
+   "–",
+   "–"
+  ],
+  "Finance Manager": [
+   "View",
+   "Approve",
+   "Costs",
+   "Edit",
+   "Full",
+   "–",
+   "–",
+   "–"
+  ],
+  "Finance Staff": [
+   "View",
+   "Request",
+   "Costs",
+   "View",
+   "Edit",
+   "–",
+   "–",
+   "–"
+  ],
+  "Customer Support": [
+   "View, resend",
+   "Request",
+   "–",
+   "–",
+   "–",
+   "–",
+   "–",
+   "–"
+  ],
+  "Marketing Manager": [
+   "–",
+   "–",
+   "–",
+   "Promotions",
+   "–",
+   "Full",
+   "Edit",
+   "–"
+  ],
+  "Content Manager": [
+   "–",
+   "–",
+   "–",
+   "–",
+   "–",
+   "Banners",
+   "Publish",
+   "–"
+  ]
+ }
+}

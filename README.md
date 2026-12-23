@@ -2,7 +2,7 @@
 
 A multi-supplier eSIM marketplace from Nepal: customer website, Operations portal and CMS on one backend.
 
-**Status:** Phase 1 (architecture) is approved. The Phase 2 prototype is built with sample data and awaits review. The website is built from design Concept J: run `npm run dev:web` and open http://localhost:3000. All ten designs are in the `preview` folder: run `npm run preview` and open http://localhost:3003. No backend, supplier or payment is connected.
+**Status:** Phase 1 (architecture) is approved. The Phase 2 prototype is built with sample data. The Phase 3 backend is built and tested with a mock supplier and mock payments; the three sites do not use it yet. The website is built from design Concept J: run `npm run dev:web` and open http://localhost:3000. All ten designs are in the `preview` folder: run `npm run preview` and open http://localhost:3003. To run the backend, see [document 11](docs/11-backend.md). No real supplier or payment is connected.
 
 | Document | Contents |
 |---|---|
@@ -16,6 +16,7 @@ A multi-supplier eSIM marketplace from Nepal: customer website, Operations porta
 | [8. User flows](docs/08-user-flows.md) | Journeys, order states, failures |
 | [9. Blockers and roadmap](docs/09-blockers-and-roadmap.md) | **Start here:** launch risks and decisions |
 | [10. Prototype](docs/10-prototype.md) | How to run it, what is sample data |
+| [11. Backend](docs/11-backend.md) | How to run and test it, its rules, what is missing |
 | [Progress](docs/PROGRESS.md) | Checklist |
 
 **Interactive diagrams:** [docs/archify](docs/archify/README.md). The documents also contain simpler Mermaid versions, with image copies in [docs/diagrams](docs/diagrams).

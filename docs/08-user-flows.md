@@ -85,6 +85,13 @@ stateDiagram-v2
   partially_refunded --> refund_pending
 ```
 
+Building Phase 3 added a few moves that are not drawn above:
+
+- An unpaid order `expires` after 24 hours, from `pending`, `failed` or `cancelled`. When only a payment *attempt* runs out, the order becomes `failed`, so the customer can try again.
+- `failed` and `cancelled` can return to `processing`, because an earlier attempt may still be paid. Money that arrives late on them goes to `review`, and `review` can end as `failed`.
+- Fulfilment can be `cancelled` before anything is sent to the supplier, when the order is refunded.
+- Delivery can go from `sent` to `send_failed` if sending it again fails, and from `send_failed` to `delivered` if the customer opens the order on the website.
+
 ### Supplier fulfilment
 
 ```mermaid

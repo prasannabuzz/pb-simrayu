@@ -8,3 +8,5 @@ next-env.d.ts
 apps/*/public/brand
 preview/*/public/brand
 .checks
+apps/api/dist
+apps/api/src/generated

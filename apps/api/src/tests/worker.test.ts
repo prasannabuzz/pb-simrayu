@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module.ts';
+import { CONFIG, type Config } from '../config.ts';
+import { JobRunner } from '../jobs/runner.ts';
+import { testKit } from './kit.ts';
+
+const kit = testKit(5);
+
+test('a real worker process setup delivers orders through Redis, and recovers a job Redis lost', { timeout: 40_000 }, async () => {
+  const lost = await kit.paid();
+  // Claimed, handed to Redis, then Redis lost it: the lease ran out with nothing done.
+  const claimed = await kit.jobs.claim();
+  assert.ok(claimed.length);
+  await kit.db.outboxJob.updateMany({ where: { id: { in: claimed.map((c) => c.id) } }, data: { leaseUntil: new Date(Date.now() - 1000) } });
+
+  // Built the same way as worker.ts, without a web server.
+  const worker = await NestFactory.createApplicationContext(AppModule.with(kit.app.get<Config>(CONFIG)), { logger: ['error'] });
+  try {
+    await worker.get(JobRunner).start(`test-${process.pid}`);
+    const orders = [lost, await kit.paid(), await kit.paid(), await kit.paid({ quantity: 2 })];
+    const until = Date.now() + 25_000;
+    let states: string[] = [];
+    while (Date.now() < until) {
+      states = await Promise.all(orders.map((o) => kit.state(o.id)));
+      if (states.every((s) => s === 'paid/fulfilled/sent')) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    assert.deepEqual(new Set(states), new Set(['paid/fulfilled/sent']));
+    assert.equal(await kit.db.esim.count(), 5);
+  } finally { await worker.close(); }
+});
+
+test('stopping the worker lets a running job finish first', { timeout: 20_000 }, async () => {
+  const o = await kit.paid();
+  const worker = await NestFactory.createApplicationContext(AppModule.with(kit.app.get<Config>(CONFIG)), { logger: ['error'] });
+  let stopped!: Promise<void>;
+  // Holding the order keeps the job busy while the worker is told to stop.
+  await kit.db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM customer_order WHERE id = ${o.id}::uuid FOR UPDATE`;
+    await worker.get(JobRunner).start(`stop-${process.pid}`);
+    for (let i = 0; i < 100 && !(await kit.db.outboxJob.count({ where: { type: 'fulfil', status: 'dispatched', attempts: 1 } })); i++) await new Promise((r) => setTimeout(r, 50));
+    stopped = worker.close();
+    await new Promise((r) => setTimeout(r, 500));
+  });
+  await stopped;
+  assert.match(await kit.state(o.id), /^paid\/fulfilled\//);
+  assert.equal(await kit.db.outboxJob.count({ where: { lastError: { not: null } } }), 0);
+});
