@@ -109,7 +109,7 @@ Redesigned on 24 December 2026 to match the website. The earlier versions are ke
 
 File: https://www.figma.com/design/FcCemVidfBLKOF72xfT3vJ (imported 2026-12-22).
 
-Editable layers, not pictures: text in Outfit and Inter, vector logos and icons. It is a snapshot, so later code changes do not update it. The code prototype stays the reference. The website screens in this file are Concept A, and its Operations and CMS screens are the earlier design. Concepts B, D, G, H, I and J have their own files, below. Concepts C, E and F are not in Figma.
+Editable layers, not pictures: text in Outfit and Inter, vector logos and icons. It is a snapshot, so later code changes do not update it. The code prototype stays the reference. The website screens in this file are Concept A, and its Operations and CMS screens are the earlier design; the current ones have their own files, below. Concepts B, D, G, H, I and J have their own files, below. Concepts C, E and F are not in Figma.
 
 | Figma page | Desktop | Phone |
 |---|---|---|
@@ -128,6 +128,28 @@ Limits:
 - "Plan: India unlimited" is in the file but no link leads to it.
 - Buttons, cards, form fields and the Operations and CMS menus are plain layers, not components.
 - The currency switch outline is set on each header copy, so change it there as well as in the component.
+
+### Operations and CMS, current design
+
+Imported 2026-12-24, one file each: editable layers, a snapshot of `apps/ops` and `apps/cms`.
+
+| Portal | File | Desktop | Phone |
+|---|---|---|---|
+| Operations | https://www.figma.com/design/kNXLpe9WkuN3RtIgUwPUrH | 55 | 56 |
+| CMS | https://www.figma.com/design/9ANFJPtvN4oFAFRTGfNN7C | 44 | 45 |
+
+- **Screens:** every page in the menu, plus search results, open lists, confirm boxes, mistakes and finished actions. Phones also have the open menu.
+- **Click-through:** each file has a desktop and a phone starting point. Links were checked: none are broken, none jump between desktop and phone, and every screen can be reached from the first page.
+- **Shared parts:** headers, side menus and phone tab bars that appear on two or more screens are components, to the left of the screens, one per state.
+- **Colours:** "SIMrayu colours" variables, with the same names as the other files. Faint lines in the shared headers use plain pine with transparency instead.
+
+Limits:
+
+- Nobody can type in Figma. Clicking an empty field opens the filled-in screen where there is one; the search box opens one sample search.
+- Orders SR-26412, 26411, 26410, 26407 and 26406 have their own screens. Other orders do nothing when clicked.
+- Each open list has at most one choice that leads to a result. Most sorting, page and export buttons do nothing.
+- Finished actions are shown on their own screen only: the counts and lists on other screens do not change afterwards.
+- Buttons, cards and form fields are plain layers, not components. The small flags are pictures.
 
 ### Concepts B, D, G, H, I and J
 

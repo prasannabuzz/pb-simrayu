@@ -38,7 +38,7 @@ Updated 24 December 2026.
 - [x] Concept J: the top bar's Locations list shows two columns, on the website and in Figma
 - [x] All ten designs and their index moved to the `preview` folder; Concept J copied to `apps/web` as the website
 - [x] Operations and CMS redesigned to match the website; the earlier versions kept in `preview`
-- [ ] New Operations and CMS design copied to Figma
+- [x] New Operations and CMS design copied to Figma, one file each (document 10, "Figma copy")
 - [x] 247 journeys clicked through automatically
 - [ ] Tested on real phones, in Safari, and with a screen reader
 - [x] **Website design chosen: Concept J** (23 December 2026)
