@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { hmac, safeEqual } from '../common/crypto.ts';
 import type { Db } from '../db/db.service.ts';
-import type { Installation, NormalizedPackage, SupplierAdapter, SupplierEvent, SupplierOrderInfo, SupplierOrderRequest, SupplierOrderResult, Usage } from './adapter.ts';
+import type { Credit, Installation, LowData, NormalizedPackage, SupplierAdapter, SupplierEvent, SupplierOrderInfo, SupplierOrderRequest, SupplierOrderResult, SupplierRefundResult, Usage } from './adapter.ts';
 
 /**
  * What the pretend supplier does with the next order for a package.
@@ -21,6 +21,7 @@ export class MockSupplier implements SupplierAdapter {
   readonly code = 'mock';
   readonly name = 'Airalo (mock)';
   readonly environment = 'mock' as const;
+  readonly refundRules = { days: 30, maxEsims: 5 };
   constructor(private readonly db: Db) {}
 
   private async read<T>(key: string): Promise<T | undefined> { return (await this.db.mockState.findUnique({ where: { key } }))?.value as T | undefined; }
@@ -34,7 +35,7 @@ export class MockSupplier implements SupplierAdapter {
       const l = places.get(p.location)!;
       const { dataMb, unlimited, days, voiceMinutes, sms, has5g, hotspot, rechargeable, activation, fairUse } = p;
       yield {
-        externalId: p.id, kind: p.kind, parentExternalIds: p.parents, location: { externalId: l.id, name: l.name, kind: l.kind }, title: p.title, operator: p.operator,
+        externalId: p.id, kind: p.kind, parentExternalIds: p.parents, location: { externalId: l.id, name: l.name, kind: l.kind, iso2: null }, title: p.title, operator: p.operator,
         attributes: { dataMb, unlimited, days, voiceMinutes, sms, has5g, hotspot, rechargeable, activation, fairUse },
         netCost: changes.cost?.[p.id] ?? p.netCost, recommendedRetail: p.retail, minimumPrice: p.minimum, currency: 'USD', raw: p,
       };
@@ -87,10 +88,13 @@ export class MockSupplier implements SupplierAdapter {
     return { status: used ? 'active' : 'not_active', unlimited: p.unlimited, totalMb: total, remainingMb: total === null ? null : Math.max(0, total - used), expiresAt: null };
   }
 
+  async getCredit(): Promise<Credit> { return (await this.read<Credit>('supplier:credit')) ?? { amount: '1000', currency: 'USD' }; }
+  async requestRefund(iccids: string[]): Promise<SupplierRefundResult> { return (await this.read<SupplierRefundResult>('supplier:refund')) ?? { state: 'requested', externalRefundId: `MOCKRF-${iccids[0]}` }; }
+
   verifyWebhook(rawBody: Buffer, headers: Record<string, string | string[] | undefined>) { return safeEqual(String(headers['mock-signature'] ?? ''), signMockWebhook(rawBody)); }
   parseWebhook(rawBody: Buffer): SupplierEvent {
-    const b = JSON.parse(rawBody.toString('utf8')) as { event_id: string; type: SupplierEvent['kind']; reference?: string; iccid?: string };
-    return { dedupeKey: b.event_id, kind: b.type, ourReference: b.reference, iccid: b.iccid };
+    const b = JSON.parse(rawBody.toString('utf8')) as { event_id: string; type: SupplierEvent['kind']; reference?: string; iccid?: string; level?: LowData };
+    return { dedupeKey: b.event_id, kind: b.type, ourReference: b.reference, iccid: b.iccid, level: b.level };
   }
 }
 

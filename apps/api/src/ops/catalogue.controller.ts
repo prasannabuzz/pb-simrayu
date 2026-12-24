@@ -12,6 +12,7 @@ import { CurrentStaff, Staff, type StaffMember } from '../identity/auth.ts';
 import type { Permission } from '../identity/permissions.ts';
 import { Jobs } from '../jobs/jobs.service.ts';
 import { Settings, SETTINGS, type SettingKey } from '../platform-settings.ts';
+import { Suppliers } from '../suppliers/registry.ts';
 import { lowestAllowed, marginPercent, money } from '../pricing/engine.ts';
 import { Pricing } from '../pricing/pricing.service.ts';
 
@@ -24,6 +25,7 @@ const manualPrice = z.object({ currency: z.enum(['NPR', 'USD']), amountMinor: z.
 const destination = z.object({ name: text(100).optional(), note: z.string().max(500).optional(), popular: z.number().int().min(1).nullable().optional(), visible: z.boolean().optional(), tags: z.array(text(40)).max(10).optional() });
 const mapLocation = z.object({ destinationId: z.uuid().nullable() });
 const supplierBody = z.object({ enabled: z.boolean().optional(), orderingPaused: z.boolean().optional(), reason: text(300, 'Give a reason') });
+const matchBody = z.object({ createMissing: z.boolean().default(false).describe('Also add countries we do not have yet. They start hidden') });
 const syncBody = z.object({ acceptLargeLoss: z.boolean().default(false).describe('Only after checking why a sync was held') });
 const rule = z.object({ scope: z.enum(['global', 'supplier', 'destination', 'package']), targetId: z.uuid().nullable(), markupPercent: decimal(500), markupFixed: decimal(1000).default('0').describe('US dollars') });
 const manualRate = z.object({ rate: z.string().regex(/^\d{2,3}(\.\d{1,6})?$/, 'Enter a rate such as 148.10'), reason: text(300, 'Give a reason'), expiresAt: z.coerce.date() });
@@ -34,11 +36,15 @@ const editCoupon = z.object({ active: z.boolean().optional(), endsAt: z.coerce.d
 @ApiTags('Operations: catalogue and pricing')
 @Controller('ops')
 export class OpsCatalogueController {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Catalogue) private readonly catalogue: Catalogue, @Inject(CatalogueSync) private readonly sync: CatalogueSync, @Inject(Pricing) private readonly pricing: Pricing, @Inject(Settings) private readonly settings: Settings, @Inject(Jobs) private readonly jobs: Jobs, @Inject(Audit) private readonly audit: Audit) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Catalogue) private readonly catalogue: Catalogue, @Inject(CatalogueSync) private readonly sync: CatalogueSync, @Inject(Pricing) private readonly pricing: Pricing, @Inject(Settings) private readonly settings: Settings, @Inject(Jobs) private readonly jobs: Jobs, @Inject(Audit) private readonly audit: Audit, @Inject(Suppliers) private readonly connections: Suppliers) {}
 
   // ── Suppliers ──
+  @ApiOperation({ summary: 'Suppliers and their last syncs. `connected` is false when the credentials are missing. Credit appears only for roles that may see costs or finance' })
   @Staff('suppliers.view') @Get('suppliers')
-  suppliers() { return this.db.supplier.findMany({ include: { syncRuns: { orderBy: { startedAt: 'desc' }, take: 10 }, _count: { select: { packages: true } } }, orderBy: { name: 'asc' } }); }
+  async suppliers(@CurrentStaff() by: StaffMember) {
+    const list = await this.db.supplier.findMany({ include: { syncRuns: { orderBy: { startedAt: 'desc' }, take: 10 }, _count: { select: { packages: true } } }, orderBy: { name: 'asc' } });
+    return list.map((s) => ({ ...withoutCredit(s, by), connected: this.connections.connected(s) }));
+  }
   @ApiOperation({ summary: 'Switch a supplier off, or pause and resume ordering' })
   @Staff('suppliers.manage') @Patch('suppliers/:id')
   async editSupplier(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(supplierBody) b: z.infer<typeof supplierBody>) {
@@ -47,7 +53,7 @@ export class OpsCatalogueController {
       const after = await tx.supplier.update({ where: { id }, data: { enabled: b.enabled, orderingPaused: b.orderingPaused, ...(b.orderingPaused !== undefined && { pausedReason: b.orderingPaused ? b.reason : null }) } });
       if (b.orderingPaused === false) await tx.alert.updateMany({ where: { kind: 'ordering_paused', resolvedAt: null }, data: { resolvedAt: new Date(), resolvedBy: by.name } });
       await this.audit.write(tx, by, 'supplier.changed', 'supplier', id, { enabled: before.enabled, orderingPaused: before.orderingPaused }, b);
-      return after;
+      return withoutCredit(after, by);
     });
   }
   @Staff('suppliers.manage') @Post('suppliers/:id/sync')
@@ -73,6 +79,32 @@ export class OpsCatalogueController {
       return after;
     });
   }
+  @ApiOperation({ summary: 'Match every country by its ISO code in one step. Regions still need a person' })
+  @Staff('catalogue.edit') @HttpCode(200) @Post('suppliers/:id/match-countries')
+  matchCountries(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(matchBody) b: z.infer<typeof matchBody>) {
+    return this.db.$transaction(async (tx) => {
+      await tx.supplier.findUniqueOrThrow({ where: { id } });
+      const open = await tx.supplierLocation.findMany({ where: { supplierId: id, destinationId: null }, orderBy: { name: 'asc' } });
+      const ours = new Map((await tx.destination.findMany({ where: { iso2: { not: null } } })).map((d) => [d.iso2!.toLowerCase(), d.id])), slugs = new Set((await tx.destination.findMany({ select: { slug: true } })).map((d) => d.slug));
+      let matched = 0, created = 0;
+      for (const l of open) {
+        const iso2 = l.kind === 'country' && l.iso2 ? l.iso2.toLowerCase() : null;
+        if (!iso2) continue;
+        let destinationId = ours.get(iso2);
+        if (!destinationId && b.createMissing) {
+          const name = slugOf(l.name), slug = !name || slugs.has(name) ? `${name || 'country'}-${iso2}` : name;
+          destinationId = (await tx.destination.create({ data: { slug, name: l.name, kind: 'country', iso2, visible: false } })).id;
+          ours.set(iso2, destinationId); slugs.add(slug); created++;
+        }
+        if (!destinationId) continue;
+        await tx.supplierLocation.update({ where: { id: l.id }, data: { destinationId } });
+        matched++;
+      }
+      const result = { matched, created, left: open.length - matched };
+      await this.audit.write(tx, by, 'locations.matched', 'supplier', id, null, { ...b, ...result });
+      return result;
+    }, { timeout: 60_000 });
+  }
 
   // ── Our catalogue ──
   @Staff('pricing.view') @Get('packages')
@@ -88,7 +120,7 @@ export class OpsCatalogueController {
   @ApiOperation({ summary: 'Add supplier packages to our catalogue. They start hidden' })
   @Staff('catalogue.edit') @Post('packages/import')
   import(@CurrentStaff() by: StaffMember, @ZBody(importBody) b: z.infer<typeof importBody>) {
-    return this.db.$transaction(async (tx) => { const added = await this.catalogue.importPackages(tx, this.jobs, b.supplierPackageIds); await this.audit.write(tx, by, 'packages.imported', 'package', 'many', null, { added, ...b }); return { added }; });
+    return this.db.$transaction(async (tx) => { const added = await this.catalogue.importPackages(tx, this.jobs, b.supplierPackageIds); await this.audit.write(tx, by, 'packages.imported', 'package', 'many', null, { added, ...b }); return { added }; }, { timeout: 60_000 });
   }
   @Staff('catalogue.edit') @Patch('packages/:id')
   editPackage(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(editPackage) b: z.infer<typeof editPackage>) {
@@ -171,7 +203,7 @@ export class OpsCatalogueController {
 
   // ── Settings ──
   @Staff('finance.view') @Get('settings') async allSettings() { return Object.fromEntries(await Promise.all((Object.keys(SETTINGS) as SettingKey[]).map(async (k) => [k, await this.settings.get(k)]))); }
-  @ApiOperation({ summary: 'Change one group: pricing, fx, payment_methods or bank_account' })
+  @ApiOperation({ summary: 'Change one group: pricing, fx, suppliers, payment_methods or bank_account' })
   @Staff('finance.edit') @Put('settings/:key')
   async setSetting(@Param('key') key: string, @CurrentStaff() by: StaffMember, @ZBody(settingBody) b: z.infer<typeof settingBody>) {
     if (!Object.hasOwn(SETTINGS, key)) throw notFound('Setting');
@@ -188,5 +220,7 @@ export class OpsCatalogueController {
     return this.settings.get(k);
   }
 }
+const slugOf = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const withoutCredit = <T extends { creditBalance: unknown; creditCurrency: unknown }>({ creditBalance, creditCurrency, ...s }: T, by: StaffMember) => ({ ...s, ...((by.permissions.has('costs.view') || by.permissions.has('finance.view')) && { creditBalance, creditCurrency }) });
 const pick = (from: object, keys: object) => Object.fromEntries(Object.keys(keys).map((k) => [k, (from as Record<string, unknown>)[k]]));
 const exists = async (tx: Tx, scope: string, id: string) => !!(scope === 'supplier' ? await tx.supplier.count({ where: { id } }) : scope === 'destination' ? await tx.destination.count({ where: { id } }) : await tx.package.count({ where: { id } }));

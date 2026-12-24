@@ -93,7 +93,7 @@ export default function OrderPage() {
             : <Stop state="now" title="We order your eSIM"><p role="status" className={say}>{slow || o.fulfilment === 'unknown' ? 'This is taking longer than usual. Your payment is safe. You can close this page and we’ll email you.' : 'Payment confirmed. This usually takes a moment.'}</p></Stop>}
           {!refunding && !topUp && o.stage !== 'cannot_deliver' && o.stage !== 'expired' && <>
             {!done ? <Stop state="later" title="Install it on Wi-Fi" /> : !full ? <Stop state="now" title="See your eSIM"><Unlock o={o} reload={reload} /></Stop> : <Stop state="now" title="Install it on Wi-Fi">
-              {esimError ? <Notice tone="bad" title={esimError}><Button size="sm" variant="secondary" className="mt-2" onClick={retry}>Try again</Button></Notice> : !lines ? <p role="status" className="text-muted">Loading your QR code</p> : <div className="space-y-8">{lines.map((l) => <Codes key={l.id} line={l} test={o.environment === 'mock'} />)}</div>}
+              {esimError ? <Notice tone="bad" title={esimError}><Button size="sm" variant="secondary" className="mt-2" onClick={retry}>Try again</Button></Notice> : !lines ? <p role="status" className="text-muted">Loading your QR code</p> : <div className="space-y-8">{lines.map((l) => <Codes key={l.id} line={l} test={o.environment !== 'production'} />)}</div>}
               <div className="mt-6"><InstallSteps title="Step by step" /></div></Stop>}
             <Stop state="later" title={`Land in ${d.name} and connect`}>{done && <p className={say}>Choose the eSIM for mobile data and switch on its roaming.</p>}</Stop></>}
         </ol></Card>

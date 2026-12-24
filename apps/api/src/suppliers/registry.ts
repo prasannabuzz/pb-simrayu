@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { notFound } from '../common/errors.ts';
 import { CONFIG, type Config, environmentAllowed } from '../config.ts';
+import type { Environment } from '../generated/prisma/client.ts';
 import type { SupplierAdapter } from './adapter.ts';
 
 export const ADAPTERS = Symbol('supplier adapters');
@@ -16,6 +17,13 @@ export class Suppliers {
     }
   }
   all() { return [...this.byCode.values()]; }
+  /** Can this stored supplier be used now? No, if its credentials were removed or belong to another environment. */
+  connected(s: { code: string; environment: Environment }) { return this.byCode.get(s.code)?.environment === s.environment; }
+  /** The connection for a supplier in our database. Sandbox data must never meet production credentials. */
+  for(s: { code: string; environment: Environment }): SupplierAdapter {
+    if (!this.connected(s)) throw new Error(`Supplier "${s.code}" (${s.environment}) is not connected`);
+    return this.byCode.get(s.code)!;
+  }
   get(code: string): SupplierAdapter {
     const a = this.byCode.get(code);
     if (!a) throw notFound('Supplier');

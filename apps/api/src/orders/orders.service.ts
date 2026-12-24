@@ -101,7 +101,7 @@ export class Orders {
     return list.map((e) => ({ id: e.id, iccid: e.iccid, installation: e.installation && { activationCode: open(e.id, e.installation.activationCode), smdpAddress: e.installation.smdpAddress, confirmationCode: open(e.id, e.installation.confirmationCode), iosUrl: open(e.id, e.installation.iosUrl), androidUrl: open(e.id, e.installation.androidUrl) } }));
   }
   async esim(o: CustomerOrder, esimId: string) {
-    const e = await this.db.esim.findFirst({ where: { id: esimId, supplierOrder: { item: { orderId: o.id } } }, include: { supplierOrder: { include: { supplier: true } } } });
+    const e = await this.db.esim.findFirst({ where: { id: esimId, supplierOrder: { item: { orderId: o.id } } }, include: { supplierOrder: { include: { supplier: true, item: { select: { packageSnapshot: true } } } } } });
     if (!e) throw notFound('eSIM');
     return e;
   }
@@ -110,9 +110,10 @@ export class Orders {
     const e = await this.esim(o, esimId), last = await this.db.esimUsage.findFirst({ where: { esimId }, orderBy: { at: 'desc' } });
     const show = (u: { status: string; unlimited: boolean; totalMb: number | null; remainingMb: number | null; expiresAt: Date | null; at: Date }) => ({ status: u.status, unlimited: u.unlimited, totalMb: u.totalMb, remainingMb: u.remainingMb, expiresAt: u.expiresAt, checkedAt: u.at });
     if (last && Date.now() - last.at.getTime() < USAGE_CACHE_MS) return show(last);
-    const adapter = this.suppliers.get(e.supplierOrder.supplier.code);
     let u: Usage | undefined;
-    try { u = await adapter.getUsage?.(e.iccid); } catch { /* shown as the last known figure below */ }
+    try { u = await this.suppliers.for(e.supplierOrder.supplier).getUsage?.(e.iccid); } catch { /* shown as the last known figure below */ }
+    // Airalo's sandbox reports an unlimited plan as 0 of 0. The plan that was sold is the better source.
+    if (u && (e.supplierOrder.item.packageSnapshot as { unlimited?: boolean }).unlimited) u = { ...u, unlimited: true, totalMb: null, remainingMb: null };
     if (u) return show(await this.db.esimUsage.create({ data: { esimId, ...u } }));
     if (last) return show(last);
     throw new AppError(503, 'usage_unavailable', 'We cannot see the data left on this eSIM right now');

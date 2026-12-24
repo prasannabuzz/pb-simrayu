@@ -96,14 +96,14 @@ export class Kit {
 export const checkout = (quoteId: string, email: string) => ({ quoteId, name: 'Sample Buyer', email, phone: '+977 9800000000', phoneSupportsEsim: true, acceptsTerms: true });
 
 /** Gives a test file its own database, copied from the seeded template, and its own Redis numbers. */
-export function testKit(redisDb: number): Kit {
+export function testKit(redisDb: number, env: () => Record<string, string> = () => ({})): Kit {
   const kit = new Kit(), name = `simrayu_test_${process.pid}_${redisDb}`;
   const at = (database: string) => { const u = new URL(process.env.DATABASE_URL!); u.pathname = `/${database}`; return u.href; };
   const admin = async (sql: string) => { const c = new pg.Client({ connectionString: at('postgres') }); await c.connect(); try { await c.query(sql); } finally { await c.end(); } };
   before(async () => {
     assert.equal(process.env.APP_ENV, 'test', 'Run the tests with: npm run test:api');
     await admin(`CREATE DATABASE ${name} TEMPLATE simrayu_test_template`);
-    kit.app = await createApi(loadConfig({ ...process.env, DATABASE_URL: at(name), REDIS_URL: `${process.env.REDIS_URL ?? 'redis://127.0.0.1:6380'}/${redisDb}` }));
+    kit.app = await createApi(loadConfig({ ...process.env, ...env(), DATABASE_URL: at(name), REDIS_URL: `${process.env.REDIS_URL ?? 'redis://127.0.0.1:6380'}/${redisDb}` }));
     await kit.app.listen(0, '127.0.0.1');
     kit.base = `${(await kit.app.getUrl()).replace('[::1]', '127.0.0.1')}/v1`;
     const { redis } = kit.app.get(RateLimiter);

@@ -18,6 +18,6 @@ export async function createApi(config: Config) {
   return app;
 }
 export function apiDocument(app: NestExpressApplication) {
-  const info = new DocumentBuilder().setTitle('SIMrayu API').setVersion('0.3.0').setDescription('Amounts are whole numbers of paisa or cents. Browsers sign in with cookies and send x-csrf-token with every change.');
+  const info = new DocumentBuilder().setTitle('SIMrayu API').setVersion('0.4.0').setDescription('Amounts are whole numbers of paisa or cents. Browsers sign in with cookies and send x-csrf-token with every change.');
   return SwaggerModule.createDocument(app, info.build());
 }

@@ -2418,6 +2418,127 @@
     ]
    }
   },
+  "/v1/ops/orders/{id}/supplier-refunds": {
+   "post": {
+    "operationId": "OpsOrdersController_askSupplier",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "esimIds": {
+          "minItems": 1,
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+         },
+         "reason": {
+          "type": "string",
+          "enum": [
+           "installation_failed",
+           "no_coverage",
+           "unstable_connection",
+           "phone_not_compatible",
+           "phone_locked",
+           "trip_cancelled",
+           "wrong_purchase",
+           "other"
+          ]
+         },
+         "notes": {
+          "default": "",
+          "type": "string",
+          "maxLength": 255
+         }
+        },
+        "required": [
+         "esimIds",
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Ask the supplier to return the cost of unused eSIMs. This does not refund the customer",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/supplier-refunds/{id}/outcome": {
+   "post": {
+    "operationId": "OpsOrdersController_supplierOutcome",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "approved": {
+          "type": "boolean"
+         },
+         "creditAmount": {
+          "description": "US dollars returned to our credit",
+          "type": "string",
+          "pattern": "^\\d{1,6}(\\.\\d{1,4})?$"
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "approved",
+         "note"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Record what the supplier decided. They answer by email",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
   "/v1/ops/customers": {
    "get": {
     "operationId": "OpsOrdersController_customers",
@@ -2602,6 +2723,7 @@
       "description": ""
      }
     },
+    "summary": "Suppliers and their last syncs. `connected` is false when the credentials are missing. Credit appears only for roles that may see costs or finance",
     "tags": [
      "Operations: catalogue and pricing"
     ]
@@ -2829,6 +2951,47 @@
      }
     },
     "summary": "Match a supplier’s location to one of our destinations",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
+  "/v1/ops/suppliers/{id}/match-countries": {
+   "post": {
+    "operationId": "OpsCatalogueController_matchCountries",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "createMissing": {
+          "default": false,
+          "description": "Also add countries we do not have yet. They start hidden",
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Match every country by its ISO code in one step. Regions still need a person",
     "tags": [
      "Operations: catalogue and pricing"
     ]
@@ -3527,7 +3690,7 @@
       "description": ""
      }
     },
-    "summary": "Change one group: pricing, fx, payment_methods or bank_account",
+    "summary": "Change one group: pricing, fx, suppliers, payment_methods or bank_account",
     "tags": [
      "Operations: catalogue and pricing"
     ]
@@ -4225,12 +4388,36 @@
      "Mock controls (local only)"
     ]
    }
+  },
+  "/v1/mock/inbox/{id}": {
+   "get": {
+    "operationId": "MockController_email",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "One email as the customer would see it",
+    "tags": [
+     "Mock controls (local only)"
+    ]
+   }
   }
  },
  "info": {
   "title": "SIMrayu API",
   "description": "Amounts are whole numbers of paisa or cents. Browsers sign in with cookies and send x-csrf-token with every change.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "contact": {}
  },
  "tags": [],

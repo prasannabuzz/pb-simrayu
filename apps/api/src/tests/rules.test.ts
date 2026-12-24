@@ -93,3 +93,15 @@ test('connections must match the deployment', () => {
   assert.ok(!environmentAllowed('local', 'production') && !environmentAllowed('staging', 'production') && !environmentAllowed('staging', 'mock'));
   assert.ok(!environmentAllowed('production', 'mock') && !environmentAllowed('production', 'sandbox') && environmentAllowed('production', 'production') && environmentAllowed('local', 'sandbox'));
 });
+
+test('Airalo and email settings must be complete and safe', () => {
+  const airalo = { AIRALO_CLIENT_ID: 'id', AIRALO_CLIENT_SECRET: 'secret', AIRALO_ENVIRONMENT: 'sandbox' }, real = { APP_ENV: 'staging', ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'), SESSION_SECRET: 's' };
+  assert.equal(loadConfig({ AIRALO_CLIENT_ID: '' }).airalo, null);
+  assert.equal(loadConfig(airalo).airalo!.environment, 'sandbox');
+  assert.throws(() => loadConfig({ AIRALO_CLIENT_ID: 'id' }), /together/);
+  assert.throws(() => loadConfig({ ...real, ...airalo, AIRALO_BASE_URL: 'https://elsewhere.example.com' }), /only be changed in local/);
+  assert.equal(loadConfig({}).email, null);
+  assert.throws(() => loadConfig({ SMTP_URL: 'smtps://u:p@mail.example.com:465', EMAIL_FROM: 'a@example.com' }), /EMAIL_ONLY_TO/);
+  assert.deepEqual(loadConfig({ SMTP_URL: 'smtps://u:p@mail.example.com:465', EMAIL_FROM: 'a@example.com', EMAIL_ONLY_TO: 'Me@Example.com, @team.example.com' }).email!.onlyTo, ['me@example.com', '@team.example.com']);
+  assert.throws(() => loadConfig({ SMTP_URL: 'https://mail.example.com', EMAIL_FROM: 'a@example.com', EMAIL_ONLY_TO: 'a@example.com' }));
+});

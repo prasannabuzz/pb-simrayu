@@ -1,6 +1,6 @@
-# 11. Core backend (Phase 3)
+# 11. Backend (Phases 3 and 4)
 
-One codebase in `apps/api`, run as two processes: the **API** and the **worker**. Everything uses a **mock supplier and a mock payment**. No real eSIM is bought and no money moves.
+One codebase in `apps/api`, run as two processes: the **API** and the **worker**. It starts with a **mock supplier and a mock payment**, so no real eSIM is bought and no money moves. Airalo and real email are built, and join when their settings are added.
 
 ## Run it
 
@@ -16,7 +16,7 @@ npm run dev:api      # API and worker, http://localhost:4000
 - API documentation: http://localhost:4000/docs (local only). The same description is saved in `apps/api/openapi.json`; refresh it with `npm run docs -w @simrayu/api`.
 - Demo staff accounts and their password are in `apps/api/src/seed-data.ts`. They are created only when `APP_ENV` is `local` or `test`.
 - To use the website with it, also run `npm run dev:web` and open http://localhost:3000.
-- Emails are not sent. Read them in the test inbox: http://localhost:4000/v1/mock/inbox, also linked at the top of the website.
+- Emails are not sent until an email provider is set up. Read them in the test inbox: http://localhost:4000/v1/mock/inbox, also linked at the top of the website.
 - Settings are listed in `apps/api/.env.example`. Local work needs none of them.
 
 ## Test it
@@ -38,10 +38,36 @@ This takes about 15 seconds. It uses its own `simrayu_test_*` databases, never t
 | Installation details incomplete | Customer waits until they arrive |
 | Email fails | Staff are told; QR code still on the website |
 | Refund after delivery | Staff see age and data used; partial and full refunds |
+| Supplier unreachable for a long time | We keep asking, and never order twice |
 | Plan disappears after payment | Plan hidden, order refunded |
 | Rate changes in checkout | Price held for 15 minutes |
 
 Also tested: timeouts where the eSIM was or was not made, a worker that stops half way, paying twice, wrong amounts, late money, access to other people's orders, staff roles, and shutdown while a job is running.
+
+The Airalo tests talk to a pretend Airalo over HTTP (`src/tests/fake-airalo.ts`). It copies the shapes in Airalo's documentation, so it proves our code, not theirs.
+
+## Airalo
+
+Setup is in [document 5](05-suppliers-and-airalo.md#connect-the-sandbox). What runs by itself:
+
+- **Every hour:** the catalogue sync, and a look at the credit left. Below USD 50, staff get one alert a day. Change the limit with the `suppliers` setting. Sandbox credit raises no alert.
+- **Low data:** when Airalo says data or time is running out, the customer gets an email with a link to add more.
+- **Top-ups:** Airalo is asked which ones fit that exact eSIM.
+- **Missing credentials:** plans from that supplier cannot be bought, and paid orders wait.
+
+**Getting money back from Airalo** is separate from refunding the customer. Staff who may approve refunds ask for it on the order. We refuse first if the eSIM was used, was topped up, or is older than 30 days, because Airalo can restrict accounts for bad requests. Airalo decides by email, and staff record the answer.
+
+## Email
+
+Any provider that offers SMTP works. Set these in `apps/api/.env` or the secrets manager:
+
+| Setting | Meaning |
+|---|---|
+| `SMTP_URL` | The provider's address with the user name and password |
+| `EMAIL_FROM` | `SIMrayu <orders@your-domain>`. The domain must be verified with the provider |
+| `EMAIL_ONLY_TO` | Who may receive real email outside production. Required there |
+
+Locally, email to anyone else stays in the test inbox. On staging it fails and staff are told. The wording is in `src/notify/templates.ts`: each message has a text and a designed version. QR codes are never put in an email.
 
 ## The website
 
@@ -79,8 +105,10 @@ Each check starts its own API and worker with its own `simrayu_check_*` database
 | Operations and CMS still show sample data. They do not call this API yet | Phase 6 |
 | The website's help, blog and policy text is in the code (`packages/storefront/src/content.ts`), not the CMS | Phase 6 |
 | The website's contact form. It sends nothing, and says so | With support tickets |
-| Airalo | Phase 4 |
-| Real email | Phase 4. Provider not chosen |
+| Airalo with a real account | When the sandbox credentials arrive |
+| Email through a real provider | When a provider is chosen |
+| Airalo's own list of compatible phones | Later. The website uses our list |
+| Operations screens for matching countries, supplier credit and supplier refunds | Phase 6. The API has them |
 | Khalti and eSewa | Phase 5 |
 | Upload of bank-transfer proofs, and the media library | Needs object storage |
 | Support tickets, campaigns, segments, referrals, settlements | Phases 5 and 6 |

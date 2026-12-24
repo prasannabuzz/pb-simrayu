@@ -59,9 +59,22 @@ Details in [document 11](11-backend.md).
 - [x] Customer website connected to the API: 40 journeys and 76 page views checked in a browser
 - [x] Approval from the business (24 December 2026)
 
+## Phase 4: Airalo and email
+
+Details in documents [5](05-suppliers-and-airalo.md) and [11](11-backend.md).
+
+- [x] Airalo connection: catalogue, orders, installation, usage, top-ups, credit, refund requests, webhooks
+- [x] Protection against production credentials labelled as sandbox
+- [x] Designed emails, and sending through any SMTP provider
+- [x] Low-data email, low-credit alert, matching countries in one step
+- [x] A purchase and top-up work end to end against a pretend Airalo (117 backend tests)
+- [ ] Sandbox credentials received, and `npm run airalo -w @simrayu/api -- check` passes
+- [ ] **A purchase in Airalo's real sandbox works end to end**
+- [ ] Email provider chosen, and a real email received
+- [ ] Approval from the business
+
 ## Later phases
 
-- [ ] Phase 4: Airalo sandbox
 - [ ] Phase 5: payments
 - [ ] Phase 6: Operations and CMS
 - [ ] Phase 7: quality and staging
@@ -71,12 +84,13 @@ Details in [document 11](11-backend.md).
 
 | Integration | Status |
 |---|---|
-| Airalo | Designed. No credentials. Not connected |
+| Airalo | Built and tested against a pretend Airalo. No credentials yet. Not connected |
 | Khalti, eSewa | Designed. No merchant account. Not connected |
 | ConnectIPS, Fonepay, bank cards | Specification needed |
 | Stripe, Link, PayPal | Not available to a Nepal merchant, as far as we found |
 | Nepal Rastra Bank rates | Integrated and tested. Local work uses a fixed rate |
-| Email, WhatsApp | Provider not chosen |
+| Email | Built for any SMTP provider. Provider not chosen. Not connected |
+| WhatsApp | Not started |
 
 ## Deliverables (specification section 15)
 
@@ -84,8 +98,8 @@ Details in [document 11](11-backend.md).
 |---|---|---|
 | Architecture diagrams, ERD | 1 | Done |
 | Customer site, Operations, CMS | 2, 3, 6 | Prototype built with sample data |
-| Backend APIs, database, accounts, pricing, API docs | 3 | Built, with a mock supplier and mock payments |
-| Airalo and supplier layer, delivery, email | 4 | Supplier layer and delivery built. Airalo and real email designed |
+| Backend APIs, database, accounts, pricing, API docs | 3 | Built. Runs with a mock supplier and mock payments |
+| Airalo and supplier layer, delivery, email | 4 | Built. Not yet used with a real Airalo account or email provider |
 | Payment framework | 5 | Built, with mock payments and bank transfer. Gateways designed |
 | Reporting, staff documentation | 6 | Not started |
 | Automated tests | 3 to 7 | Prototype checks and backend tests written |

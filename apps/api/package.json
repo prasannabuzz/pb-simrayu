@@ -13,6 +13,7 @@
     "dev": "node scripts/dev.mjs",
     "start": "node dist/main.js",
     "start:worker": "node dist/worker.js",
+    "airalo": "tsc && node --env-file-if-exists=.env dist/airalo.js",
     "docs": "tsc && LOG_LEVEL=silent node dist/openapi.js",
     "test": "node scripts/test.mjs"
   },
@@ -29,6 +30,7 @@
     "decimal.js": "^10.6.0",
     "helmet": "^9.0.0",
     "ioredis": "^6.2.0",
+    "nodemailer": "^11.1.0",
     "otpauth": "^9.6.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
@@ -37,10 +39,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@simrayu/mock-data": "*",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
-    "prisma": "^7.10.1",
-    "@simrayu/mock-data": "*"
+    "prisma": "^7.10.1"
   }
 }

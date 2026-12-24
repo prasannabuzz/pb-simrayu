@@ -43,6 +43,7 @@ export class WebhooksController {
     const row = await this.db.webhookEvent.findUniqueOrThrow({ where: { id } }), e = row.payload as unknown as SupplierEvent;
     if (row.processedAt) return;
     if (e.kind === 'order' && e.ourReference) await this.fulfilment.heardAbout(e.ourReference);
+    if (e.kind === 'low_data' && e.iccid && e.level) await this.fulfilment.lowData(row.source, e.iccid, e.level);
     if (e.kind === 'low_credit') await this.jobs.alert(this.db, 'low_credit', 'urgent', `Supplier credit is running low (${row.source})`, `credit:${id}`);
     await this.db.webhookEvent.update({ where: { id }, data: { processedAt: new Date() } });
   }
