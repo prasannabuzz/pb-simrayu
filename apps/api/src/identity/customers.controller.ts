@@ -6,30 +6,33 @@ import { z } from 'zod';
 import { email, password, text, ZBody } from '../common/zod.ts';
 import { AppError, conflict, isUniqueViolation } from '../common/errors.ts';
 import { RateLimit, RateLimiter } from '../common/rate-limit.ts';
+import { CONFIG, type Config } from '../config.ts';
 import { Db } from '../db/db.service.ts';
+import { agree, readStopToken } from '../marketing/consent.ts';
 import { Notify } from '../notify/notify.service.ts';
 import { CurrentCustomer, CustomerOnly, Public, type Req, Sessions, type SignedInCustomer } from './auth.ts';
 import { hashPassword, passwordMatches } from './passwords.ts';
 import { Tokens } from './tokens.service.ts';
 
 const code = z.string().trim().regex(/^\d{6}$/, 'Enter the 6 digits from the email');
-const register = z.object({ name: text(100), email, password, phone: z.string().trim().max(30).optional() });
+const register = z.object({ name: text(100), email, password, phone: z.string().trim().max(30).optional(), marketing: z.boolean().default(false).describe('Agreed to offers by email. Never tick this for them') });
 const signIn = z.object({ email, password: z.string().min(1, 'Enter your password').max(200) });
 const verify = z.object({ signUpId: z.uuid(), email, code });
 const forgot = z.object({ email });
 const reset = z.object({ token: z.string().min(1).max(200), password });
 const change = z.object({ current: z.string().max(200), password });
-const profile = z.object({ name: text(100).optional(), phone: z.string().trim().max(30).nullable().optional() });
+const profile = z.object({ name: text(100).optional(), phone: z.string().trim().max(30).nullable().optional(), marketing: z.boolean().optional() });
+const stop = z.object({ token: z.string().max(200) });
 
-interface Pending { name: string; phone?: string; passwordHash: string }
-const me = (c: { name: string; email: string }) => ({ name: c.name, email: c.email });
+interface Pending { name: string; phone?: string; passwordHash: string; marketing?: boolean }
+const me = (c: { name: string; email: string; phone: string | null; marketing: boolean }) => ({ name: c.name, email: c.email, phone: c.phone, marketing: c.marketing });
 
 @ApiTags('Customer account')
 @Controller('auth')
 export class CustomersController {
   constructor(
     @Inject(Db) private readonly db: Db, @Inject(Sessions) private readonly sessions: Sessions, @Inject(Tokens) private readonly tokens: Tokens,
-    @Inject(Notify) private readonly notify: Notify, @Inject(RateLimiter) private readonly limiter: RateLimiter,
+    @Inject(Notify) private readonly notify: Notify, @Inject(RateLimiter) private readonly limiter: RateLimiter, @Inject(CONFIG) private readonly config: Config,
   ) {}
 
   @ApiOperation({ summary: 'Create an account. The answer is the same whether or not the address is already registered' })
@@ -38,7 +41,7 @@ export class CustomersController {
     await this.limiter.check('mail', b.email, 5, 3600);
     // The account is made only when the code is entered, with the details from this same sign-up.
     // Otherwise someone could sign up with your address and have you confirm their password.
-    const signUpId = randomUUID(), pending: Pending = { name: b.name, phone: b.phone, passwordHash: await hashPassword(b.password) };
+    const signUpId = randomUUID(), pending: Pending = { name: b.name, phone: b.phone, passwordHash: await hashPassword(b.password), marketing: b.marketing };
     const existing = await this.db.customer.findUnique({ where: { email: b.email } });
     await this.db.$transaction(async (tx) => {
       if (existing) await this.notify.queue(tx, 'account_exists', b.email, { name: existing.name });
@@ -54,6 +57,7 @@ export class CustomersController {
     try {
       const c = await this.db.$transaction(async (tx) => {
         const c = await tx.customer.create({ data: { email: b.email, ...pending } });
+        if (c.marketing) await tx.marketingConsent.create({ data: { customerId: c.id, agreed: true, source: 'sign_up' } });
         // Guest orders join the account now that the address is proved.
         await tx.customerOrder.updateMany({ where: { email: c.email, customerId: null }, data: { customerId: c.id } });
         return c;
@@ -86,16 +90,24 @@ export class CustomersController {
   @ApiOperation({ summary: 'Who is signed in, and the CSRF token to send as x-csrf-token with every change' })
   @CustomerOnly() @Get('me')
   async me(@CurrentCustomer() c: SignedInCustomer, @Request() req: Req) {
-    const { name, email, phone } = await this.db.customer.findUniqueOrThrow({ where: { id: c.id } });
-    return { customer: { name, email, phone }, csrfToken: this.sessions.csrf(this.sessions.token(req, 'customer')!) };
+    return { customer: me(await this.db.customer.findUniqueOrThrow({ where: { id: c.id } })), csrfToken: this.sessions.csrf(this.sessions.token(req, 'customer')!) };
   }
   @ApiOperation({ summary: 'The same as /auth/me, but it answers visitors too, with nulls. For the website’s header' })
   @Public() @Header('cache-control', 'no-store') @Get('session')
   async session(@Request() req: Req, @CurrentCustomer() c?: SignedInCustomer) { return c ? this.me(c, req) : { customer: null, csrfToken: null }; }
   @CustomerOnly() @Patch('me')
   async update(@CurrentCustomer() c: SignedInCustomer, @ZBody(profile) b: z.infer<typeof profile>) {
-    const { name, email, phone } = await this.db.customer.update({ where: { id: c.id }, data: b });
-    return { customer: { name, email, phone } };
+    const { marketing, ...rest } = b;
+    return this.db.$transaction(async (tx) => {
+      if (marketing !== undefined) await agree(tx, c.id, marketing, 'account');
+      return { customer: me(await tx.customer.update({ where: { id: c.id }, data: rest })) };
+    });
+  }
+  @ApiOperation({ summary: 'Stop offers by email, with the link each exported address comes with. The answer never says whether the link was right' })
+  @Public() @RateLimit(20, 900) @HttpCode(204) @Post('stop-emails')
+  async stopEmails(@ZBody(stop) b: z.infer<typeof stop>) {
+    const id = readStopToken(this.config.encryptionKey, b.token);
+    if (id && (await this.db.customer.count({ where: { id } }))) await this.db.$transaction((tx) => agree(tx, id, false, 'email_link'));
   }
 
   @ApiOperation({ summary: 'Email a link to choose a new password. The answer never says whether the account exists' })

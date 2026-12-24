@@ -1,25 +1,24 @@
 'use client';
-import { BadgePercent, Banknote, ChartNoAxesColumn, CreditCard, Factory, Headset, History, LayoutDashboard, Package, ReceiptText, RotateCcw, Send, Tags, Users, UserCog } from 'lucide-react';
-import { AppShell, type Hit } from '@simrayu/kit/portal';
-import { needsAttention, orderLabel, tickets } from '@simrayu/mock-data';
-import { OpsProvider, useOps } from '@/lib/store';
+import { BadgePercent, Banknote, ChartNoAxesColumn, Contact, CreditCard, Factory, Gift, Headset, History, LayoutDashboard, Package, ReceiptText, RotateCcw, Send, Settings2, Tags, Users, UserCog } from 'lucide-react';
+import { AppShell, StaffGate, api, query, useApi, useStaff, type Hit } from '@simrayu/kit/portal';
+import type { OrderRow, Paged, Summary } from '@/lib/types';
 
+const find = async (search: string): Promise<Hit[]> => (await api<Paged<OrderRow>>(`/ops/orders${query({ search, size: 6 })}`)).items.map((o) => ({ href: `/orders/${o.id}`, label: o.number, note: `${o.name}, ${o.label.toLowerCase()}` }));
 function Frame({ children }: { children: React.ReactNode }) {
-  const { orders } = useOps();
-  const n = (f: (o: (typeof orders)[number]) => boolean) => orders.filter(f).length;
-  const hits = (q: string): Hit[] => orders.filter((o) => `${o.id} ${o.customer.name} ${o.customer.email}`.toLowerCase().includes(q)).map((o) => ({ href: `/orders/${o.id}`, label: o.id, note: `${o.customer.name}, ${orderLabel(o).label.toLowerCase()}` }));
+  const orders = useStaff().can('orders.view'), { data: n } = useApi<Summary>(orders ? '/ops/summary' : null);
   return (
-    <AppShell product="Operations" user="Demo Administrator" search={{ label: 'Find an order, customer or page', hits }} banner="Prototype. All orders, people and money here are samples. Changes reset when you reload." nav={[
+    <AppShell product="Operations" search={{ label: orders ? 'Find an order, customer or page' : 'Find a page', find: orders ? find : undefined }} nav={[
       { label: 'Daily work', items: [
-        { href: '/', label: 'Dashboard', tab: 'Dashboard', icon: <LayoutDashboard /> }, { href: '/orders', label: 'Orders', tab: 'Orders', icon: <ReceiptText /> },
-        { href: '/fulfilment', label: 'Fulfilment', icon: <Send />, count: n((o) => needsAttention(o) && ['unknown', 'failed'].includes(o.fulfilment) && o.payment === 'paid') },
-        { href: '/transfers', label: 'Bank transfers', tab: 'Transfers', icon: <Banknote />, count: n((o) => o.gateway === 'Bank transfer' && o.payment === 'pending') },
-        { href: '/refunds', label: 'Refunds', icon: <RotateCcw />, count: n((o) => !!o.refundRequested || o.payment === 'refund_pending') },
-        { href: '/support', label: 'Support', tab: 'Support', icon: <Headset />, count: tickets.filter((t) => t.status === 'Open').length }] },
-      { label: 'Shop', items: [{ href: '/catalogue', label: 'Catalogue', icon: <Package /> }, { href: '/pricing', label: 'Pricing and rates', icon: <Tags /> }, { href: '/promotions', label: 'Promotions', icon: <BadgePercent /> }, { href: '/suppliers', label: 'Suppliers', icon: <Factory /> }] },
-      { label: 'Business', items: [{ href: '/customers', label: 'Customers', icon: <Users /> }, { href: '/payments', label: 'Payments', icon: <CreditCard /> }, { href: '/reports', label: 'Reports', icon: <ChartNoAxesColumn /> }] },
-      { label: 'Control', items: [{ href: '/staff', label: 'Staff and roles', icon: <UserCog /> }, { href: '/audit', label: 'Audit log', icon: <History /> }] },
+        { href: '/', label: 'Dashboard', tab: 'Dashboard', icon: <LayoutDashboard />, needs: 'orders.view' }, { href: '/orders', label: 'Orders', tab: 'Orders', icon: <ReceiptText />, needs: 'orders.view' },
+        { href: '/fulfilment', label: 'Fulfilment', icon: <Send />, needs: 'orders.view' },
+        { href: '/transfers', label: 'Bank transfers', tab: 'Transfers', icon: <Banknote />, count: n?.transfersWaiting, needs: 'finance.view' },
+        { href: '/refunds', label: 'Refunds', icon: <RotateCcw />, count: n?.refundsWaiting, needs: 'refunds.view' },
+        { href: '/support', label: 'Support', tab: 'Support', icon: <Headset />, count: n?.ticketsOpen, needs: 'support.view' }] },
+      { label: 'Shop', items: [{ href: '/catalogue', label: 'Catalogue', icon: <Package />, needs: 'pricing.view' }, { href: '/pricing', label: 'Pricing and rates', icon: <Tags />, needs: 'pricing.view' }, { href: '/suppliers', label: 'Suppliers', icon: <Factory />, needs: 'suppliers.view' }] },
+      { label: 'Marketing', items: [{ href: '/promotions', label: 'Promotions', icon: <BadgePercent />, needs: 'promotions.edit' }, { href: '/friend-codes', label: 'Friend codes', icon: <Gift />, needs: 'promotions.edit' }, { href: '/groups', label: 'Customer groups', icon: <Contact />, needs: 'segments.edit' }] },
+      { label: 'Business', items: [{ href: '/customers', label: 'Customers', icon: <Users />, needs: 'customers.view' }, { href: '/payments', label: 'Payments', icon: <CreditCard />, needs: 'finance.view' }, { href: '/reports', label: 'Reports', icon: <ChartNoAxesColumn />, needs: 'finance.view' }] },
+      { label: 'Control', items: [{ href: '/settings', label: 'Settings', icon: <Settings2 />, needs: 'finance.view' }, { href: '/staff', label: 'Staff and roles', icon: <UserCog />, needs: 'users.manage' }, { href: '/audit', label: 'Audit log', icon: <History />, needs: 'audit.view' }] },
     ]}>{children}</AppShell>
   );
 }
-export const Shell = ({ children }: { children: React.ReactNode }) => <OpsProvider><Frame>{children}</Frame></OpsProvider>;
+export const Shell = ({ apiUrl, children }: { apiUrl: string; children: React.ReactNode }) => <StaffGate apiUrl={apiUrl} product="Operations"><Frame>{children}</Frame></StaffGate>;

@@ -3,13 +3,14 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, BANK, messageOf, type Method, type Order, type Quote, type Started } from './api';
 import { formatMoney } from './plans';
-import { keepToken, tokenFor, useStore } from './store';
+import { dropFriendCode, friendCode, keepToken, tokenFor, useStore } from './store';
 
 export const fields = { name: 'Name', email: 'Email', phone: 'Phone' } as const;
 export type Field = keyof typeof fields;
 /** What is wrong with one answer, or an empty string. The API checks again. */
 export const problem = (k: Field, v: string) => k === 'name' ? (v.trim().length < 2 ? 'Enter your name' : '') : k === 'email' ? (/^\S+@\S+\.\S+$/.test(v.trim()) ? '' : 'Enter an email address like name@example.com') : v.replace(/\D/g, '').length < 7 ? 'Enter a phone number we can reach you on' : '';
 
+const isCode = (e: ApiError) => e.code === 'bad_coupon' || e.code === 'coupon_refused';
 export function useMethods() {
   const [methods, setMethods] = useState<Method[] | null>(null), [failed, setFailed] = useState('');
   const load = useCallback(() => { setFailed(''); api<Method[]>('/payment-methods?currency=NPR').then(setMethods, (e) => setFailed(messageOf(e))); }, []);
@@ -58,18 +59,26 @@ export function useCheckout(id: string, topUpFor?: string) {
     if (!ready || (topUpFor && !esim)) return;
     setQuoteError(null);
     ask(code).catch((e) => {
-      if (e instanceof ApiError && e.code === 'bad_coupon') { setCode(''); setCouponMsg('That code no longer works, so it was removed.'); return; }
+      if (e instanceof ApiError && isCode(e)) { setCode(''); setCouponMsg('That code no longer works, so it was removed.'); return; }
       setQuoteError({ message: messageOf(e), gone: e instanceof ApiError && e.status === 404 });
     });
   }, [ask, ready, topUpFor, esim, code, round]);
   // A fresh price once this one lapses.
   useEffect(() => { if (!quote) return; const t = setTimeout(() => setRound((n) => n + 1), Math.max(1000, Date.parse(quote.expiresAt) - Date.now())); return () => clearTimeout(t); }, [quote]);
 
-  const applyCode = async (typed: string) => {
+  const applyCode = async (typed: string, added = 'Code added.') => {
     const c = typed.trim().toUpperCase();
-    try { const q = await ask(c); setCode(c); setCouponMsg(q.coupon?.reduced ? 'Code added. This plan is already near its lowest price, so the discount is smaller.' : 'Code added.'); }
-    catch (e) { setCouponMsg(e instanceof ApiError && e.code === 'bad_coupon' ? 'That code doesn’t work for this order.' : messageOf(e)); if (code) setCode(''); }
+    try { const q = await ask(c); setCode(c); setCouponMsg(q.coupon?.reduced ? `${added} This plan is already near its lowest price, so the discount is smaller.` : added); return true; }
+    catch (e) { setCouponMsg(e instanceof ApiError && e.code === 'bad_coupon' ? 'That code doesn’t work for this order.' : messageOf(e)); if (code) setCode(''); return false; }
   };
+  // Someone who came through a friend's link gets the discount without typing. A code that is refused is not tried again.
+  const tried = useRef(false);
+  useEffect(() => {
+    const c = friendCode();
+    if (!ready || topUpFor || tried.current || !c) return;
+    tried.current = true;
+    applyCode(c, 'Your friend’s code is added.').then((ok) => { if (!ok) { dropFriendCode(); setRound((n) => n + 1); } });
+  }, [ready, topUpFor]);
   const problems = () => {
     const er: Record<string, string> = {};
     for (const k of ['name', 'email', 'phone'] as const) { const m = problem(k, form[k]); if (m) er[k] = m; }
@@ -85,7 +94,7 @@ export function useCheckout(id: string, topUpFor?: string) {
     try {
       if (key.current.quote !== quote.id) key.current = { quote: quote.id, key: crypto.randomUUID() };
       const o = await api<{ number: string; accessToken: string }>('/orders', { body: { quoteId: quote.id, ...form, phoneSupportsEsim: okPhone, acceptsTerms: okTerms }, key: key.current.key });
-      keepToken(o.number, o.accessToken);
+      keepToken(o.number, o.accessToken); dropFriendCode();
       // The order exists now. If the payment cannot start, its own page offers another try instead of a second order.
       const where = await startPayment(o.number, method).catch(() => 'problem' as const);
       if (where !== 'left') router.push(`/pay/${o.number}${where === 'problem' ? '?problem=1' : ''}`);
@@ -95,6 +104,7 @@ export function useCheckout(id: string, topUpFor?: string) {
         const was = quote.totalMinor;
         try { const q = await ask(code); stop(q.totalMinor === was ? 'We refreshed your price and it hasn’t changed. Press the button again to pay.' : `The price is now ${formatMoney(q.totalMinor, q.currency)}. Check it, then press the button again to pay.`); } catch (x) { stop(messageOf(x)); }
       } else if (c === 'coupon_used') { setCode(''); setCouponMsg(''); stop('That discount code has already been used, so we removed it. Check the price, then press the button again to pay.'); }
+      else if (c === 'coupon_refused') { setCode(''); setCouponMsg(''); dropFriendCode(); stop(`${messageOf(e)} We removed it. Check the price, then press the button again to pay.`); }
       else { stop(messageOf(e)); if (e instanceof ApiError) return e.fields; }
     }
     return {};

@@ -7,6 +7,7 @@ import type { CustomerOrder, OrderItem, Payment } from '../generated/prisma/clie
 import { Audit } from '../identity/audit.service.ts';
 import type { StaffMember } from '../identity/auth.ts';
 import { Jobs } from '../jobs/jobs.service.ts';
+import { Referrals } from '../marketing/referrals.service.ts';
 import { Notify } from '../notify/notify.service.ts';
 import { OrderAccessService } from '../orders/access.service.ts';
 import { quoteExpired } from '../orders/quotes.service.ts';
@@ -24,7 +25,7 @@ type LockedOrder = CustomerOrder & { items: OrderItem[] };
 export class Payments {
   private readonly gateways: Map<string, PaymentGateway>;
   constructor(
-    @Inject(Db) private readonly db: Db, @Inject(Jobs) private readonly jobs: Jobs, @Inject(Settings) private readonly settings: Settings, @Inject(Notify) private readonly notify: Notify,
+    @Inject(Db) private readonly db: Db, @Inject(Jobs) private readonly jobs: Jobs, @Inject(Settings) private readonly settings: Settings, @Inject(Notify) private readonly notify: Notify, @Inject(Referrals) private readonly referrals: Referrals,
     @Inject(OrderAccessService) private readonly access: OrderAccessService, @Inject(Audit) private readonly audit: Audit, @Inject(CONFIG) private readonly config: Config, @Inject(GATEWAYS) list: PaymentGateway[],
   ) {
     for (const g of list) if (!environmentAllowed(config.env, g.environment)) throw new Error(`Payment gateway "${g.code}" is ${g.environment}, which is not allowed when APP_ENV is ${config.env}`);
@@ -34,6 +35,11 @@ export class Payments {
   gateway(code: string) { const g = this.gateways.get(code); if (!g) throw badRequest('bad_method', 'That way to pay is not available'); return g; }
 
   /** Only methods that are connected, turned on and able to charge this currency. */
+  /** Everything this server is connected to, switched on or not. */
+  async allMethods() {
+    const [on, bank] = await Promise.all([this.settings.get('payment_methods'), this.settings.get('bank_account')]);
+    return [...[...this.gateways.values()].map((g) => ({ code: g.code, name: g.name, environment: g.environment as string, on: !!on[g.code], ready: true })), { code: BANK, name: 'Bank transfer', environment: this.config.local ? 'mock' : 'production', on: !!on[BANK], ready: !!bank }];
+  }
   async methods(currency: 'NPR' | 'USD') {
     const [on, bank] = await Promise.all([this.settings.get('payment_methods'), this.settings.get('bank_account')]);
     return [
@@ -134,7 +140,7 @@ export class Payments {
     if (['paid', 'review', 'duplicate'].includes(p.status)) return;
     if (await tx.payment.count({ where: { gateway: p.gateway, gatewayTransactionId: r.transactionId, id: { not: p.id } } })) return this.review(tx, order, p, REUSED);
     const got = await tx.payment.update({ where: { id: p.id }, data: { gatewayTransactionId: r.transactionId, receivedMinor: r.amountMinor, receivedCurrency: r.currency, gatewayFeeMinor: r.feeMinor } });
-    if (r.amountMinor !== p.amountMinor || r.currency !== p.currency) return this.review(tx, order, got, `Expected ${p.currency} ${p.amountMinor / 100}, received ${r.currency} ${r.amountMinor / 100}`);
+    if (r.amountMinor !== p.amountMinor || r.currency !== p.currency) return this.review(tx, order, got, `Expected ${p.currency} ${(p.amountMinor / 100).toFixed(2)}, received ${r.currency} ${(r.amountMinor / 100).toFixed(2)}`);
     if (await tx.payment.count({ where: { orderId: order.id, status: 'paid' } })) {
       await tx.payment.update({ where: { id: p.id }, data: { status: 'duplicate' } });
       await tx.refund.create({ data: { orderId: order.id, paymentId: p.id, amountMinor: r.amountMinor, currency: p.currency, reason: 'Paid twice', requestedBy: 'system' } });
@@ -152,6 +158,7 @@ export class Payments {
     await changeFulfilment(tx, order.id, 'queued', 'system');
     for (const i of order.items) await this.jobs.add(tx, 'fulfil', { itemId: i.id, tries: 1 }, { dedupeKey: `fulfil:${i.id}` });
     await tx.couponRedemption.updateMany({ where: { orderId: order.id }, data: { status: 'used' } });
+    await this.referrals.bought(tx, order.id);
     await this.notify.queue(tx, 'payment_received', order.email, { number: order.number, total: money(order.totalMinor, order.currency), token: await this.access.grant(tx, order.id, 'link') }, order.id);
   }
 

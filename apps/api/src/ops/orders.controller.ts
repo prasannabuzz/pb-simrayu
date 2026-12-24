@@ -14,9 +14,12 @@ import { Payments } from '../payments/payments.service.ts';
 import { Refunds } from '../payments/refunds.service.ts';
 import { SupplierAccounts } from '../suppliers/accounts.service.ts';
 import { REFUND_REASONS } from '../suppliers/adapter.ts';
-import { FulfilmentStatus, PaymentStatus, RefundStatus } from '../generated/prisma/enums.ts';
+import { AttemptStatus, DeliveryStatus, FulfilmentStatus, PaymentStatus, RefundStatus } from '../generated/prisma/enums.ts';
 
-const list = page.extend({ search: z.string().trim().max(100).optional(), payment: z.enum(PaymentStatus).optional(), fulfilment: z.enum(FulfilmentStatus).optional(), from: z.coerce.date().optional(), to: z.coerce.date().optional(), needsAttention: z.stringbool().optional() });
+const list = page.extend({ search: z.string().trim().max(100).optional(), payment: z.enum(PaymentStatus).optional(), fulfilment: z.enum(FulfilmentStatus).optional(), delivery: z.enum(DeliveryStatus).optional(), from: z.coerce.date().optional(), to: z.coerce.date().optional(), needsAttention: z.stringbool().optional(), method: z.string().max(40).optional(), sort: z.enum(['newest', 'oldest', 'highest', 'lowest']).default('newest') });
+const SORT = { newest: { createdAt: 'desc' }, oldest: { createdAt: 'asc' }, highest: { totalMinor: 'desc' }, lowest: { totalMinor: 'asc' } } as const;
+const paymentList = page.extend({ status: z.enum(AttemptStatus).optional(), method: z.string().max(40).optional(), search: z.string().trim().max(100).optional() });
+const cancel = z.object({ note: text(500, 'Give a reason') });
 const note = z.object({ text: text(2000) }), reason = z.object({ note: text(500, 'Say how you confirmed it') });
 const transfer = z.object({ transactionNumber: text(60) });
 const decideTransfer = z.discriminatedUnion('approve', [
@@ -46,10 +49,10 @@ export class OpsOrdersController {
   async list(@ZQuery(list) q: z.infer<typeof list>) {
     const s = q.search, like = { contains: s, mode: 'insensitive' as const };
     const where: Prisma.CustomerOrderWhereInput = { AND: [
-      { paymentStatus: q.payment, fulfilmentStatus: q.fulfilment, createdAt: { gte: q.from, lt: q.to } }, q.needsAttention ? attention : {},
+      { paymentStatus: q.payment, fulfilmentStatus: q.fulfilment, deliveryStatus: q.delivery, createdAt: { gte: q.from, lt: q.to } }, q.method ? { payments: { some: { gateway: q.method } } } : {}, q.needsAttention ? attention : {},
       s ? { OR: [{ number: like }, { email: like }, { name: like }, { payments: { some: { gatewayTransactionId: s } } }, { items: { some: { supplierOrders: { some: { esims: { some: { iccid: s } } } } } } }] } : {},
     ] };
-    const [rows, total] = await Promise.all([this.db.customerOrder.findMany({ where, include: { items: true, payments: { orderBy: { createdAt: 'desc' }, take: 1 }, _count: { select: { refunds: { where: { status: 'requested' } } } } }, orderBy: { createdAt: 'desc' }, ...paged(q) }), this.db.customerOrder.count({ where })]);
+    const [rows, total] = await Promise.all([this.db.customerOrder.findMany({ where, include: { items: true, payments: { orderBy: { createdAt: 'desc' }, take: 1 }, _count: { select: { refunds: { where: { status: 'requested' } } } } }, orderBy: [SORT[q.sort], { id: 'desc' }], ...paged(q) }), this.db.customerOrder.count({ where })]);
     return { total, items: rows.map((o) => ({ id: o.id, number: o.number, environment: o.environment, createdAt: o.createdAt, name: o.name, email: o.email, label: orderLabel(o, o._count.refunds > 0), payment: o.paymentStatus, fulfilment: o.fulfilmentStatus, delivery: o.deliveryStatus, method: o.payments[0]?.gateway ?? null, plan: (o.items[0]!.packageSnapshot as { title: string }).title, quantity: o.items[0]!.quantity, totalMinor: o.totalMinor, currency: o.currency })) };
   }
 
@@ -60,7 +63,7 @@ export class OpsOrdersController {
     const o = await this.db.customerOrder.findUniqueOrThrow({
       where: { id }, include: {
         items: { include: { supplierOrders: { include: { esims: { select: { id: true, iccid: true, activatedAt: true, expiresAt: true, supplierRefunds: { omit: { creditAmount: !costs }, orderBy: { createdAt: 'asc' } } } }, supplier: { select: { name: true, environment: true } } }, orderBy: { attempt: 'asc' } } } },
-        payments: { orderBy: { createdAt: 'asc' } }, refunds: { orderBy: { createdAt: 'asc' } }, events: { orderBy: { at: 'asc' } }, notes: { orderBy: { at: 'desc' } }, notifications: { select: { template: true, status: true, attempts: true, sentAt: true, createdAt: true }, orderBy: { createdAt: 'asc' } }, redemption: { include: { coupon: { select: { code: true, percent: true } } } },
+        payments: { orderBy: { createdAt: 'asc' } }, refunds: { orderBy: { createdAt: 'asc' } }, events: { orderBy: { at: 'asc' } }, notes: { orderBy: { at: 'desc' } }, notifications: { select: { template: true, status: true, attempts: true, sentAt: true, createdAt: true }, orderBy: { createdAt: 'asc' } }, redemption: { include: { coupon: { select: { code: true, percent: true, kind: true } } } },
       },
     });
     const { idempotencyKey: _, quoteId: __, items, ...rest } = o;
@@ -75,7 +78,19 @@ export class OpsOrdersController {
   @Staff('orders.edit') @HttpCode(200) @Post('orders/:id/confirm-no-supplier-order') missing(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(reason) b: z.infer<typeof reason>) { return this.fulfilment.confirmNoOrder(by, id, b.note); }
   @Staff('orders.resend') @HttpCode(202) @Post('orders/:id/resend') async resend(@Id() id: string, @CurrentStaff() by: StaffMember) { await this.fulfilment.resend(by, id); return { queued: true }; }
 
+  @ApiOperation({ summary: 'Cancel an order nobody has paid for' })
+  @Staff('orders.edit') @HttpCode(204) @Post('orders/:id/cancel') async cancel(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(cancel) b: z.infer<typeof cancel>) { await this.orders.close(by, id, b.note); }
+
   // ── Payments ──
+  @ApiOperation({ summary: 'Every way to pay this server is connected to. `ready` is false while the bank account is missing' })
+  @Staff('finance.view') @Get('payment-methods') methods() { return this.payments.allMethods(); }
+  @Staff('finance.view') @Get('payments')
+  async paymentList(@ZQuery(paymentList) q: z.infer<typeof paymentList>) {
+    const like = { contains: q.search, mode: 'insensitive' as const };
+    const where: Prisma.PaymentWhereInput = { status: q.status, gateway: q.method, ...(q.search && { OR: [{ merchantReference: like }, { gatewayTransactionId: like }, { submittedReference: like }, { order: { name: like } }] }) };
+    const [items, total] = await Promise.all([this.db.payment.findMany({ where, include: { order: { select: { id: true, number: true, name: true, paymentStatus: true } } }, orderBy: { createdAt: 'desc' }, ...paged(q) }), this.db.payment.count({ where })]);
+    return { items, total };
+  }
   @ApiOperation({ summary: 'Payments waiting for a person: bank transfers, mismatches and late money' })
   @Staff('finance.view') @Get('payments/waiting')
   waiting() { return this.db.payment.findMany({ where: { status: { in: ['submitted', 'review'] } }, include: { order: { select: { id: true, number: true, name: true, paymentStatus: true } } }, orderBy: { createdAt: 'asc' }, take: 200 }); }
@@ -103,6 +118,13 @@ export class OpsOrdersController {
   @Staff('refunds.approve') @HttpCode(200) @Post('orders/:id/supplier-refunds') askSupplier(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(askSupplier) b: z.infer<typeof askSupplier>) { return this.accounts.requestRefund(by, id, b); }
   @ApiOperation({ summary: 'Record what the supplier decided. They answer by email' })
   @Staff('refunds.approve') @HttpCode(204) @Post('supplier-refunds/:id/outcome') async supplierOutcome(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(supplierOutcome) b: z.infer<typeof supplierOutcome>) { await this.accounts.recordOutcome(by, id, b); }
+
+  @ApiOperation({ summary: 'Requests to suppliers that have no answer yet' })
+  @Staff('refunds.view') @Get('supplier-refunds')
+  async supplierRefunds() {
+    const rows = await this.db.supplierRefund.findMany({ where: { status: { in: ['sending', 'unknown', 'requested'] } }, omit: { creditAmount: true }, include: { esim: { select: { iccid: true, supplierOrder: { select: { supplier: { select: { name: true } }, item: { select: { order: { select: { id: true, number: true } } } } } } } } }, orderBy: { createdAt: 'asc' }, take: 200 });
+    return rows.map(({ esim, ...r }) => ({ ...r, iccid: esim.iccid, supplier: esim.supplierOrder.supplier.name, order: esim.supplierOrder.item.order }));
+  }
 
   // ── Customers ──
   @Staff('customers.view') @Get('customers')
@@ -137,8 +159,8 @@ export class OpsOrdersController {
   @Staff('orders.view') @Get('summary')
   async summary(@CurrentStaff() by: StaffMember) {
     const since = new Date(Date.now() - 30 * 86_400_000), recent = { createdAt: { gte: since } };
-    const [orders, needsAttention, urgent, transfers, refunds] = await Promise.all([this.db.customerOrder.count({ where: recent }), this.db.customerOrder.count({ where: attention }), this.db.alert.count({ where: { resolvedAt: null, severity: 'urgent' } }), this.db.payment.count({ where: { status: 'submitted' } }), this.db.refund.count({ where: { status: 'requested' } })]);
-    const base = { days: 30, orders, needsAttention, urgentAlerts: urgent, transfersWaiting: transfers, refundsWaiting: refunds };
+    const [tickets, orders, needsAttention, urgent, transfers, refunds] = await Promise.all([this.db.supportTicket.count({ where: { status: 'open' } }), this.db.customerOrder.count({ where: recent }), this.db.customerOrder.count({ where: attention }), this.db.alert.count({ where: { resolvedAt: null, severity: 'urgent' } }), this.db.payment.count({ where: { status: 'submitted' } }), this.db.refund.count({ where: { status: 'requested' } })]);
+    const base = { days: 30, orders, needsAttention, urgentAlerts: urgent, transfersWaiting: transfers, refundsWaiting: refunds, ticketsOpen: tickets };
     if (!by.permissions.has('finance.view')) return base;
     const [paid, returned] = await Promise.all([
       this.db.payment.groupBy({ by: ['currency'], where: { status: 'paid', paidAt: { gte: since } }, _sum: { receivedMinor: true, gatewayFeeMinor: true } }),

@@ -2,7 +2,7 @@
 
 A multi-supplier eSIM marketplace from Nepal: customer website, Operations portal and CMS on one backend.
 
-**Status:** Phase 1 (architecture) is approved. The Phase 2 prototype is built with sample data. The Phase 3 backend is approved. It is built and tested with a mock supplier and mock payments, and the website uses it. Phase 4 (Airalo and email) is built and tested against a pretend Airalo; it waits for sandbox credentials and an email provider. Operations and the CMS still show sample data. The website is built from design Concept J and needs the backend running: see [document 11](docs/11-backend.md), then run `npm run dev:web` and open http://localhost:3000. Operations and the CMS share its look. All ten designs, and the earlier Operations and CMS, are in the `preview` folder: run `npm run preview` and open http://localhost:3003. No real supplier or payment is connected.
+**Status:** Phase 1 (architecture) is approved. The Phase 2 prototype is approved. The Phase 3 backend is approved. It is built and tested with a mock supplier and mock payments, and the website uses it. Phase 4 (Airalo and email) is built and tested against a pretend Airalo; it waits for sandbox credentials and an email provider. Phase 6 is built: Operations and the CMS use the same backend, and the website's text comes from the CMS. It waits for a trial day by staff. The website is built from design Concept J and needs the backend running: see [document 11](docs/11-backend.md), then run `npm run dev:web` and open http://localhost:3000. Operations and the CMS share its look. All ten designs, and the earlier Operations and CMS, are in the `preview` folder: run `npm run preview` and open http://localhost:3003. No real supplier or payment is connected.
 
 | Document | Contents |
 |---|---|
@@ -17,6 +17,7 @@ A multi-supplier eSIM marketplace from Nepal: customer website, Operations porta
 | [9. Blockers and roadmap](docs/09-blockers-and-roadmap.md) | **Start here:** launch risks and decisions |
 | [10. Prototype](docs/10-prototype.md) | How to run it, what is sample data |
 | [11. Backend](docs/11-backend.md) | How to run and test it, its rules, what is missing |
+| [12. Staff guide](docs/12-staff-guide.md) | How staff use Operations and the CMS, and the trial-day checklist |
 | [Progress](docs/PROGRESS.md) | Checklist |
 
 **Interactive diagrams:** [docs/archify](docs/archify/README.md). The documents also contain simpler Mermaid versions, with image copies in [docs/diagrams](docs/diagrams).

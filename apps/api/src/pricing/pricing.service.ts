@@ -9,7 +9,7 @@ import { Audit } from '../identity/audit.service.ts';
 import type { StaffMember } from '../identity/auth.ts';
 import { Jobs } from '../jobs/jobs.service.ts';
 import { Settings } from '../platform-settings.ts';
-import { pickRule, sellingPrices } from './engine.ts';
+import { lowestAllowed, marginPercent, pickRule, type PricingSettings, sellingPrices } from './engine.ts';
 import { FixedRate, NepalRastraBank, type RateSource } from './fx-sources.ts';
 
 const PAIR = 'USD/NPR';
@@ -74,6 +74,24 @@ export class Pricing {
       await this.jobs.add(tx, 'prices.recalculate', { reason: `Exchange rate ${held.rate}` });
       return row;
     });
+  }
+
+  /** What prices would become with another default markup or other limits. Nothing is saved. Plans with their own rule or a price set by hand keep theirs. */
+  async preview(next: { markupPercent: string; settings: PricingSettings }) {
+    const [rate, rules, packages] = await Promise.all([
+      this.currentRate(), this.db.pricingRule.findMany({ where: { active: true } }),
+      this.db.package.findMany({ include: { prices: true, sources: { orderBy: { priority: 'asc' }, take: 1, include: { supplierPackage: { include: { costs: { orderBy: { validFrom: 'desc' }, take: 1 } } } } } }, orderBy: { title: 'asc' } }),
+    ]);
+    const all = rules.map((r) => ({ ...r, markupPercent: r.scope === 'global' ? next.markupPercent : r.markupPercent.toString(), markupFixed: r.markupFixed.toString() })), fx = rate.rate.toString();
+    const items = packages.flatMap((p) => {
+      const sp = p.sources[0]?.supplierPackage, c = sp?.costs[0], now = p.prices.find((x) => x.currency === 'NPR')?.amountMinor;
+      if (!sp || !c || !now) return [];
+      const cost = { net: c.netCost.toString(), minimum: c.minimumPrice?.toString() ?? null }, rule = pickRule(all, { packageId: p.id, destinationId: p.destinationId, supplierId: sp.supplierId });
+      const prices = sellingPrices(cost, rule, fx, next.settings, Object.fromEntries(p.prices.map((x) => [x.currency, x.manualOverrideMinor])));
+      const marked = new Decimal(cost.net).times(new Decimal(rule?.markupPercent ?? 0).div(100).plus(1)).plus(rule?.markupFixed ?? 0);
+      return [{ id: p.id, title: p.title, days: p.validityDays, nowMinor: now, nprMinor: prices.NPR, usdMinor: prices.USD, marginPercent: marginPercent(cost.net, prices.NPR, 'NPR', fx), lifted: marked.times(fx).times(100).lt(lowestAllowed(cost, 'NPR', fx, next.settings)) }];
+    });
+    return { checked: items.length, changed: items.filter((i) => i.nowMinor !== i.nprMinor).length, lifted: items.filter((i) => i.lifted).length, items };
   }
 
   /** Works out every price again and stores the ones that changed, so pages only ever read stored prices. */

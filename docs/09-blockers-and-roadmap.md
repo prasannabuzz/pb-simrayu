@@ -27,7 +27,7 @@ Foreign payments follow Nepal Rastra Bank limits and paperwork. **Action:** ask 
 
 ### 4. Tax and legal
 
-Counsel should confirm: VAT treatment (standard rate 13%), E-Commerce Act 2081 registration and disclosures, refund duties, privacy consent, and storing customer data abroad.
+Counsel should confirm: VAT treatment (standard rate 13%), E-Commerce Act 2081 registration and disclosures, refund duties, privacy consent (including offers by email), and storing customer data abroad.
 
 *This document flags questions. It is not legal advice.*
 

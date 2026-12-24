@@ -166,6 +166,11 @@
          "phone": {
           "type": "string",
           "maxLength": 30
+         },
+         "marketing": {
+          "default": false,
+          "description": "Agreed to offers by email. Never tick this for them",
+          "type": "boolean"
          }
         },
         "required": [
@@ -340,6 +345,9 @@
             "type": "null"
            }
           ]
+         },
+         "marketing": {
+          "type": "boolean"
          }
         }
        }
@@ -366,6 +374,40 @@
      }
     },
     "summary": "The same as /auth/me, but it answers visitors too, with nulls. For the website’s header",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/stop-emails": {
+   "post": {
+    "operationId": "CustomersController_stopEmails",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "token"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Stop offers by email, with the link each exported address comes with. The answer never says whether the link was right",
     "tags": [
      "Customer account"
     ]
@@ -1401,6 +1443,47 @@
     ]
    }
   },
+  "/v1/staff/password": {
+   "post": {
+    "operationId": "StaffController_changePassword",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "current",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Change your own password. Signs you out everywhere else",
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
   "/v1/staff/users": {
    "get": {
     "operationId": "StaffController_list",
@@ -1522,6 +1605,50 @@
     ]
    }
   },
+  "/v1/staff/users/{id}/reset-password": {
+   "post": {
+    "operationId": "StaffController_resetPassword",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Give someone a new password when theirs is forgotten. Signs them out. Two-factor stays on",
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
   "/v1/staff/users/{id}/reset-two-factor": {
    "post": {
     "operationId": "StaffController_resetTwoFactor",
@@ -1590,10 +1717,14 @@
             "suppliers.view",
             "suppliers.manage",
             "costs.view",
+            "support.view",
+            "support.edit",
             "catalogue.edit",
             "pricing.view",
             "pricing.edit",
             "promotions.edit",
+            "segments.edit",
+            "segments.export",
             "finance.view",
             "finance.edit",
             "content.view",
@@ -1664,10 +1795,14 @@
             "suppliers.view",
             "suppliers.manage",
             "costs.view",
+            "support.view",
+            "support.edit",
             "catalogue.edit",
             "pricing.view",
             "pricing.edit",
             "promotions.edit",
+            "segments.edit",
+            "segments.export",
             "finance.view",
             "finance.edit",
             "content.view",
@@ -1734,6 +1869,15 @@
      },
      {
       "name": "entityId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "search",
       "required": false,
       "in": "query",
       "schema": {
@@ -1825,6 +1969,21 @@
       }
      },
      {
+      "name": "delivery",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "not_ready",
+        "available",
+        "sent",
+        "send_failed",
+        "delivered"
+       ]
+      }
+     },
+     {
       "name": "from",
       "required": false,
       "in": "query",
@@ -1842,6 +2001,30 @@
       "in": "query",
       "schema": {
        "type": "string"
+      }
+     },
+     {
+      "name": "method",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     {
+      "name": "sort",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "newest",
+       "type": "string",
+       "enum": [
+        "newest",
+        "oldest",
+        "highest",
+        "lowest"
+       ]
       }
      }
     ],
@@ -2005,6 +2188,138 @@
     ],
     "responses": {
      "202": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}/cancel": {
+   "post": {
+    "operationId": "OpsOrdersController_cancel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "note"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Cancel an order nobody has paid for",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/payment-methods": {
+   "get": {
+    "operationId": "OpsOrdersController_methods",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Every way to pay this server is connected to. `ready` is false while the bank account is missing",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/payments": {
+   "get": {
+    "operationId": "OpsOrdersController_paymentList",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "open",
+        "submitted",
+        "paid",
+        "failed",
+        "cancelled",
+        "expired",
+        "review",
+        "duplicate"
+       ]
+      }
+     },
+     {
+      "name": "method",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
       "description": ""
      }
     },
@@ -2539,6 +2854,21 @@
     ]
    }
   },
+  "/v1/ops/supplier-refunds": {
+   "get": {
+    "operationId": "OpsOrdersController_supplierRefunds",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Requests to suppliers that have no answer yet",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
   "/v1/ops/customers": {
    "get": {
     "operationId": "OpsOrdersController_customers",
@@ -3060,6 +3390,19 @@
         "topup"
        ]
       }
+     },
+     {
+      "name": "place",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "country",
+        "region",
+        "global"
+       ]
+      }
      }
     ],
     "responses": {
@@ -3409,6 +3752,48 @@
     ]
    }
   },
+  "/v1/ops/pricing-preview": {
+   "post": {
+    "operationId": "OpsCatalogueController_preview",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "markupPercent": {
+          "type": "string",
+          "pattern": "^\\d{1,8}(\\.\\d{1,4})?$"
+         },
+         "minMarginPercent": {
+          "type": "string",
+          "pattern": "^\\d{1,2}(\\.\\d{1,3})?$"
+         },
+         "fxBufferPercent": {
+          "type": "string",
+          "pattern": "^\\d{1,2}(\\.\\d{1,3})?$"
+         }
+        },
+        "required": [
+         "markupPercent"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "See what another default markup or other limits would do. Saves nothing",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
   "/v1/ops/pricing-rules/{id}": {
    "delete": {
     "operationId": "OpsCatalogueController_removeRule",
@@ -3696,6 +4081,839 @@
     ]
    }
   },
+  "/v1/ops/reports/sales": {
+   "get": {
+    "operationId": "ReportsController_sales",
+    "parameters": [
+     {
+      "name": "from",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     {
+      "name": "to",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+       "description": "Included"
+      }
+     },
+     {
+      "name": "currency",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "NPR",
+       "type": "string",
+       "enum": [
+        "NPR",
+        "USD"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Sales for a period, by the day the money arrived. Costs appear only for roles that may see them",
+    "tags": [
+     "Operations: reports"
+    ]
+   }
+  },
+  "/v1/ops/segments": {
+   "get": {
+    "operationId": "OpsMarketingController_segments",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Saved groups, with how many people are in each now and how many agreed to offers",
+    "tags": [
+     "Operations: marketing"
+    ]
+   },
+   "post": {
+    "operationId": "OpsMarketingController_add",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "rules": {
+          "type": "object",
+          "properties": {
+           "minOrders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "maxOrders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "places": {
+            "description": "Destination slugs. Bought a plan for any of them",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 100
+            }
+           },
+           "boughtWithinDays": {
+            "description": "Last order is this recent",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           },
+           "quietForDays": {
+            "description": "Has bought, but not for this long",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           },
+           "joinedWithinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           }
+          }
+         }
+        },
+        "required": [
+         "name",
+         "rules"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/segments/count": {
+   "post": {
+    "operationId": "OpsMarketingController_count",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "minOrders": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "maxOrders": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "places": {
+          "description": "Destination slugs. Bought a plan for any of them",
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 100
+          }
+         },
+         "boughtWithinDays": {
+          "description": "Last order is this recent",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         },
+         "quietForDays": {
+          "description": "Has bought, but not for this long",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         },
+         "joinedWithinDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "How many people would fit. Saves nothing",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/segments/{id}": {
+   "put": {
+    "operationId": "OpsMarketingController_edit",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "rules": {
+          "type": "object",
+          "properties": {
+           "minOrders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "maxOrders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "places": {
+            "description": "Destination slugs. Bought a plan for any of them",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 100
+            }
+           },
+           "boughtWithinDays": {
+            "description": "Last order is this recent",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           },
+           "quietForDays": {
+            "description": "Has bought, but not for this long",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           },
+           "joinedWithinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           }
+          }
+         }
+        },
+        "required": [
+         "name",
+         "rules"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: marketing"
+    ]
+   },
+   "delete": {
+    "operationId": "OpsMarketingController_remove",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/segments/{id}/export": {
+   "post": {
+    "operationId": "OpsMarketingController_export",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Names and addresses, only of people who agreed to offers. Each comes with a link that stops the emails. The download is recorded",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/referrals": {
+   "get": {
+    "operationId": "OpsMarketingController_overview",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/referrals/settings": {
+   "put": {
+    "operationId": "OpsMarketingController_change",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "on": {
+          "default": false,
+          "type": "boolean"
+         },
+         "friendPercent": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+         },
+         "rewardPercent": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+         },
+         "holdDays": {
+          "default": 30,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+         },
+         "maxPerYear": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+         },
+         "validDays": {
+          "default": 365,
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 730
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Switch friend codes on or off, and set both discounts. A new friend discount counts for every code",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/referrals/codes": {
+   "get": {
+    "operationId": "OpsMarketingController_codes",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Customers with a code, the busiest first. Email addresses appear only for roles that may see customers",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/referrals/codes/{id}": {
+   "patch": {
+    "operationId": "OpsMarketingController_switchCode",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "active": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "active",
+         "note"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Switch one customer’s code off, for example after misuse. It also earns nothing more",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/referrals/mine": {
+   "get": {
+    "operationId": "FriendsController_mine",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "My code for friends, how many used it, and the discounts I earned",
+    "tags": [
+     "Friend codes"
+    ]
+   },
+   "post": {
+    "operationId": "FriendsController_start",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Get a code to share. Asking again returns the same one",
+    "tags": [
+     "Friend codes"
+    ]
+   }
+  },
+  "/v1/referrals/{code}": {
+   "get": {
+    "operationId": "FriendsController_look",
+    "parameters": [
+     {
+      "name": "code",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Does this friend’s code work, and how much does it take off? Never says whose it is",
+    "tags": [
+     "Friend codes"
+    ]
+   }
+  },
+  "/v1/ops/tickets": {
+   "get": {
+    "operationId": "OpsSupportController_list",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "open",
+        "waiting",
+        "resolved"
+       ]
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "mine",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: support"
+    ]
+   }
+  },
+  "/v1/ops/tickets/{id}": {
+   "get": {
+    "operationId": "OpsSupportController_one",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "One ticket. `orderId` is there only when the order belongs to the same email address",
+    "tags": [
+     "Operations: support"
+    ]
+   },
+   "patch": {
+    "operationId": "OpsSupportController_change",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "waiting",
+           "resolved"
+          ]
+         },
+         "mine": {
+          "description": "true takes the ticket, false gives it back",
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: support"
+    ]
+   }
+  },
+  "/v1/ops/tickets/{id}/replies": {
+   "post": {
+    "operationId": "OpsSupportController_reply",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Email an answer to the customer",
+    "tags": [
+     "Operations: support"
+    ]
+   }
+  },
+  "/v1/ops/tickets/{id}/notes": {
+   "post": {
+    "operationId": "OpsSupportController_note",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "summary": "A note for staff only",
+    "tags": [
+     "Operations: support"
+    ]
+   }
+  },
+  "/v1/support": {
+   "post": {
+    "operationId": "SupportController_ask",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         },
+         "orderNumber": {
+          "default": "",
+          "type": "string",
+          "maxLength": 40
+         },
+         "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+         },
+         "ticket": {
+          "default": "",
+          "description": "The reference from our email, when this answers it",
+          "type": "string",
+          "maxLength": 20
+         }
+        },
+        "required": [
+         "topic",
+         "email",
+         "message"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "summary": "Send a message to support. The answer never says whether an order or a ticket exists",
+    "tags": [
+     "Support"
+    ]
+   }
+  },
   "/v1/cms/entries": {
    "get": {
     "operationId": "CmsController_list",
@@ -3970,6 +5188,24 @@
       }
      }
     ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "approvedBy": {
+          "default": "",
+          "description": "Policies only: the lawyer who approved this text",
+          "type": "string",
+          "maxLength": 200
+         }
+        }
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -4000,6 +5236,12 @@
        "schema": {
         "type": "object",
         "properties": {
+         "approvedBy": {
+          "default": "",
+          "description": "Policies only: the lawyer who approved this text",
+          "type": "string",
+          "maxLength": 200
+         },
          "publishAt": {}
         },
         "required": [
@@ -4061,6 +5303,115 @@
      }
     },
     "summary": "Bring an old version back as a new draft",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/faqs/order": {
+   "post": {
+    "operationId": "CmsController_orderFaqs",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ids": {
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+         }
+        },
+        "required": [
+         "ids"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "The order of questions on the website. Takes effect at once",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/destinations": {
+   "get": {
+    "operationId": "CmsController_places",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "The words on each destination page",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/destinations/{id}": {
+   "patch": {
+    "operationId": "CmsController_editPlace",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "seoTitle": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "seoText": {
+          "type": "string",
+          "maxLength": 400
+         }
+        },
+        "required": [
+         "note",
+         "seoTitle",
+         "seoText"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Change those words. Takes effect at once",
     "tags": [
      "CMS"
     ]

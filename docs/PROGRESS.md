@@ -73,10 +73,29 @@ Details in documents [5](05-suppliers-and-airalo.md) and [11](11-backend.md).
 - [ ] Email provider chosen, and a real email received
 - [ ] Approval from the business
 
+## Phase 6: Operations and CMS
+
+Started before Phase 5, which waits for merchant accounts. Details in documents [11](11-backend.md) and [12](12-staff-guide.md).
+
+- [x] Operations on the real backend, with staff sign-in, two-factor and roles
+- [x] New screens: settings, matching countries, adding plans, supplier credit and refunds
+- [x] Reports with CSV export
+- [x] Support tickets, and a contact form that really sends
+- [x] CMS on the real backend: drafts, review, scheduling, past versions, lawyer's approval for policies
+- [x] Website blog, questions, policies, About, install fixes and homepage come from the CMS
+- [x] 133 backend tests, 28 staff journeys and 43 website journeys pass
+- [x] Friend codes: a discount for the friend, and a thank-you after the refund time
+- [x] Customer groups, and a yes or no to offers by email
+- [x] Staff guide
+- [ ] Friend-code discounts and limits decided by the business
+- [ ] **Trial day: staff work without developers** (checklist in document 12)
+- [ ] Approval from the business
+
+Left out: sending campaigns (needs an email provider); testimonials (no real reviews yet); the media library (needs file storage).
+
 ## Later phases
 
 - [ ] Phase 5: payments
-- [ ] Phase 6: Operations and CMS
 - [ ] Phase 7: quality and staging
 - [ ] Phase 8: launch
 
@@ -97,11 +116,11 @@ Details in documents [5](05-suppliers-and-airalo.md) and [11](11-backend.md).
 | Deliverable | Phase | Status |
 |---|---|---|
 | Architecture diagrams, ERD | 1 | Done |
-| Customer site, Operations, CMS | 2, 3, 6 | Prototype built with sample data |
+| Customer site, Operations, CMS | 2, 3, 6 | Built, on the real backend |
 | Backend APIs, database, accounts, pricing, API docs | 3 | Built. Runs with a mock supplier and mock payments |
 | Airalo and supplier layer, delivery, email | 4 | Built. Not yet used with a real Airalo account or email provider |
 | Payment framework | 5 | Built, with mock payments and bank transfer. Gateways designed |
-| Reporting, staff documentation | 6 | Not started |
+| Reporting, staff documentation | 6 | Built. Waiting for the trial day |
 | Automated tests | 3 to 7 | Prototype checks and backend tests written |
 | Environment, deployment and staging | 3 to 7 | Not started |
 | Production guide | 8 | Not started |

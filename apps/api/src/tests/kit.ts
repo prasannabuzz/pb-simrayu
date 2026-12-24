@@ -19,7 +19,7 @@ type Options = { headers?: Record<string, string>; token?: string };
 export class Browser {
   cookies = new Map<string, string>();
   csrf?: string;
-  constructor(private readonly base: string, private readonly origin: string) {}
+  constructor(private readonly base: string, public origin: string) {}
   async send(method: string, path: string, body?: unknown, o: Options = {}): Promise<Answer> {
     const headers: Record<string, string> = { origin: this.origin, ...(body !== undefined && { 'content-type': 'application/json' }), ...(this.csrf && { 'x-csrf-token': this.csrf }), ...(o.token && { 'x-order-token': o.token }), ...o.headers };
     if (this.cookies.size) headers.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');

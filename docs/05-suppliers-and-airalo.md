@@ -166,7 +166,7 @@ Airalo provides sandbox package IDs that simulate low credit, maintenance, out-o
    Add `--refund` to also ask for one refund.
 
 3. Start the API. The first sync runs by itself.
-4. Match the countries with `POST /v1/ops/suppliers/{id}/match-countries`, and the regions by hand. Then add plans and show them. The Operations screens for this come in Phase 6; until then use http://localhost:4000/docs.
+4. In Operations, open **Suppliers**, then this supplier. Match the countries in one step, and the regions by hand. Then add plans, and show them in **Catalogue**.
 
 In production, also tell Airalo where to send its news:
 

@@ -2,33 +2,54 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { ButtonLink, Card, DayBars, Empty, PageHead, Panel, RankBars, Segmented } from '@simrayu/kit/portal';
-import { dayList, destinationBySlug, isRevenue, needsAttention, totals } from '@simrayu/mock-data';
-import { Label, npr } from '@/components/order-table';
-import { PlaceMark } from '@/components/place-mark';
-import { useOps } from '@/lib/store';
+import { Badge, Button, ButtonLink, Can, Card, DayBars, Load, PageHead, Panel, RankBars, Segmented, ago, api, isoDay, rounded, useAct, useApi, useStaff } from '@simrayu/kit/portal';
+import { Label } from '@/components/order-table';
+import type { Alert, OrderRow, Paged, Sales, Summary } from '@/lib/types';
 
 const shortNpr = (n: number) => { const v = n / 100; return v >= 1000 ? `${v / 1000}k` : String(v); };
 const periods = { '1': 'today', '7': 'in the last 7 days', '30': 'in the last 30 days' } as const;
+const row = 'grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-[12px] px-2.5 py-3.5 hover:bg-mint/60 sm:px-3 lg:grid-cols-[auto_1fr_auto_auto]';
+
+/** Why an order is in this list, in the words of what to do next. */
+function why(o: OrderRow) {
+  if (o.payment === 'review') return 'The payment doesn’t match. Decide what to do with it.';
+  if (o.fulfilment === 'unknown') return 'The supplier didn’t answer clearly. Check before ordering again.';
+  if (o.fulfilment === 'failed') return 'Paid, but the supplier couldn’t deliver.';
+  if (o.delivery === 'send_failed') return 'The email with the eSIM didn’t arrive.';
+  if (o.label === 'Refund requested') return 'A refund is waiting for a decision.';
+  return o.method === 'bank_transfer' ? 'A bank transfer is waiting to be checked.' : 'A payment is waiting for a person.';
+}
+function Todo() {
+  const { can } = useStaff(), list = useApi<Paged<OrderRow>>('/ops/orders?needsAttention=true&sort=oldest&size=8');
+  return <Card as="section" className="pb-2.5"><h2 className="px-5 pt-5 pb-3 text-2xl sm:px-7 sm:pt-7">Needs a person{list.data && ` (${list.data.total})`}</h2>
+    <Load from={list}>{({ items, total }) => items.length ? <><ul>{items.map((o) => <li key={o.id} className="mx-2.5 border-t border-mint sm:mx-4"><Link href={o.payment === 'processing' && o.method === 'bank_transfer' && can('finance.view') ? '/transfers' : `/orders/${o.id}`} className={row}><strong className="font-display text-lg whitespace-nowrap text-pine max-lg:order-1">{o.number}</strong><span className="max-lg:order-3 max-lg:col-span-2">{why(o)}</span><span className="max-lg:order-2"><Label label={o.label} /></span><ChevronRight aria-hidden size={19} className="text-forest max-lg:hidden" /></Link></li>)}</ul>{total > items.length && <p className="px-5 py-3 sm:px-7">Oldest first. <Link href="/orders" className="font-semibold text-forest underline underline-offset-4">See the others in Orders</Link></p>}</> : <p className="px-5 pb-5 text-muted sm:px-7">Nothing is waiting for a person.</p>}</Load></Card>;
+}
+function Alerts() {
+  const list = useApi<Paged<Alert>>('/ops/alerts?size=8'), { act, busy } = useAct();
+  if (!list.data?.total) return null;
+  return <Card as="section" className="mb-5 pb-2.5"><h2 className="px-5 pt-5 pb-3 text-2xl sm:px-7 sm:pt-7">Alerts ({list.data.total})</h2><ul>{list.data.items.map((a) => <li key={a.id} className="mx-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-mint py-3.5 sm:mx-7">
+    <Badge tone={a.severity === 'urgent' ? 'bad' : 'warn'}>{a.severity === 'urgent' ? 'Urgent' : 'To do'}</Badge><span className="min-w-[min(100%,16rem)] flex-1 [overflow-wrap:anywhere]">{a.message} <span className="text-[15px] whitespace-nowrap text-muted">{ago(a.createdAt)}</span></span>
+    {a.orderId && <ButtonLink size="sm" variant="secondary" href={`/orders/${a.orderId}`}>Open order</ButtonLink>}<Can do="orders.edit"><Button size="sm" variant="quiet" disabled={busy} aria-label={`Mark as done: ${a.message}`} onClick={() => act(() => api(`/ops/alerts/${a.id}/resolve`, {}), 'Marked as done')}>Mark as done</Button></Can></li>)}</ul></Card>;
+}
+function Counts() {
+  const { data } = useApi<Summary>('/ops/summary');
+  return <Panel><h2 className="text-lg text-lime!">Orders in the last 30 days</h2><p className="mt-1 font-display text-5xl leading-none font-extrabold tracking-tight">{data?.orders ?? '–'}</p><div className="mt-6"><ButtonLink href="/orders" variant="lime">See all orders</ButtonLink></div></Panel>;
+}
 export default function Dashboard() {
-  const { orders } = useOps();
-  const [range, setRange] = useState<keyof typeof periods>('30');
-  const days = dayList(Number(range)), list = orders.filter((o) => o.date >= days[0]), t = totals(list), todo = orders.filter(needsAttention);
-  const by = new Map<string, number>();
-  list.filter(isRevenue).forEach((o) => by.set(o.plan.destination, (by.get(o.plan.destination) ?? 0) + o.totalNpr));
-  const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([s, value]) => { const d = destinationBySlug(s)!; return { label: d.name, value, mark: <PlaceMark d={d} /> }; });
+  const money = useStaff().can('finance.view'), [range, setRange] = useState<keyof typeof periods>('30');
+  const sales = useApi<Sales>(money ? `/ops/reports/sales?from=${isoDay(1 - Number(range))}&to=${isoDay()}` : null), t = sales.data;
+  const facts: [string, string, string][] = t ? [...(t.leftMinor !== undefined ? [['Left after costs', rounded(t.leftMinor), 'After suppliers, payment fees and refunds. Before tax'] as [string, string, string]] : []), ['Paid orders', String(t.orders), t.testOrders ? `${t.testOrders} of them tests` : 'All real orders'], ['Refunds sent', String(t.refunds), rounded(t.refundedMinor)]] : [];
   return (
-    <><PageHead title="Dashboard" actions={<Segmented label="Period" value={range} onChange={setRange} options={[{ value: '1', label: 'Today' }, { value: '7', label: '7 days' }, { value: '30', label: '30 days' }]} />}>What needs a person now, and how sales are going.</PageHead>
-      <div className="grid items-start gap-5 xl:grid-cols-[1.75fr_1fr]">
-        <Card as="section" className="pb-2.5"><h2 className="px-5 pt-5 pb-3 text-2xl sm:px-7 sm:pt-7">Needs a person ({todo.length})</h2>
-          {todo.length ? <ul>{todo.map((o) => <li key={o.id} className="mx-2.5 border-t border-mint sm:mx-4"><Link href={o.gateway === 'Bank transfer' && o.payment === 'pending' ? '/transfers' : `/orders/${o.id}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-[12px] px-2.5 py-3.5 hover:bg-mint/60 sm:px-3 lg:grid-cols-[84px_1fr_auto_auto]"><strong className="font-display text-lg text-pine max-lg:order-1">{o.id}</strong><span className="max-lg:order-3 max-lg:col-span-2">{o.note}</span><span className="max-lg:order-2"><Label o={o} /></span><ChevronRight aria-hidden size={19} className="text-forest max-lg:hidden" /></Link></li>)}</ul> : <div className="px-5 pb-3"><Empty title="All clear">Nothing is waiting for a person.</Empty></div>}</Card>
-        <Panel><h2 className="text-lg text-lime!">Revenue {periods[range]}</h2><p className="mt-1 font-display text-5xl leading-none font-extrabold tracking-tight">{npr(t.revenue)}</p><p className="mt-2 text-mint">Paid and not refunded</p>
-          <dl className="mt-6">{[['Profit after supplier and fees', npr(t.profit), t.revenue ? `${((t.profit / t.revenue) * 100).toFixed(1)}% of revenue, before tax` : 'No revenue yet'], ['Orders', String(t.orders), `${t.delivered} delivered`], ['Refunds', String(t.refunds), 'Finished or in progress']].map(([k, v, n]) => <div key={k} className="flex items-center justify-between gap-4 border-t border-white/15 py-3.5"><dt className="font-semibold">{k}<span className="block text-[15px] font-normal text-mint">{n}</span></dt><dd className="tnum font-display text-2xl font-bold whitespace-nowrap">{v}</dd></div>)}</dl>
-          <div className="mt-5 flex flex-wrap gap-2.5"><ButtonLink href="/orders" variant="lime">See all orders</ButtonLink><ButtonLink href="/reports" className="border border-white/50 bg-transparent! hover:bg-white/10!">Reports</ButtonLink></div></Panel>
+    <><PageHead title="Dashboard" actions={money && <Segmented label="Period" value={range} onChange={setRange} options={[{ value: '1', label: 'Today' }, { value: '7', label: '7 days' }, { value: '30', label: '30 days' }]} />}>What needs a person now{money && ', and how sales are going'}.</PageHead>
+      <Alerts />
+      <div className="grid items-start gap-5 xl:grid-cols-[1.75fr_1fr]"><Todo />
+        {!money ? <Counts /> : <Load from={sales}>{(s) => <Panel><h2 className="text-lg text-lime!">Received {periods[range]}</h2><p className="mt-1 font-display text-5xl leading-none font-extrabold tracking-tight">{rounded(s.receivedMinor)}</p><p className="mt-2 text-mint">Payments in rupees, by the day they arrived</p>
+          <dl className="mt-6">{facts.map(([k, v, n]) => <div key={k} className="flex items-center justify-between gap-4 border-t border-white/15 py-3.5"><dt className="font-semibold">{k}<span className="block text-[15px] font-normal text-mint">{n}</span></dt><dd className="tnum font-display text-2xl font-bold whitespace-nowrap">{v}</dd></div>)}</dl>
+          <div className="mt-5 flex flex-wrap gap-2.5"><ButtonLink href="/orders" variant="lime">See all orders</ButtonLink><ButtonLink href="/reports" className="border border-white/50 bg-transparent! hover:bg-white/10!">Reports</ButtonLink></div></Panel>}</Load>}
       </div>
-      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1.75fr_1fr]">
-        {range === '1' ? <Card className="p-5 sm:p-7"><h2 className="text-2xl">Revenue by day</h2><p className="mt-2 text-muted">Choose 7 or 30 days to see a trend.</p></Card> : <DayBars title="Revenue by day" note="NPR, paid and not refunded" head={['Day', 'Revenue']} data={days.map((d) => ({ label: d.slice(5).split('-').reverse().join('/'), value: list.filter((o) => o.date === d && isRevenue(o)).reduce((a, o) => a + o.totalNpr, 0) }))} format={npr} short={shortNpr} />}
-        <RankBars title="Top destinations" note="By revenue" head={['Destination', 'Revenue']} data={top} format={npr} />
-      </div></>
+      {t && <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1.75fr_1fr]">
+        {range === '1' ? <Card className="p-5 sm:p-7"><h2 className="text-2xl">Received by day</h2><p className="mt-2 text-muted">Choose 7 or 30 days to see a trend.</p></Card> : <DayBars title="Received by day" note="NPR" head={['Day', 'Received']} data={t.days.map((d) => ({ label: d.day.slice(5).split('-').reverse().join('/'), value: d.receivedMinor }))} format={rounded} short={shortNpr} />}
+        <RankBars title="Top destinations" note="By money received" head={['Destination', 'Received']} data={t.places.slice(0, 6).map((p) => ({ label: p.name, value: p.receivedMinor }))} format={rounded} />
+      </div>}</>
   );
 }

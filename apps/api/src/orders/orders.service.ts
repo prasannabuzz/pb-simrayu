@@ -4,7 +4,8 @@ import { AppError, badRequest, conflict, isUniqueViolation, notFound } from '../
 import { CONFIG, type Config } from '../config.ts';
 import { Db, lockOrder } from '../db/db.service.ts';
 import type { CustomerOrder, Prisma } from '../generated/prisma/client.ts';
-import type { SignedInCustomer } from '../identity/auth.ts';
+import { Audit } from '../identity/audit.service.ts';
+import type { SignedInCustomer, StaffMember } from '../identity/auth.ts';
 import { Jobs } from '../jobs/jobs.service.ts';
 import { Suppliers } from '../suppliers/registry.ts';
 import type { Usage } from '../suppliers/adapter.ts';
@@ -17,7 +18,7 @@ const HOUR = 3_600_000, USAGE_CACHE_MS = 20 * 60_000;
 
 @Injectable()
 export class Orders {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(OrderAccessService) private readonly access: OrderAccessService, @Inject(Jobs) private readonly jobs: Jobs, @Inject(Suppliers) private readonly suppliers: Suppliers, @Inject(CONFIG) private readonly config: Config) {
+  constructor(@Inject(Db) private readonly db: Db, @Inject(OrderAccessService) private readonly access: OrderAccessService, @Inject(Jobs) private readonly jobs: Jobs, @Inject(Suppliers) private readonly suppliers: Suppliers, @Inject(CONFIG) private readonly config: Config, @Inject(Audit) private readonly audit: Audit) {
     jobs.on('order.expire', (p) => this.expire(p.orderId));
   }
 
@@ -39,7 +40,7 @@ export class Orders {
             events: { create: { dimension: 'payment', to: 'pending', actor: 'customer', detail: 'Order placed' } },
           },
         });
-        if (quote.couponId) await redeem(tx, quote.couponId, o.id, b.email);
+        if (quote.couponId) await redeem(tx, quote.couponId, o);
         await this.jobs.add(tx, 'order.expire', { orderId: o.id }, { delayMs: 24 * HOUR });
         return { number: o.number, accessToken: await this.access.grant(tx, o.id, 'checkout') };
       });
@@ -69,6 +70,19 @@ export class Orders {
       await tx.payment.updateMany({ where: { orderId, status: 'open' }, data: { status: 'expired' } });
       await changePayment(tx, orderId, 'expired', 'system', 'Not paid in time');
       await tx.couponRedemption.updateMany({ where: { orderId, status: 'reserved' }, data: { status: 'released' } });
+    });
+  }
+
+  /** Staff close an unpaid order for a customer. If money may be on its way, the order stays open. */
+  async close(by: StaffMember, orderId: string, note: string) {
+    await this.db.$transaction(async (tx) => {
+      const o = await lockOrder(tx, orderId);
+      if (!['pending', 'processing', 'failed', 'cancelled'].includes(o.paymentStatus)) throw conflict('not_unpaid', 'Only an unpaid order can be cancelled. Refund a paid one instead.');
+      if (await tx.payment.count({ where: { orderId, OR: [{ status: 'submitted' }, { status: 'open', gateway: { not: 'bank_transfer' } }] } })) throw conflict('payment_open', 'A payment for this order may still arrive. Wait until it is settled.');
+      await tx.payment.updateMany({ where: { orderId, status: 'open' }, data: { status: 'cancelled' } });
+      await changePayment(tx, orderId, 'expired', by.name, note);
+      await tx.couponRedemption.updateMany({ where: { orderId, status: 'reserved' }, data: { status: 'released' } });
+      await this.audit.write(tx, by, 'order.cancelled', 'order', orderId, { payment: o.paymentStatus }, { note });
     });
   }
 

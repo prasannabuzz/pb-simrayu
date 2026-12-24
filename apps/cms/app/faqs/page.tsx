@@ -1,10 +1,13 @@
 'use client';
-import { useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { faqs } from '@simrayu/storefront/content';
-import { Button, Card, ConfirmButton, Input, PageHead, Textarea, useToast } from '@simrayu/kit/portal';
+import { Badge, Button, ButtonLink, Can, Card, Load, PageHead, api, useAct, useApi, useStaff } from '@simrayu/kit/portal';
+import { statusName, statusTone, type Row } from '@/lib/types';
+function List({ rows }: { rows: Row[] }) {
+  const { act, busy } = useAct(), publish = useStaff().can('content.publish'), list = [...rows].sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : 1));
+  const move = (i: number, d: number) => { const ids = list.map((x) => x.id); [ids[i], ids[i + d]] = [ids[i + d], ids[i]]; void act(() => api('/cms/faqs/order', { ids }), 'New order saved'); };
+  return <ol className="space-y-3">{list.map((r, i) => <li key={r.id}><Card className="flex flex-wrap items-center gap-3 p-5"><div className="min-w-56 flex-1"><p className="font-display text-xl font-bold text-pine">{r.title}</p><p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted"><Badge tone={statusTone[r.status]}>{statusName[r.status]}</Badge>{r.live ? r.status !== 'published' && 'An earlier version is on the website' : 'Not on the website'}</p></div>
+    {publish && <><Button size="sm" variant="quiet" disabled={busy || i === 0} aria-label={`Move “${r.title}” up`} onClick={() => move(i, -1)}><ArrowUp size={16} aria-hidden />Up</Button><Button size="sm" variant="quiet" disabled={busy || i === list.length - 1} aria-label={`Move “${r.title}” down`} onClick={() => move(i, 1)}><ArrowDown size={16} aria-hidden />Down</Button></>}<ButtonLink size="sm" variant="secondary" href={`/content/${r.id}`} aria-label={`Edit “${r.title}”`}>Edit</ButtonLink></Card></li>)}</ol>;
+}
 export default function Faqs() {
-  const [list, setList] = useState(() => faqs.map((f, i) => ({ id: i + 1, ...f }))); const toast = useToast();
-  const up = (id: number, p: object) => setList(list.map((x) => (x.id === id ? { ...x, ...p } : x))); const move = (i: number, d: number) => { const l = [...list]; [l[i], l[i + d]] = [l[i + d], l[i]]; setList(l); };
-  return <><PageHead title="Questions" actions={<><Button variant="secondary" onClick={() => setList([...list, { id: Math.max(0, ...list.map((x) => x.id)) + 1, q: '', a: '' }])}>Add a question</Button><Button disabled={list.some((x) => !x.q.trim() || !x.a.trim())} onClick={() => toast('Saved for this demo')}>Save</Button></>}>Shown on the homepage and in the help centre, in this order.</PageHead><ol className="space-y-4">{list.map((x, i) => <li key={x.id}><Card className="p-5 sm:p-7"><div className="grid gap-4 lg:grid-cols-2"><Input label={`Question ${i + 1}`} value={x.q} onChange={(e) => up(x.id, { q: e.target.value })} /><Textarea label="Answer" rows={4} value={x.a} onChange={(e) => up(x.id, { a: e.target.value })} /></div><div className="mt-3 flex gap-1"><Button size="sm" variant="quiet" disabled={i === 0} aria-label={`Move question ${i + 1} up`} onClick={() => move(i, -1)}><ArrowUp size={16} />Up</Button><Button size="sm" variant="quiet" disabled={i === list.length - 1} aria-label={`Move question ${i + 1} down`} onClick={() => move(i, 1)}><ArrowDown size={16} />Down</Button><ConfirmButton size="sm" variant="danger" label="Remove" title="Remove this question?" confirm="Remove" onConfirm={() => setList(list.filter((y) => y.id !== x.id))}>{x.q}</ConfirmButton></div></Card></li>)}</ol></>;
+  return <><PageHead title="Questions" actions={<Can do="content.edit"><ButtonLink href="/content/new?type=faq">Add a question</ButtonLink></Can>}>Shown in the help centre in this order. The first six are also on the homepage. Moving one changes the website at once.</PageHead><Load from={useApi<Row[]>('/cms/entries?type=faq')}>{(rows) => <List rows={rows} />}</Load></>;
 }

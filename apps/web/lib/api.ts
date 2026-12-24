@@ -5,7 +5,8 @@ import type { ApiPlan, Currency } from './plans';
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly fields: Record<string, string> = {}) { super(message); }
 }
-export interface Customer { name: string; email: string; phone: string | null }
+export interface Customer { name: string; email: string; phone: string | null; marketing: boolean }
+export interface Friends { on: boolean; friendPercent: number; rewardPercent: number; holdDays: number; maxPerYear: number; code: string | null; friends: number; rewards: { code: string; percent: number; endsAt: string; state: 'ready' | 'used' | 'ended' }[] }
 export interface Session { customer: Customer | null; csrfToken: string | null }
 interface Options { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown; token?: string; key?: string }
 

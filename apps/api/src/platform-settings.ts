@@ -10,6 +10,11 @@ export const SETTINGS = {
   fx: z.object({ holdAbovePercent: percent(50).default('3'), staleAfterHours: z.number().int().min(1).max(720).default(48) }),
   /** Warn staff when prepaid credit with a supplier falls below this. */
   suppliers: z.object({ lowCreditUsd: z.number().int().min(0).max(100_000).default(50) }),
+  /** Friend codes. Off until the business has decided the reward. */
+  referrals: z.object({
+    on: z.boolean().default(false), friendPercent: z.number().int().min(1).max(50).default(10), rewardPercent: z.number().int().min(1).max(50).default(10),
+    holdDays: z.number().int().min(0).max(120).default(30), maxPerYear: z.number().int().min(1).max(100).default(10), validDays: z.number().int().min(30).max(730).default(365),
+  }),
   /** Every payment method is off until someone turns it on. */
   payment_methods: z.record(z.string(), z.boolean()).default({}),
   bank_account: z.object({ bank: z.string(), name: z.string(), number: z.string(), branch: z.string(), hours: z.string() }).nullable().default(null),
@@ -22,7 +27,7 @@ export class Settings {
   constructor(@Inject(Db) private readonly db: Db) {}
   async get<K extends SettingKey>(key: K, tx: Tx = this.db): Promise<Value<K>> {
     const row = await tx.setting.findUnique({ where: { key } });
-    const empty = key === 'pricing' || key === 'fx' || key === 'suppliers' ? {} : undefined;
+    const empty = key === 'payment_methods' || key === 'bank_account' ? undefined : {};
     return SETTINGS[key].parse(row ? row.value : empty) as Value<K>;
   }
   async set<K extends SettingKey>(tx: Tx, key: K, value: Value<K>) {

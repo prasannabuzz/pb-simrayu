@@ -90,12 +90,12 @@ export class Fulfilment {
         return this.jobs.alert(tx, 'ordering_paused', 'urgent', `${why.replace(/\.$/, '')}. Ordering is paused until someone resumes it.`, `paused:${row.id}`);
       }
       if (r.retryable && tries < MAX_TRIES) {
-        await changeFulfilment(tx, order.id, 'queued', 'system', `Supplier said "${r.reason}". Trying again`);
+        await changeFulfilment(tx, order.id, 'queued', 'system', `The supplier said no: ${r.reason.replaceAll('_', ' ')}. Trying again`);
         return this.jobs.add(tx, 'fulfil', { itemId: item.id, tries: tries + 1 }, { delayMs: Math.max(backoff(tries), r.retryAfterMs ?? 0) });
       }
       if (['out_of_stock', 'invalid', 'low_stock'].includes(r.reason)) await tx.supplierPackage.update({ where: { id: item.supplierPackageId }, data: { soldOutAt: new Date() } });
-      await changeFulfilment(tx, order.id, 'failed', 'system', `Supplier said "${r.reason}"${r.detail ? `: ${r.detail}` : ''}`);
-      await this.jobs.alert(tx, 'fulfilment_failed', 'urgent', `${order.number}: paid, but the supplier said "${r.reason}". Offer another plan or a refund.`, `failed:${row.id}`, order.id);
+      await changeFulfilment(tx, order.id, 'failed', 'system', `The supplier said no: ${r.reason.replaceAll('_', ' ')}${r.detail ? `: ${r.detail}` : ''}`);
+      await this.jobs.alert(tx, 'fulfilment_failed', 'urgent', `${order.number}: paid, but the supplier can’t deliver it (${r.reason.replaceAll('_', ' ')}). Offer another plan or a refund.`, `failed:${row.id}`, order.id);
     });
   }
 

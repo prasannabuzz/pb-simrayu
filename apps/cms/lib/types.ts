@@ -1,0 +1,15 @@
+export type Type = 'blog' | 'page' | 'policy' | 'guide' | 'banner' | 'faq';
+export type Status = 'draft' | 'in_review' | 'scheduled' | 'published' | 'unpublished' | 'superseded';
+export interface Words { title: string; summary: string; body: string; seoTitle: string; seoText: string }
+export interface Row extends Omit<Words, 'body'> { id: string; type: Type; slug: string; position: number; version: number; revisionId: string; status: Status; publishAt: string | null; live: boolean; updatedAt: string; author: string }
+export interface Revision extends Words { id: string; number: number; status: Status; note: string; author: string; approvedBy: string; publishAt: string | null; publishedAt: string | null; createdAt: string }
+/** Newest version first. */
+export interface Entry { id: string; type: Type; slug: string; revisions: Revision[] }
+export interface Place { id: string; slug: string; name: string; kind: string; iso2: string | null; visible: boolean; note: string; seoTitle: string; seoText: string }
+
+export const typeName: Record<Type, string> = { blog: 'Blog post', page: 'Page', policy: 'Policy', guide: 'Guide', banner: 'Homepage', faq: 'Question' };
+export const statusName: Record<Status, string> = { draft: 'Draft', in_review: 'In review', scheduled: 'Scheduled', published: 'Published', unpublished: 'Taken down', superseded: 'Replaced' };
+export const statusTone = { draft: 'neutral', in_review: 'info', scheduled: 'warn', published: 'good', unpublished: 'neutral', superseded: 'neutral' } as const;
+export const address = (type: Type, slug: string) => ({ blog: `/blog/${slug}`, page: `/${slug}`, policy: `/policies/${slug}`, guide: `/help/${slug}`, banner: '/', faq: '/help' })[type];
+/** The homepage has an editor of its own. */
+export const editorOf = (r: Pick<Row, 'id' | 'type'>) => (r.type === 'banner' ? '/homepage' : `/content/${r.id}`);

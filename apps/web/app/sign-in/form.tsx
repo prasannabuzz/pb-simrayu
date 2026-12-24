@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, KeyRound, Lock, Mail, MailCheck, User } from 'lucide-react';
-import { Button, Card, Notice, Segmented, textLink } from '@/components/kit';
+import { Button, Card, Check, Notice, Segmented, textLink } from '@/components/kit';
 import { Field, LengthBars, MIN, ResultIcon } from '@/components/field';
 import { Page } from '@/components/chrome';
 import { api, ApiError, messageOf, type Session } from '@/lib/api';
@@ -33,7 +33,7 @@ function Confirm({ signUpId, email }: { signUpId: string; email: string }) {
 export function SignIn({ start }: { start: Mode }) {
   const { signIn } = useStore(), router = useRouter(), [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [signUpId, setSignUpId] = useState('');
   const [mode, setMode] = useState<Mode>(start), [sent, setSent] = useState(false);
-  const [v, setV] = useState({ name: '', email: '', password: '' }), [errs, setErrs] = useState<Partial<Record<Key, string>>>({});
+  const [v, setV] = useState({ name: '', email: '', password: '' }), [offers, setOffers] = useState(false), [errs, setErrs] = useState<Partial<Record<Key, string>>>({});
   const inputs = useRef<Partial<Record<Key, HTMLInputElement | null>>>({}), heading = useRef<HTMLHeadingElement>(null), moved = useRef(false);
   // A new view replaces the button that was just pressed, so move to its heading. Not on the first load.
   useEffect(() => { if (moved.current) heading.current?.focus(); moved.current = false; }, [mode, sent]);
@@ -52,7 +52,7 @@ export function SignIn({ start }: { start: Mode }) {
     setBusy(true);
     try {
       if (mode === 'in') { signIn(await api<Session>('/auth/login', { body: { email: v.email, password: v.password } })); router.push('/account'); return; }
-      if (mode === 'new') setSignUpId((await api<{ signUpId: string }>('/auth/register', { body: v })).signUpId);
+      if (mode === 'new') setSignUpId((await api<{ signUpId: string }>('/auth/register', { body: { ...v, marketing: offers } })).signUpId);
       else await api('/auth/forgot-password', { body: { email: v.email } });
       moved.current = true; setV({ ...v, password: '' }); setSent(true);
     } catch (x) { if (x instanceof ApiError && Object.keys(x.fields).length) setErrs(x.fields); else setFailed(messageOf(x)); }
@@ -82,6 +82,7 @@ export function SignIn({ start }: { start: Mode }) {
               {mode === 'new' && <Field label="Full name" icon={<User />} autoComplete="name" good={v.name.trim().length > 1} {...field('name')} />}
               <Field label="Email" icon={<Mail />} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@example.com" good={isEmail(v.email)} {...field('email')} />
               {mode !== 'reset' && <div><Field key={mode} label="Password" icon={<Lock />} type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} hint={mode === 'new' ? <LengthBars length={v.password.length} /> : undefined} {...field('password')} />{mode === 'in' && <div className="mt-1 text-right"><button type="button" className={quiet} onClick={() => show('reset')}>Forgot password?</button></div>}</div>}
+              {mode === 'new' && <Check label="Email me offers and travel tips. I can stop any time." checked={offers} onChange={(e) => setOffers(e.target.checked)} />}
               {failed && <Notice tone="bad">{failed}</Notice>}
               <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? 'One moment' : c.button}</Button>
             </form>
