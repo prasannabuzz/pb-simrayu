@@ -53,7 +53,7 @@ Khalti, eSewa, cards through Stripe, and bank transfer. The code is in `apps/api
 
 ### To confirm in the sandboxes
 
-- **eSewa:** the form is accepted; a price with paisa works; what the status says after a customer cancels.
+- **eSewa:** that `rc-epay.esewa.com.np` answers status checks, as [the payment instructions](PAYMENT-INSTRUCTION.md) say (we could not reach it on 24 December 2026); the form is accepted; a price with paisa works; what the status says after a customer cancels.
 - **Khalti:** whether a part refund is in paisa or rupees. Its page says paisa and shows `50.00`. Until this is known, Finance sends part refunds by hand. A payment made through a bank may need the payer's Khalti number to refund.
 - **Stripe:** whether the account may charge in NPR. We could not read its currency table. **Nepal is not on [Stripe's country list](https://stripe.com/global),** so it needs a company in a listed country. Leave it off until then.
 
