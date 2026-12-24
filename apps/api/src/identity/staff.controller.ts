@@ -21,8 +21,10 @@ const confirm = z.object({ code: totpCode });
 const roleIds = z.array(z.uuid()).min(1, 'Choose at least one role').max(10);
 const create = z.object({ email, name: text(100), password, roleIds });
 const edit = z.object({ name: text(100).optional(), active: z.boolean().optional(), roleIds: roleIds.optional() });
+const newPassword = z.object({ current: z.string().min(1, 'Enter your current password').max(200), password });
+const givenPassword = z.object({ password });
 const roleBody = z.object({ name: text(60), permissions: z.array(z.enum(PERMISSIONS)) });
-const auditQuery = page.extend({ entity: z.string().max(50).optional(), entityId: z.string().max(100).optional() });
+const auditQuery = page.extend({ entity: z.string().max(50).optional(), entityId: z.string().max(100).optional(), search: z.string().trim().max(100).optional() });
 
 const view = (s: StaffUser & { roles: { id: string; name: string }[] }) => ({ id: s.id, name: s.name, email: s.email, active: s.active, twoFactor: !!s.totpEnabledAt, roles: s.roles.map(({ id, name }) => ({ id, name })) });
 
@@ -63,7 +65,7 @@ export class StaffController {
   }
   @StaffBeforeMfa() @Get('me')
   me(@CurrentStaff() s: StaffMember, @Request() req: Req) {
-    return { name: s.name, email: s.email, twoFactor: s.mfaEnabled, permissions: s.mfa ? [...s.permissions].sort() : [], csrfToken: this.sessions.csrf(this.sessions.token(req, 'staff')!) };
+    return { id: s.id, name: s.name, email: s.email, environment: this.config.env, twoFactor: s.mfaEnabled, permissions: s.mfa ? [...s.permissions].sort() : [], csrfToken: this.sessions.csrf(this.sessions.token(req, 'staff')!) };
   }
 
   @ApiOperation({ summary: 'Start two-factor setup. Show the address as a QR code' })
@@ -86,6 +88,19 @@ export class StaffController {
       await this.audit.write(tx, s, 'two_factor.enabled', 'staff', s.id);
     });
     return { csrfToken: await this.sessions.start(res, 'staff', s.id, true) };
+  }
+
+  @ApiOperation({ summary: 'Change your own password. Signs you out everywhere else' })
+  @StaffBeforeMfa() @RateLimit(10, 900) @HttpCode(204) @Post('password')
+  async changePassword(@CurrentStaff() s: StaffMember, @ZBody(newPassword) b: z.infer<typeof newPassword>) {
+    const { passwordHash } = await this.db.staffUser.findUniqueOrThrow({ where: { id: s.id } });
+    if (!(await passwordMatches(passwordHash, b.current))) throw badRequest('bad_password', 'That is not your current password', { current: 'That is not your current password' });
+    const next = await hashPassword(b.password);
+    await this.db.$transaction(async (tx) => {
+      await tx.staffUser.update({ where: { id: s.id }, data: { passwordHash: next } });
+      await tx.staffSession.deleteMany({ where: { staffId: s.id, id: { not: s.sessionId } } });
+      await this.audit.write(tx, s, 'password.changed', 'staff', s.id);
+    });
   }
 
   // ── Managing staff ──
@@ -114,6 +129,17 @@ export class StaffController {
       await this.keepAnAdministrator(tx);
       await this.audit.write(tx, by, 'staff.changed', 'staff', id, view(before), view(after));
       return view(after);
+    });
+  }
+  @ApiOperation({ summary: 'Give someone a new password when theirs is forgotten. Signs them out. Two-factor stays on' })
+  @Staff('users.manage') @HttpCode(204) @Post('users/:id/reset-password')
+  async resetPassword(@CurrentStaff() by: StaffMember, @Id() id: string, @ZBody(givenPassword) b: z.infer<typeof givenPassword>) {
+    if (id === by.id) throw badRequest('own_account', 'Change your own password from your account menu');
+    const passwordHash = await hashPassword(b.password);
+    await this.db.$transaction(async (tx) => {
+      await tx.staffUser.update({ where: { id }, data: { passwordHash } });
+      await tx.staffSession.deleteMany({ where: { staffId: id } });
+      await this.audit.write(tx, by, 'password.reset', 'staff', id);
     });
   }
   @ApiOperation({ summary: 'Clear a lost phone. The person sets up two-factor again at their next sign-in' })
@@ -149,7 +175,7 @@ export class StaffController {
 
   @Staff('audit.view') @Get('audit')
   async auditLog(@ZQuery(auditQuery) q: z.infer<typeof auditQuery>) {
-    const where = { entity: q.entity, entityId: q.entityId };
+    const where = { entity: q.entity, entityId: q.entityId, ...(q.search && { OR: [{ actor: { contains: q.search, mode: 'insensitive' as const } }, { action: { contains: q.search.replaceAll(' ', '_'), mode: 'insensitive' as const } }] }) };
     const [items, total] = await Promise.all([this.db.auditLog.findMany({ where, orderBy: { at: 'desc' }, ...paged(q) }), this.db.auditLog.count({ where })]);
     return { items, total };
   }

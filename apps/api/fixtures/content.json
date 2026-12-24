@@ -1,0 +1,140 @@
+[
+ {
+  "type": "banner",
+  "slug": "home",
+  "title": "Your signal, wherever you land.",
+  "summary": "Tell us your trip and we’ll find the eSIM. Pay in rupees, and keep your Nepali number.",
+  "body": "places\nstops\nsteps\npromises\nphone\nquestions"
+ },
+ {
+  "type": "blog",
+  "slug": "install-before-you-fly",
+  "title": "Install your eSIM before you fly",
+  "summary": "Ten quiet minutes on home Wi-Fi beat ten rushed ones at arrivals.",
+  "body": "Your phone needs an internet connection to add an eSIM. Home Wi-Fi is the easiest place to do it.\n\nOpen the order page, scan the code with your phone’s camera or use the install link, then give the eSIM a name you will recognise, such as “Thailand”.\n\nLeave data roaming switched off until you land. When you arrive, choose the eSIM for mobile data and switch its roaming on."
+ },
+ {
+  "type": "blog",
+  "slug": "how-much-data",
+  "title": "How much data does a week away need?",
+  "summary": "Maps and messages use very little. Video uses nearly all of it.",
+  "body": "Messages, maps and email are light. Many travellers get through a week of them on 1 to 3 GB.\n\nVideo is what empties a plan. Download shows on hotel Wi-Fi and set social apps to stop playing video automatically.\n\nIf you are unsure, start smaller. When a plan supports top-ups, you can add data from your order page."
+ },
+ {
+  "type": "blog",
+  "slug": "two-sims-one-phone",
+  "title": "Two SIMs, one phone",
+  "summary": "Keep your Nepali number for calls and codes while the eSIM handles data.",
+  "body": "Most eSIM phones can keep two lines on at once. Your Nepali SIM receives bank codes while the eSIM carries data.\n\nSet mobile data to the eSIM and turn roaming off on your Nepali line. That avoids surprise charges.\n\nReceiving messages abroad depends on your home operator, so check with them before you leave."
+ },
+ {
+  "type": "page",
+  "slug": "about",
+  "title": "To keep every traveller connected, wherever they land.",
+  "summary": "",
+  "body": "SIMrayu is a travel eSIM shop from Nepal. We help people leaving for work, study, family or a holiday get online without hunting for a SIM counter.\n\nThe name joins two ideas. SIM is what we sell. Rayu comes from rayo saag, the mustard greens found in kitchens across Nepal: fresh, hardy and part of everyday life. Its ending, ayu, means life.\n\nThat is why a leaf grows out of the signal bars in our logo.\n\n## How we work\n\nWe say what a plan does and what we can’t confirm. We show the full price before you pay. If we can’t deliver, you get your money back."
+ },
+ {
+  "type": "guide",
+  "slug": "install",
+  "title": "Install your eSIM",
+  "summary": "Do this on Wi-Fi, ideally before you travel.",
+  "body": "## The code won’t scan\n\nShow it on another screen, or enter the details by hand from your order page.\n\n## It says “Activating” for a long time\n\nStay on Wi-Fi and wait a few minutes. Many eSIMs finish activating only when you reach the destination.\n\n## There’s no internet after landing\n\nCheck that the eSIM is chosen for mobile data and its roaming is on. Then switch airplane mode on and off.\n\n## It says the code was already used\n\nLook in your SIM settings first, as it may already be installed. If it isn’t there, contact us."
+ },
+ {
+  "type": "faq",
+  "slug": "what-is-an-esim",
+  "title": "What is an eSIM?",
+  "summary": "",
+  "body": "It is a SIM built into your phone. You add a plan by scanning a code, so there is no card to swap and your Nepali number can stay in the phone.",
+  "position": 0
+ },
+ {
+  "type": "faq",
+  "slug": "will-my-phone-work",
+  "title": "Will my phone work?",
+  "summary": "",
+  "body": "Most recent phones support eSIM, but some models depend on where they were sold. Use the phone check before you buy. Your phone must also be free of any carrier lock.",
+  "position": 1
+ },
+ {
+  "type": "faq",
+  "slug": "when-should-i-install-it",
+  "title": "When should I install it?",
+  "summary": "",
+  "body": "Install it on Wi-Fi before you leave. Each plan says whether its days start when you install it or when you first connect abroad, so check that line first.",
+  "position": 2
+ },
+ {
+  "type": "faq",
+  "slug": "can-i-keep-my-nepali-number",
+  "title": "Can I keep my Nepali number?",
+  "summary": "",
+  "body": "Yes. Your usual SIM stays in place. Turn off data roaming on it, and use the eSIM for data.",
+  "position": 3
+ },
+ {
+  "type": "faq",
+  "slug": "i-was-charged-but-have-no-esim-what-now",
+  "title": "I was charged but have no eSIM. What now?",
+  "summary": "",
+  "body": "Your money is safe. We check with the payment company and with the supplier. If we cannot deliver the plan, you choose another one or get a refund.",
+  "position": 4
+ },
+ {
+  "type": "faq",
+  "slug": "can-i-get-a-refund",
+  "title": "Can I get a refund?",
+  "summary": "",
+  "body": "If we cannot deliver your eSIM, yes. After delivery, we can ask for a refund within 30 days if no data has been used. The full rules are in the refund policy.",
+  "position": 5
+ },
+ {
+  "type": "policy",
+  "slug": "terms",
+  "title": "Terms and conditions",
+  "summary": "The agreement between you and SIMrayu.",
+  "body": "## Who sells to you\n\nThe legal seller’s name, registration and PAN or VAT number will appear here.\n\n## Your order\n\nAn order is accepted when payment is verified. It is complete when the supplier confirms your eSIM.\n\n## Fair use\n\nPlans are for personal travel. Any speed limit is shown on the plan before you pay.",
+  "draft": true
+ },
+ {
+  "type": "policy",
+  "slug": "privacy",
+  "title": "Privacy policy",
+  "summary": "What we collect, why, and who sees it.",
+  "body": "## What we collect\n\nName, email, phone number and order details. We never see or store card numbers.\n\n## Who we share it with\n\nPayment companies and service providers, only as needed to complete your order.\n\n## Your choices\n\nYou can ask to see, correct or delete your information.",
+  "draft": true
+ },
+ {
+  "type": "policy",
+  "slug": "refunds",
+  "title": "Refund policy",
+  "summary": "When you get your money back.",
+  "body": "## We could not deliver\n\nYou get a full refund, or another plan if you prefer.\n\n## Delivered, not used\n\nAsk within 30 days. No data may have been used. We confirm the result with the supplier.\n\n## Used\n\nOnce data has been used, we cannot refund the plan. If the service did not work, contact support.",
+  "draft": true
+ },
+ {
+  "type": "policy",
+  "slug": "cookies",
+  "title": "Cookie policy",
+  "summary": "Small files that make the site work.",
+  "body": "## Needed\n\nThese remember your currency, basket and sign-in.\n\n## Optional\n\nVisitor statistics run only if you agree.",
+  "draft": true
+ },
+ {
+  "type": "policy",
+  "slug": "payments",
+  "title": "Payment policy",
+  "summary": "How payment works.",
+  "body": "## Currency\n\nYou can browse in NPR or USD. Before you pay, we show the exact amount and currency you will be charged.\n\n## Verification\n\nWe confirm every payment with the payment company before ordering your eSIM.\n\n## Bank transfer\n\nA person checks each transfer, so delivery is not instant.",
+  "draft": true
+ },
+ {
+  "type": "policy",
+  "slug": "usage",
+  "title": "eSIM usage policy",
+  "summary": "Using your eSIM well.",
+  "body": "## One phone\n\nMost eSIMs can be installed once. Do not delete yours until the trip is over.\n\n## Where it works\n\nYour eSIM works only in the places listed on the plan.\n\n## Coverage\n\nSignal depends on local networks and where you are.",
+  "draft": true
+ }
+]

@@ -18,7 +18,7 @@ function Frame({ title, note, children, table }: { title: string; note?: string;
 /** One series over time, as the website's rising bars. Hover, tap or focus a day to read its value. */
 export function DayBars({ title, note, data, format, short, head }: { title: string; note?: string; data: Point[]; format: Fmt; short: Fmt; head: [string, string] }) {
   const [on, set] = useState<number | null>(null);
-  const max = niceMax(Math.max(...data.map((d) => d.value))), every = Math.ceil(data.length / 5);
+  const max = niceMax(Math.max(0, ...data.map((d) => d.value))), every = Math.ceil(data.length / 5);
   return (
     <Frame title={title} note={note} table={<TableView {...{ data, head, format }} />}>
       <p className="mb-3 h-6 text-[15px] text-muted" aria-live="polite">{on === null ? 'Point at or tap a day to see its value' : <><strong className="tnum text-pine">{format(data[on].value)}</strong> on {data[on].label}</>}</p>
@@ -38,5 +38,5 @@ export function DayBars({ title, note, data, format, short, head }: { title: str
 /** Ranked values. Each bar is labelled directly. */
 export function RankBars({ title, note, data, format, head }: { title: string; note?: string; data: Point[]; format: Fmt; head: [string, string] }) {
   const max = Math.max(1, ...data.map((d) => d.value));
-  return <Frame title={title} note={note} table={<TableView {...{ data, head, format }} />}><ul className="space-y-4">{data.map((d) => <li key={d.label}><div className="mb-1.5 flex items-center gap-2.5 text-[15px]">{d.mark}<span className="flex-1 font-semibold">{d.label}</span><span className="tnum">{format(d.value)}</span></div><div className="h-2.5 rounded-r-full bg-emerald" style={{ width: `${Math.max(1, (d.value / max) * 100)}%` }} /></li>)}</ul></Frame>;
+  return <Frame title={title} note={note} table={<TableView {...{ data, head, format }} />}>{!data.length && <p className="text-muted">Nothing in this period.</p>}<ul className="space-y-4">{data.map((d) => <li key={d.label}><div className="mb-1.5 flex items-center gap-2.5 text-[15px]">{d.mark}<span className="flex-1 font-semibold">{d.label}</span><span className="tnum">{format(d.value)}</span></div><div className="h-2.5 rounded-r-full bg-emerald" style={{ width: `${Math.max(1, (d.value / max) * 100)}%` }} /></li>)}</ul></Frame>;
 }

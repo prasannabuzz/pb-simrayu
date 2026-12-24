@@ -1,16 +1,17 @@
-// A throwaway API, worker and database for checking the website. The local database is never touched.
+// A throwaway API, worker and database for checking the website, Operations and the CMS. The local database is never touched.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Redis } from 'ioredis';
+import { Secret, TOTP } from 'otpauth';
 import pg from 'pg';
 
 const cwd = fileURLToPath(new URL('../apps/api', import.meta.url)), base = process.env.TEST_DATABASE_URL ?? 'postgresql://simrayu:simrayu-local@127.0.0.1:5433/simrayu';
-/** `web` is the address the website will have. The API takes the port after it, so checks with their own ports can run side by side. */
-export async function startApi(web) {
-  const port = Number(new URL(web).port) + 1000, name = `simrayu_check_${port}`, url = new URL(base), redisUrl = new URL(process.env.TEST_REDIS_URL ?? 'redis://127.0.0.1:6380');
-  url.pathname = `/${name}`; redisUrl.pathname = `/${8 + (port % 8)}`; // Local work uses Redis database 0.
-  const env = { ...process.env, APP_ENV: 'test', LOG_LEVEL: 'error', PORT: String(port), DATABASE_URL: url.href, REDIS_URL: redisUrl.href, WEB_ORIGIN: web, FX_SOURCE: 'fixed', PRISMA_HIDE_UPDATE_MESSAGE: '1' };
+/** The addresses the apps will have. The API takes a port 1000 above the first one, so checks with their own ports can run side by side. */
+export async function startApi({ web = 'http://localhost:3000', ops = 'http://localhost:3001', cms = 'http://localhost:3002' }, first) {
+  const port = Number(new URL(first).port) + 1000, name = `simrayu_check_${port}`, url = new URL(base), redisUrl = new URL(process.env.TEST_REDIS_URL ?? 'redis://127.0.0.1:6380');
+  url.pathname = `/${name}`; redisUrl.pathname = `/${9 + (port % 7)}`; // Local work uses Redis database 0, and the API's own tests use 1 to 8.
+  const env = { ...process.env, APP_ENV: 'test', LOG_LEVEL: 'error', PORT: String(port), DATABASE_URL: url.href, REDIS_URL: redisUrl.href, WEB_ORIGIN: web, OPS_ORIGIN: ops, CMS_ORIGIN: cms, FX_SOURCE: 'fixed', PRISMA_HIDE_UPDATE_MESSAGE: '1' };
   const run = (cmd, args) => { const r = spawnSync(cmd, args, { cwd, env, encoding: 'utf8' }); if (r.status) throw new Error(`${cmd} ${args.join(' ')} failed:\n${r.stdout}${r.stderr}`); };
   const admin = async (sql) => { const c = new pg.Client({ connectionString: base }); await c.connect().catch(() => { throw new Error('PostgreSQL is not running. Start it with: npm run services'); }); await c.query(sql); await c.end(); };
   if (!existsSync(`${cwd}/dist/main.js`)) throw new Error('Build first: npm run build');
@@ -28,8 +29,24 @@ export async function startApi(web) {
 
   const send = async (path, { token, key, ...o } = {}) => { const r = await fetch(`${api}/v1${path}`, { method: o.body ? 'POST' : 'GET', headers: { origin: web, 'content-type': 'application/json', ...(token && { 'x-order-token': token }), ...(key && { 'idempotency-key': key }) }, body: o.body && JSON.stringify(o.body) }), text = await r.text(); if (!r.ok) throw new Error(`${path}: ${r.status} ${text}`); return text ? JSON.parse(text) : null; };
   const until = async (what, f) => { for (let i = 0; i < 75; i++) { const x = await f(); if (x) return x; await new Promise((r) => setTimeout(r, 200)); } throw new Error(`waited too long for ${what}`); };
+  // Members of staff who have already set up two-factor sign-in. One session for each, shared by the checks that need that role.
+  const staff = new Map(), { LOCAL_PASSWORD } = await import('../apps/api/dist/seed-data.js');
+  const signIn = async (who) => {
+    const jar = {}, call = async (path, body) => { const r = await fetch(`${api}/v1${path}`, { method: 'POST', headers: { origin: ops, 'content-type': 'application/json', ...(jar.cookie && { cookie: jar.cookie, 'x-csrf-token': jar.csrf }) }, body: JSON.stringify(body) }), d = await r.json(); if (!r.ok) throw new Error(`${path}: ${r.status} ${JSON.stringify(d)}`); jar.cookie = r.headers.getSetCookie()[0]?.split(';')[0] ?? jar.cookie; jar.csrf = d.csrfToken ?? jar.csrf; return d; };
+    await call('/staff/login', { email: `${who}@example.com`, password: LOCAL_PASSWORD });
+    const { secret } = await call('/staff/two-factor', {});
+    await call('/staff/two-factor/confirm', { code: new TOTP({ secret: Secret.fromBase32(secret) }).generate() });
+    return jar;
+  };
+  const session = (who) => staff.get(who) ?? staff.set(who, signIn(who)).get(who);
   return {
-    url: api, stop, send,
+    url: api, stop, send, db, until, password: LOCAL_PASSWORD,
+    /** The code an authenticator app shows now, or `ahead` steps later, as each code works once. */
+    code: (secret, ahead = 0) => new TOTP({ secret: Secret.fromBase32(secret) }).generate({ timestamp: Date.now() + ahead * 30_000 }),
+    /** Opens pages as this member of staff: admin, operations, finance, finance.staff, support, content or marketing. */
+    as: async (page, who) => { const [name, value] = (await session(who)).cookie.split('='); await page.setCookie({ name, value, domain: 'localhost', path: '/', httpOnly: true }); },
+    /** Does something as this member of staff, without a page. */
+    act: async (who, path, body, method = body === undefined ? 'GET' : 'POST') => { const s = await session(who), r = await fetch(`${api}/v1${path}`, { method, headers: { origin: ops, cookie: s.cookie, 'x-csrf-token': s.csrf, 'content-type': 'application/json' }, body: body && JSON.stringify(body) }), text = await r.text(); if (!r.ok) throw new Error(`${path}: ${r.status} ${text}`); return text ? JSON.parse(text) : null; },
     /** The newest email to this address whose text matches. */
     mail: (to, match) => until(`an email to ${to}`, async () => (await send(`/mock/mail?to=${encodeURIComponent(to)}`)).map((m) => `${m.subject}\n${m.body}`).find((m) => match.test(m))),
     /** Pretends time has passed: checks and searches that wait run now. */
@@ -37,6 +54,10 @@ export async function startApi(web) {
     /** Pretends the held price ran out. */
     lapse: (number) => db.query(`UPDATE customer_order SET "quoteExpiresAt" = now() - interval '1 minute' WHERE number = $1`, [number]),
     used: async (number, usedMb) => { const { rows } = await db.query(`SELECT e.iccid FROM esim e JOIN supplier_order s ON s.id = e."supplierOrderId" JOIN order_item i ON i.id = s."itemId" JOIN customer_order o ON o.id = i."orderId" WHERE o.number = $1`, [number]); await send('/mock/supplier/usage', { body: { iccid: rows[0].iccid, usedMb } }); },
+    /** An order nobody has paid yet. */
+    order: async (plan = 'thailand-5gb-30d', email = `buyer-${crypto.randomUUID().slice(0, 8)}@example.com`) => { const q = await send('/quotes', { body: { packageSlug: plan } }), o = await send('/orders', { key: crypto.randomUUID(), body: { quoteId: q.id, name: 'Test Person', email, phone: '9800000000', phoneSupportsEsim: true, acceptsTerms: true } }); return { number: o.number, token: o.accessToken, email }; },
+    /** Its internal ID, which only staff pages use. */
+    id: async (number) => (await db.query('SELECT id FROM customer_order WHERE number = $1', [number])).rows[0].id,
     /** An order that is paid and delivered. */
     buy: async (plan = 'thailand-5gb-30d', email = `buyer-${crypto.randomUUID().slice(0, 8)}@example.com`) => {
       const q = await send('/quotes', { body: { packageSlug: plan } });

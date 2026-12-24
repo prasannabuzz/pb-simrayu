@@ -3,12 +3,15 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { busyDay } from './busy-day.mjs';
 import { all, start, watch } from './check-lib.mjs';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const site = ['/', '/destinations', '/destinations?type=region', '/destinations?type=global', '/destinations/thailand', '/destinations/asia', '/destinations/global', '/plans/thailand-5gb-30d', '/plans/india-unlimited-7d', '/plans/india-5gb-30d-calls', '/compare', '/devices', '/checkout/thailand-5gb-30d', '/checkout/india-3gb-15d?topup=SR-DEMO', '/pay/none', '/orders/SR-DEMO', '/orders/SR-DEMO/top-up', '/track', '/sign-in', '/account', '/help', '/help/install', '/contact', '/about', '/blog', '/blog/how-much-data', '/policies/terms', '/policies/privacy', '/policies/refunds', '/policies/cookies', '/policies/payments', '/policies/usage'];
 const extra = ['/compare?place=india', '/sign-in?new=1'], forms = ['/sign-in?reset=1', '/reset-password', '/reset-password?expired=1'];
 const ops = ['/', '/orders', '/orders/SR-26412', '/orders/SR-26411', '/orders/SR-26406', '/fulfilment', '/transfers', '/refunds', '/suppliers', '/catalogue', '/pricing', '/customers', '/payments', '/promotions', '/support', '/reports', '/staff', '/audit'];
+const opsNow = ['/', '/orders', '/fulfilment', '/transfers', '/refunds', '/support', '/catalogue', '/pricing', '/promotions', '/suppliers', '/customers', '/payments', '/reports', '/settings', '/staff', '/audit'];
+const cmsNow = ['/', '/homepage', '/faqs', '/destinations', '/destinations?open=japan', '/schedule', '/seo', '/content/new?type=blog', '/content/new?type=faq'];
 const cms = ['/', '/content/how-much-data', '/content/refunds', '/homepage', '/destinations', '/faqs', '/testimonials', '/media', '/seo', '/schedule', '/revisions'];
 const routes = {
   index: ['/'],
@@ -16,7 +19,7 @@ const routes = {
   ...Object.fromEntries([...'bcdefghi'].map((c) => [`concept-${c}`, [...site, ...extra]])),
   'concept-j': [...site, ...extra, ...forms],
   web: [...site, ...extra, ...forms].filter((r) => !/SR-DEMO|expired/.test(r)), // Real orders are added below.
-  ops, cms, 'preview-ops': ops, 'preview-cms': cms,
+  ops: opsNow, cms: cmsNow, 'preview-ops': ops, 'preview-cms': cms,
 };
 mkdirSync(new URL('../.checks', import.meta.url), { recursive: true });
 const only = process.argv.slice(2), web = ['web', 'ops', 'cms'];
@@ -32,6 +35,17 @@ if (api && (!only.length || only.includes('web'))) {
   keys = { [o.number]: o.token, [open.number]: open.accessToken };
   for (const r of [`/orders/${o.number}`, `/orders/${o.number}/top-up`, `/checkout/${top.slug}?topup=${o.number}`, `/orders/${open.number}`, `/pay/${open.number}`]) jobs.push(...[375, 1440].map((w) => ({ app: 'web', r, w })));
 }
+if (api && (!only.length || only.includes('ops'))) {
+  const { supplier, ...orders } = await busyDay(api);
+  for (const r of [...Object.values(orders).map((o) => `/orders/${o.id}`), `/suppliers/${supplier.id}`]) jobs.push(...[375, 1440].map((w) => ({ app: 'ops', r, w, name: r.startsWith('/orders') ? `order_${Object.entries(orders).find(([, o]) => r.endsWith(o.id))[0]}` : 'supplier' })));
+}
+if (api && (!only.length || only.includes('cms'))) {
+  const list = await api.act('admin', '/cms/entries'), pick = (type) => list.find((e) => e.type === type).id, post = await api.act('admin', '/cms/entries', { type: 'blog', slug: 'scheduled', title: 'A post that goes live later', summary: 'A summary.', body: 'Some text.\n\n## A heading\n\nMore text.' });
+  await api.act('admin', `/cms/revisions/${post.revisions[0].id}/schedule`, { publishAt: new Date(Date.now() + 3 * 86_400_000) });
+  for (const [name, id] of [['blog', pick('blog')], ['policy', pick('policy')], ['faq', pick('faq')], ['guide', pick('guide')], ['scheduled', post.id]]) jobs.push(...[375, 1440].map((w) => ({ app: 'cms', r: `/content/${id}`, w, name })));
+}
+// Once for the whole browser. Setting it for each page would sign the other pages out for a moment.
+if (api && (!only.length || only.some((a) => ['ops', 'cms'].includes(a)))) { const page = await browser.newPage(); await api.as(page, 'admin'); await page.close(); }
 const total = jobs.length, problems = [], links = new Set();
 async function worker() {
   for (let j; (j = jobs.shift()); ) {
@@ -48,7 +62,7 @@ async function worker() {
       await page.evaluate(axe);
       const bad = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => `${n.target} ${n.any[0]?.message ?? ''}`).join(' | ')} (${v.nodes.length})`));
       found.push(...bad);
-      await page.screenshot({ path: fileURLToPath(new URL(`../.checks/${j.app}${j.r.replace(/[^a-zA-Z0-9]+/g, '_')}-${j.w}.png`, import.meta.url)), fullPage: true });
+      await page.screenshot({ path: fileURLToPath(new URL(`../.checks/${j.app}${j.name ? `_${j.name}` : j.r.replace(/[^a-zA-Z0-9]+/g, '_')}-${j.w}.png`, import.meta.url)), fullPage: true });
     } catch (e) { found.push(`could not check: ${e.message}`); }
     await page.close();
     if (found.length) problems.push(`${j.app}${j.r} at ${j.w}\n  ${[...new Set(found)].join('\n  ')}`);

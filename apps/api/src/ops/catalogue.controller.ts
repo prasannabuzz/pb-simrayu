@@ -7,6 +7,7 @@ import { AppError, badRequest, conflict, isUniqueViolation, notFound } from '../
 import { Id, page, paged, text, ZBody, ZQuery } from '../common/zod.ts';
 import { Db, type Tx } from '../db/db.service.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
+import { DestinationKind } from '../generated/prisma/enums.ts';
 import { Audit } from '../identity/audit.service.ts';
 import { CurrentStaff, Staff, type StaffMember } from '../identity/auth.ts';
 import type { Permission } from '../identity/permissions.ts';
@@ -17,7 +18,7 @@ import { lowestAllowed, marginPercent, money } from '../pricing/engine.ts';
 import { Pricing } from '../pricing/pricing.service.ts';
 
 const decimal = (max: number) => z.string().regex(/^\d{1,8}(\.\d{1,4})?$/, 'Enter a number such as 40 or 0.50').refine((v) => Number(v) <= max, `Use ${max} or less`);
-const packages = page.extend({ search: z.string().trim().max(100).optional(), destination: z.string().max(100).optional(), visible: z.stringbool().optional(), kind: z.enum(['sim', 'topup']).optional() });
+const packages = page.extend({ search: z.string().trim().max(100).optional(), destination: z.string().max(100).optional(), visible: z.stringbool().optional(), kind: z.enum(['sim', 'topup']).optional(), place: z.enum(DestinationKind).optional() });
 const supplierPackages = page.extend({ search: z.string().trim().max(100).optional(), notImported: z.stringbool().optional() });
 const editPackage = z.object({ title: text(150).optional(), visible: z.boolean().optional(), featured: z.boolean().optional(), fairUse: z.string().max(500).nullable().optional() });
 const importBody = z.object({ supplierPackageIds: z.array(z.uuid()).min(1).max(500) });
@@ -28,6 +29,7 @@ const supplierBody = z.object({ enabled: z.boolean().optional(), orderingPaused:
 const matchBody = z.object({ createMissing: z.boolean().default(false).describe('Also add countries we do not have yet. They start hidden') });
 const syncBody = z.object({ acceptLargeLoss: z.boolean().default(false).describe('Only after checking why a sync was held') });
 const rule = z.object({ scope: z.enum(['global', 'supplier', 'destination', 'package']), targetId: z.uuid().nullable(), markupPercent: decimal(500), markupFixed: decimal(1000).default('0').describe('US dollars') });
+const tryPricing = z.object({ markupPercent: decimal(500), minMarginPercent: SETTINGS.pricing.shape.minMarginPercent.unwrap().optional(), fxBufferPercent: SETTINGS.pricing.shape.fxBufferPercent.unwrap().optional() });
 const manualRate = z.object({ rate: z.string().regex(/^\d{2,3}(\.\d{1,6})?$/, 'Enter a rate such as 148.10'), reason: text(300, 'Give a reason'), expiresAt: z.coerce.date() });
 const coupon = z.object({ code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, 'Use 3 to 20 letters and numbers'), percent: z.number().min(1).max(90), startsAt: z.coerce.date(), endsAt: z.coerce.date(), maxUses: z.number().int().positive().nullable(), perEmail: z.number().int().min(1).max(100).default(1), destinations: z.array(z.string().max(100)).max(300).default([]) }).refine((c) => c.endsAt > c.startsAt, { path: ['endsAt'], message: 'Choose an end after the start' });
 const settingBody = z.object({ value: z.unknown() });
@@ -109,8 +111,8 @@ export class OpsCatalogueController {
   // ── Our catalogue ──
   @Staff('pricing.view') @Get('packages')
   async packages(@CurrentStaff() by: StaffMember, @ZQuery(packages) q: z.infer<typeof packages>) {
-    const where: Prisma.PackageWhereInput = { visible: q.visible, kind: q.kind, ...(q.destination && { destination: { slug: q.destination } }), ...(q.search && { title: { contains: q.search, mode: 'insensitive' } }) };
-    const [rows, total, rate] = await Promise.all([this.db.package.findMany({ where, include: { prices: true, destination: { select: { slug: true, name: true } }, sources: { orderBy: { priority: 'asc' }, include: { supplierPackage: { omit: { raw: true }, include: { supplier: { select: { name: true } }, costs: { orderBy: { validFrom: 'desc' }, take: 1 } } } } } }, orderBy: [{ destination: { name: 'asc' } }, { title: 'asc' }], ...paged(q) }), this.db.package.count({ where }), this.pricing.currentRate()]);
+    const where: Prisma.PackageWhereInput = { visible: q.visible, kind: q.kind, ...((q.destination || q.place) && { destination: { slug: q.destination, kind: q.place } }), ...(q.search && { title: { contains: q.search, mode: 'insensitive' } }) };
+    const [rows, total, rate] = await Promise.all([this.db.package.findMany({ where, include: { prices: true, destination: { select: { slug: true, name: true, iso2: true, _count: { select: { covers: true } } } }, sources: { orderBy: { priority: 'asc' }, include: { supplierPackage: { omit: { raw: true }, include: { supplier: { select: { name: true } }, costs: { orderBy: { validFrom: 'desc' }, take: 1 } } } } } }, orderBy: [{ destination: { name: 'asc' } }, { title: 'asc' }], ...paged(q) }), this.db.package.count({ where }), this.pricing.currentRate()]);
     const costs = by.permissions.has('costs.view');
     return { total, items: rows.map(({ sources, ...p }) => {
       const sp = sources[0]?.supplierPackage, c = sp?.costs[0];
@@ -170,6 +172,9 @@ export class OpsCatalogueController {
       return after;
     });
   }
+  @ApiOperation({ summary: 'See what another default markup or other limits would do. Saves nothing' })
+  @Staff('costs.view') @HttpCode(200) @Post('pricing-preview')
+  async preview(@ZBody(tryPricing) b: z.infer<typeof tryPricing>) { return this.pricing.preview({ markupPercent: b.markupPercent, settings: { ...(await this.settings.get('pricing')), ...(b.minMarginPercent && { minMarginPercent: b.minMarginPercent }), ...(b.fxBufferPercent && { fxBufferPercent: b.fxBufferPercent }) } }); }
   @Staff('pricing.edit') @HttpCode(204) @Delete('pricing-rules/:id')
   async removeRule(@Id() id: string, @CurrentStaff() by: StaffMember) {
     await this.db.$transaction(async (tx) => {

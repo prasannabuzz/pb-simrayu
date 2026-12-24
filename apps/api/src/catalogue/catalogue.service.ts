@@ -55,7 +55,7 @@ export class Catalogue {
       },
     });
     if (!d) throw notFound('Destination');
-    return { slug: d.slug, name: d.name, kind: d.kind, iso2: d.iso2, note: d.note, tags: d.tags, covers: d.covers, alsoCoveredBy: d.coveredBy, packages: d.packages.map(packageView) };
+    return { slug: d.slug, name: d.name, kind: d.kind, iso2: d.iso2, note: d.note, seoTitle: d.seoTitle || null, seoText: d.seoText || null, tags: d.tags, covers: d.covers, alsoCoveredBy: d.coveredBy, packages: d.packages.map(packageView) };
   }
   async package(slug: string) {
     const p = await this.db.package.findFirst({ where: { slug, ...onSale, kind: 'sim' }, include: withPrices });

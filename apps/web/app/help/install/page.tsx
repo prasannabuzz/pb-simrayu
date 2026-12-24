@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { sections } from '@simrayu/kit/text';
 import { Page, Title } from '@/components/chrome';
 import { Card } from '@/components/kit';
 import { InstallSteps } from '@/components/install';
-export const metadata: Metadata = { title: 'Install guide' };
-const fixes = [['The code won’t scan', 'Show it on another screen, or enter the details by hand from your order page.'], ['It says “Activating” for a long time', 'Stay on Wi-Fi and wait a few minutes. Many eSIMs finish activating only when you reach the destination.'], ['There’s no internet after landing', 'Check that the eSIM is chosen for mobile data and its roaming is on. Then switch airplane mode on and off.'], ['It says the code was already used', 'Look in your SIM settings first, as it may already be installed. If it isn’t there, contact us.']];
-export default function Install() { return <Page narrow><Title sub="Do this on Wi-Fi, ideally before you travel.">Install your eSIM</Title><Card><InstallSteps title="Step by step" /></Card><h2 className="mt-12 text-3xl">If something goes wrong</h2><dl className="mt-5 space-y-6">{fixes.map(([t, b]) => <div key={t}><dt className="font-display text-xl font-semibold text-pine">{t}</dt><dd className="mt-1 text-muted">{b}</dd></div>)}</dl></Page>; }
+import { getInstall } from '@/lib/server';
+export async function generateMetadata(): Promise<Metadata> { const w = await getInstall(); return { title: w.seoTitle === w.title ? 'Install guide' : w.seoTitle, description: w.seoText || undefined }; }
+/** The steps are part of the website. The list of fixes is written in the CMS. */
+export default async function Install() { const w = await getInstall(), fixes = sections(w.body); return <Page narrow><Title sub={w.summary}>{w.title}</Title><Card><InstallSteps title="Step by step" /></Card>{fixes.length > 0 && <><h2 className="mt-12 text-3xl">If something goes wrong</h2><div className="mt-5 space-y-6">{fixes.map((s, i) => <section key={i}>{s.heading && <h3 className="text-xl">{s.heading}</h3>}{s.text.map((t, j) => <p key={j} className="mt-1 text-muted">{t}</p>)}</section>)}</div></>}</Page>; }

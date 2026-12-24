@@ -9,5 +9,5 @@
     "start": "next start -p 3002",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": { "@simrayu/ui": "*", "@simrayu/kit": "*", "@simrayu/mock-data": "*", "@simrayu/storefront": "*" }
+  "dependencies": { "@simrayu/ui": "*", "@simrayu/kit": "*" }
 }

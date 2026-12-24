@@ -22,6 +22,8 @@ import { Mailer, MockMailer, SmtpMailer } from './notify/mailer.ts';
 import { Notify } from './notify/notify.service.ts';
 import { OpsCatalogueController } from './ops/catalogue.controller.ts';
 import { OpsOrdersController } from './ops/orders.controller.ts';
+import { ReportsController } from './ops/reports.controller.ts';
+import { OpsSupportController, SupportController } from './support/support.controller.ts';
 import { OrderAccessService } from './orders/access.service.ts';
 import { OrdersController } from './orders/orders.controller.ts';
 import { Orders } from './orders/orders.service.ts';
@@ -45,7 +47,7 @@ export class AppModule {
   static with(config: Config): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, CatalogueController, CustomersController, OrdersController, ContentController, StaffController, OpsOrdersController, OpsCatalogueController, CmsController, WebhooksController, ...(config.local ? [MockController] : [])],
+      controllers: [HealthController, CatalogueController, CustomersController, OrdersController, ContentController, StaffController, OpsOrdersController, OpsCatalogueController, ReportsController, OpsSupportController, SupportController, CmsController, WebhooksController, ...(config.local ? [MockController] : [])],
       providers: [
         { provide: CONFIG, useValue: config }, Db, Settings, RateLimiter, Sessions, Tokens, Audit, Jobs, JobRunner, Notify, MockMailer,
         { provide: Mailer, inject: [MockMailer], useFactory: (inbox: MockMailer) => (config.email ? new SmtpMailer(config.email, inbox) : inbox) },

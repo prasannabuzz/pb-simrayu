@@ -7,7 +7,7 @@ import type { Place } from '@/lib/plans';
 import { PlaceSearch } from './bits';
 import { Button, ButtonLink, Logo, Mark, cx, useToast } from './kit';
 import { Shapes } from './scene';
-import { policies } from '@/lib/content';
+import { builtIn } from '@/lib/content';
 import { messageOf } from '@/lib/api';
 import { useStore } from '@/lib/store';
 
@@ -68,7 +68,7 @@ export function TabBar() {
 export const Backdrop = ({ children }: { children: React.ReactNode }) => <div className="relative isolate"><Shapes />{children}</div>;
 export function Footer() {
   const signedIn = !!useStore().customer;
-  const groups: [string, [string, string][]][] = [['Shop', [['/destinations', 'All destinations'], ['/compare', 'All sizes'], ['/devices', 'Phone check']]], ['Help', [['/help', 'Help centre'], ['/help/install', 'Install guide'], ['/track', 'Find my order'], ['/contact', 'Contact us']]], ['SIMrayu', [['/about', 'About'], ['/blog', 'Travel notes'], [signedIn ? '/account' : '/sign-in', signedIn ? 'My eSIMs' : 'Sign in']]], ['Policies', Object.entries(policies).map(([k, p]) => [`/policies/${k}`, p.title])]];
+  const groups: [string, [string, string][]][] = [['Shop', [['/destinations', 'All destinations'], ['/compare', 'All sizes'], ['/devices', 'Phone check']]], ['Help', [['/help', 'Help centre'], ['/help/install', 'Install guide'], ['/track', 'Find my order'], ['/contact', 'Contact us']]], ['SIMrayu', [['/about', 'About'], ['/blog', 'Travel notes'], [signedIn ? '/account' : '/sign-in', signedIn ? 'My eSIMs' : 'Sign in']]], ['Policies', builtIn.policies.map((p) => [`/policies/${p.slug}`, p.title])]];
   return (
     <footer className="on-dark mt-20 rounded-t-[36px] bg-pine text-white sm:mt-24 sm:rounded-t-[56px]"><div className={cx(wrap, 'pt-14 pb-24 md:pb-10')}>
         <div className="grid gap-10 lg:grid-cols-[1.1fr_3fr]"><div><Logo reverse width={170} /><p className="mt-4 max-w-60 text-mint">Travel eSIMs from Nepal, for wherever you land.</p></div>

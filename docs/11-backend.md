@@ -1,4 +1,4 @@
-# 11. Backend (Phases 3 and 4)
+# 11. Backend (Phases 3, 4 and 6)
 
 One codebase in `apps/api`, run as two processes: the **API** and the **worker**. It starts with a **mock supplier and a mock payment**, so no real eSIM is bought and no money moves. Airalo and real email are built, and join when their settings are added.
 
@@ -71,13 +71,13 @@ Locally, email to anyone else stays in the test inbox. On staging it fails and s
 
 ## The website
 
-`apps/web` takes places, plans, prices, phones, orders and accounts from this API. It holds no sample data.
+`apps/web` takes places, plans, prices, phones, orders and accounts from this API. It holds no sample data. Its blog, questions, policies, About page, install fixes and homepage come from the CMS.
 
 - **Pages load their plans on the server** and keep them for a minute. Quotes, orders and sign-in go from the browser straight to the API.
 - **The price charged always comes from a quote.** The website never works out a price.
 - **Guests:** the browser that placed an order can open it for a day. After that they use "Find my order": an emailed link shows progress, and a 6-digit code shows the QR code for 30 minutes.
 - **Paying:** the only ways to pay are a test payment and a test bank transfer. Khalti and eSewa appear by themselves once their connections exist.
-- **If the API is down,** help and policy pages still open.
+- **If the API is down,** help, blog and about pages show the words built into the website (`lib/content.ts`). Policy pages open and say the policy can't be loaded, so a draft never stands in for approved text.
 - **Settings:** `apps/web/.env.example`. The website must run on the address in the API's `WEB_ORIGIN`.
 
 Check it in a browser, after `npm run build`:
@@ -89,6 +89,24 @@ npm run check:pages -- web
 
 Each check starts its own API and worker with its own `simrayu_check_*` database, and removes it afterwards.
 
+## Operations and CMS
+
+`apps/ops` and `apps/cms` hold no sample data either. How to use them is in the [staff guide](12-staff-guide.md).
+
+- **To run them:** `npm run dev:ops` and `npm run dev:cms`, with the API running. If your local database is older than Phase 6, run `npm run setup:api` first.
+- **Signing in** needs an authenticator app the first time. One sign-in works for both portals.
+- **Their addresses** must match `OPS_ORIGIN` and `CMS_ORIGIN` in the API's settings. `API_URL` tells each portal where the API is.
+- **Buttons follow the role,** but the API decides. After each change, everything on the screen is read again.
+- **Shared code** is in `packages/kit/src/portal`: sign-in, reading and saving (`client.ts`), tables, confirm boxes.
+- **Long text** has one format, read by `packages/kit/src/text.ts`: an empty line starts a paragraph, `## ` starts a heading.
+
+```bash
+npm run check:flows -- portals          # add a word from a name to run only those: -- portals refund
+npm run check:pages -- ops cms
+```
+
+The journeys are in `scripts/portal-flows.mjs`. They sign in as different roles in their own database, so your local staff accounts are not touched.
+
 ## Rules to keep
 
 1. **An order that might exist at the supplier is never sent again.** After a timeout the worker only searches. Ordering again needs a person to confirm that no order exists.
@@ -97,21 +115,21 @@ Each check starts its own API and worker with its own `simrayu_check_*` database
 4. **Coming back from a gateway proves nothing.** The API asks the gateway itself.
 5. **Every route states who may use it.** A route without a rule is refused.
 6. **Two people** are needed for refunds, and for bank transfers that staff entered.
+7. **A policy is published only with the name of the lawyer** who approved that version.
+8. **The contact form never says** whether an order or a ticket exists.
 
-## Not in this phase
+## Not built yet
 
 | Missing | Planned |
 |---|---|
-| Operations and CMS still show sample data. They do not call this API yet | Phase 6 |
-| The website's help, blog and policy text is in the code (`packages/storefront/src/content.ts`), not the CMS | Phase 6 |
-| The website's contact form. It sends nothing, and says so | With support tickets |
 | Airalo with a real account | When the sandbox credentials arrive |
 | Email through a real provider | When a provider is chosen |
 | Airalo's own list of compatible phones | Later. The website uses our list |
-| Operations screens for matching countries, supplier credit and supplier refunds | Phase 6. The API has them |
 | Khalti and eSewa | Phase 5 |
 | Upload of bank-transfer proofs, and the media library | Needs object storage |
-| Support tickets, campaigns, segments, referrals, settlements | Phases 5 and 6 |
+| Campaigns, customer segments, referrals | Not planned yet. Discount codes work |
+| Settlement reports from payment companies | Phase 5 |
+| Testimonials | When there are real reviews. The CMS has no page for them |
 | A way to create the first administrator outside local development | Before staging |
 | Hosting, deployment and automatic test runs | Phase 7 |
 

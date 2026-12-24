@@ -3,6 +3,8 @@ export { Badge, Button, ButtonLink, Check, Dropdown, Flag, Input, Logo, Notice, 
 export { downloadCsv, type Column } from '@simrayu/ui';
 export * from './blocks';
 export * from './charts';
+export * from './client';
 export * from './confirm';
 export * from './shell';
+export * from './staff';
 export * from './table';

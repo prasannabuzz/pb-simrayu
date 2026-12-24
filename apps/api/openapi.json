@@ -1401,6 +1401,47 @@
     ]
    }
   },
+  "/v1/staff/password": {
+   "post": {
+    "operationId": "StaffController_changePassword",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "current",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Change your own password. Signs you out everywhere else",
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
   "/v1/staff/users": {
    "get": {
     "operationId": "StaffController_list",
@@ -1522,6 +1563,50 @@
     ]
    }
   },
+  "/v1/staff/users/{id}/reset-password": {
+   "post": {
+    "operationId": "StaffController_resetPassword",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Give someone a new password when theirs is forgotten. Signs them out. Two-factor stays on",
+    "tags": [
+     "Staff"
+    ]
+   }
+  },
   "/v1/staff/users/{id}/reset-two-factor": {
    "post": {
     "operationId": "StaffController_resetTwoFactor",
@@ -1590,6 +1675,8 @@
             "suppliers.view",
             "suppliers.manage",
             "costs.view",
+            "support.view",
+            "support.edit",
             "catalogue.edit",
             "pricing.view",
             "pricing.edit",
@@ -1664,6 +1751,8 @@
             "suppliers.view",
             "suppliers.manage",
             "costs.view",
+            "support.view",
+            "support.edit",
             "catalogue.edit",
             "pricing.view",
             "pricing.edit",
@@ -1734,6 +1823,15 @@
      },
      {
       "name": "entityId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "search",
       "required": false,
       "in": "query",
       "schema": {
@@ -1825,6 +1923,21 @@
       }
      },
      {
+      "name": "delivery",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "not_ready",
+        "available",
+        "sent",
+        "send_failed",
+        "delivered"
+       ]
+      }
+     },
+     {
       "name": "from",
       "required": false,
       "in": "query",
@@ -1842,6 +1955,30 @@
       "in": "query",
       "schema": {
        "type": "string"
+      }
+     },
+     {
+      "name": "method",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     {
+      "name": "sort",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "newest",
+       "type": "string",
+       "enum": [
+        "newest",
+        "oldest",
+        "highest",
+        "lowest"
+       ]
       }
      }
     ],
@@ -2005,6 +2142,138 @@
     ],
     "responses": {
      "202": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/orders/{id}/cancel": {
+   "post": {
+    "operationId": "OpsOrdersController_cancel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "note"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Cancel an order nobody has paid for",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/payment-methods": {
+   "get": {
+    "operationId": "OpsOrdersController_methods",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Every way to pay this server is connected to. `ready` is false while the bank account is missing",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
+  "/v1/ops/payments": {
+   "get": {
+    "operationId": "OpsOrdersController_paymentList",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "open",
+        "submitted",
+        "paid",
+        "failed",
+        "cancelled",
+        "expired",
+        "review",
+        "duplicate"
+       ]
+      }
+     },
+     {
+      "name": "method",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
       "description": ""
      }
     },
@@ -2539,6 +2808,21 @@
     ]
    }
   },
+  "/v1/ops/supplier-refunds": {
+   "get": {
+    "operationId": "OpsOrdersController_supplierRefunds",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Requests to suppliers that have no answer yet",
+    "tags": [
+     "Operations: orders and money"
+    ]
+   }
+  },
   "/v1/ops/customers": {
    "get": {
     "operationId": "OpsOrdersController_customers",
@@ -3060,6 +3344,19 @@
         "topup"
        ]
       }
+     },
+     {
+      "name": "place",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "country",
+        "region",
+        "global"
+       ]
+      }
      }
     ],
     "responses": {
@@ -3409,6 +3706,48 @@
     ]
    }
   },
+  "/v1/ops/pricing-preview": {
+   "post": {
+    "operationId": "OpsCatalogueController_preview",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "markupPercent": {
+          "type": "string",
+          "pattern": "^\\d{1,8}(\\.\\d{1,4})?$"
+         },
+         "minMarginPercent": {
+          "type": "string",
+          "pattern": "^\\d{1,2}(\\.\\d{1,3})?$"
+         },
+         "fxBufferPercent": {
+          "type": "string",
+          "pattern": "^\\d{1,2}(\\.\\d{1,3})?$"
+         }
+        },
+        "required": [
+         "markupPercent"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "See what another default markup or other limits would do. Saves nothing",
+    "tags": [
+     "Operations: catalogue and pricing"
+    ]
+   }
+  },
   "/v1/ops/pricing-rules/{id}": {
    "delete": {
     "operationId": "OpsCatalogueController_removeRule",
@@ -3696,6 +4035,335 @@
     ]
    }
   },
+  "/v1/ops/reports/sales": {
+   "get": {
+    "operationId": "ReportsController_sales",
+    "parameters": [
+     {
+      "name": "from",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     {
+      "name": "to",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+       "description": "Included"
+      }
+     },
+     {
+      "name": "currency",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "NPR",
+       "type": "string",
+       "enum": [
+        "NPR",
+        "USD"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Sales for a period, by the day the money arrived. Costs appear only for roles that may see them",
+    "tags": [
+     "Operations: reports"
+    ]
+   }
+  },
+  "/v1/ops/tickets": {
+   "get": {
+    "operationId": "OpsSupportController_list",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "open",
+        "waiting",
+        "resolved"
+       ]
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "mine",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: support"
+    ]
+   }
+  },
+  "/v1/ops/tickets/{id}": {
+   "get": {
+    "operationId": "OpsSupportController_one",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "One ticket. `orderId` is there only when the order belongs to the same email address",
+    "tags": [
+     "Operations: support"
+    ]
+   },
+   "patch": {
+    "operationId": "OpsSupportController_change",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "waiting",
+           "resolved"
+          ]
+         },
+         "mine": {
+          "description": "true takes the ticket, false gives it back",
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: support"
+    ]
+   }
+  },
+  "/v1/ops/tickets/{id}/replies": {
+   "post": {
+    "operationId": "OpsSupportController_reply",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Email an answer to the customer",
+    "tags": [
+     "Operations: support"
+    ]
+   }
+  },
+  "/v1/ops/tickets/{id}/notes": {
+   "post": {
+    "operationId": "OpsSupportController_note",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "summary": "A note for staff only",
+    "tags": [
+     "Operations: support"
+    ]
+   }
+  },
+  "/v1/support": {
+   "post": {
+    "operationId": "SupportController_ask",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "email": {
+          "type": "string",
+          "maxLength": 254
+         },
+         "orderNumber": {
+          "default": "",
+          "type": "string",
+          "maxLength": 40
+         },
+         "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+         },
+         "ticket": {
+          "default": "",
+          "description": "The reference from our email, when this answers it",
+          "type": "string",
+          "maxLength": 20
+         }
+        },
+        "required": [
+         "topic",
+         "email",
+         "message"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "summary": "Send a message to support. The answer never says whether an order or a ticket exists",
+    "tags": [
+     "Support"
+    ]
+   }
+  },
   "/v1/cms/entries": {
    "get": {
     "operationId": "CmsController_list",
@@ -3970,6 +4638,24 @@
       }
      }
     ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "approvedBy": {
+          "default": "",
+          "description": "Policies only: the lawyer who approved this text",
+          "type": "string",
+          "maxLength": 200
+         }
+        }
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -4000,6 +4686,12 @@
        "schema": {
         "type": "object",
         "properties": {
+         "approvedBy": {
+          "default": "",
+          "description": "Policies only: the lawyer who approved this text",
+          "type": "string",
+          "maxLength": 200
+         },
          "publishAt": {}
         },
         "required": [
@@ -4061,6 +4753,115 @@
      }
     },
     "summary": "Bring an old version back as a new draft",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/faqs/order": {
+   "post": {
+    "operationId": "CmsController_orderFaqs",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ids": {
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+         }
+        },
+        "required": [
+         "ids"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "The order of questions on the website. Takes effect at once",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/destinations": {
+   "get": {
+    "operationId": "CmsController_places",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "The words on each destination page",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/destinations/{id}": {
+   "patch": {
+    "operationId": "CmsController_editPlace",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "seoTitle": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "seoText": {
+          "type": "string",
+          "maxLength": 400
+         }
+        },
+        "required": [
+         "note",
+         "seoTitle",
+         "seoText"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Change those words. Takes effect at once",
     "tags": [
      "CMS"
     ]

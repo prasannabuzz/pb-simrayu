@@ -11,6 +11,8 @@ export interface TemplateData {
   low_data: { number: string; title: string; token: string; level: LowData };
   payment_checking: { number: string };
   refund_sent: { number: string; amount: string };
+  ticket_received: { number: string };
+  ticket_reply: { number: string; text: string };
 }
 export type TemplateName = keyof TemplateData;
 /** What an email says. How it looks is decided once, below. */
@@ -39,6 +41,8 @@ const templates: { [T in TemplateName]: (d: TemplateData[T], web: string) => Mes
   low_data: (d, web) => { const [title, line] = LEVELS[d.level](d.title); return { subject: `${title}: order ${d.number}`, title, lines: [line, 'Open your order to see what is left and whether you can add more.'], button: { label: 'Open your order', url: link(web, d.number, d.token) } }; },
   payment_checking: (d) => ({ subject: `We are checking your payment for ${d.number}`, title: 'We are checking your payment', lines: ['We received your payment details and a person is checking them. Please do not pay again. We will email you when it is done.'] }),
   refund_sent: (d) => ({ subject: `Refund for ${d.number}`, title: 'We sent your refund', lines: [`We returned ${d.amount} for order ${d.number}. Your bank or wallet may take a few days to show it.`] }),
+  ticket_received: (d) => ({ subject: `We have your message: ${d.number}`, title: 'We have your message', lines: [`Your reference is ${d.number}. A person will read your message and answer by email.`], after: 'If you did not write to us, ignore this email.' }),
+  ticket_reply: (d, web) => ({ subject: `SIMrayu support: ${d.number}`, title: 'An answer to your message', lines: d.text.split(/\n{2,}/), button: { label: 'Reply', url: `${web}/contact?ticket=${d.number}` }, after: 'SIMrayu staff will never ask for your password, card number or sign-in code.' }),
 };
 
 export function render<T extends TemplateName>(name: T, data: TemplateData[T], web: string) {

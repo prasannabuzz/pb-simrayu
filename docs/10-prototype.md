@@ -1,6 +1,6 @@
 # 10. Phase 2 prototype
 
-A customer website, an Operations portal and a CMS, all with sample data. The website is built from Concept J, one of ten designs. All ten are kept in the `preview` folder. There is no backend, supplier connection, real payment or email.
+The prototype was a customer website, an Operations portal and a CMS with sample data. **Since 24 December 2026 all three use the real backend** ([document 11](11-backend.md)); only the designs in the `preview` folder still use sample data. The website is built from Concept J, one of ten designs.
 
 ## Run it
 
@@ -32,7 +32,7 @@ Redesigned on 24 December 2026 to match the website. The earlier versions are ke
 - **The menu stays down the side** because Operations has 15 pages. On phones there is a tab bar with four pages, and a Menu button opens the rest.
 - **The search box is new.** In Operations it finds orders (by number, customer name or email) and pages. In the CMS it finds content and pages.
 - **On phones and other narrow windows, each table row is a card,** so tables do not scroll sideways. A Sort button replaces the column headings.
-- **The CMS now matches the website's content.** Homepage lists the website's real sections. Questions, posts and policies start from the website's own text (`packages/storefront/src/content.ts`). Editing them still does not change the website.
+- **The CMS now matches the website's content.** Homepage lists the website's real sections. Publishing there changes the website (Phase 6).
 - Date and time fields still use the browser's own picker.
 - **Checks:** `npm run check:flows -- portals`, `npm run check:flows -- before` (the earlier versions), and `npm run check:pages -- ops cms`.
 
@@ -69,6 +69,8 @@ Redesigned on 24 December 2026 to match the website. The earlier versions are ke
 
 ## What is real and what is sample
 
+This describes the designs in the `preview` folder.
+
 | Real | Sample |
 |---|---|
 | Logo, colours, fonts | Plans, costs, prices, network names |
@@ -77,8 +79,8 @@ Redesigned on 24 December 2026 to match the website. The earlier versions are ke
 | Country and region names | QR codes: they contain a plain "not a real eSIM" message |
 
 - Website orders are saved only in the browser that made them. Operations and CMS changes disappear on reload.
-- The website, Operations and CMS do not share data yet. An order placed on the website does not appear in Operations.
-- Roles are shown but not enforced. There is no staff sign-in yet.
+- The previews do not share data. An order placed in one does not appear in the earlier Operations.
+- Roles are shown but not enforced in the earlier Operations and CMS.
 - Policies are layout drafts, not legal text.
 
 ## Decisions made while building
@@ -131,7 +133,7 @@ Limits:
 
 ### Operations and CMS, current design
 
-Imported 2026-12-24, one file each: editable layers, a snapshot of `apps/ops` and `apps/cms`.
+Imported 2026-12-24, one file each: editable layers, a snapshot of `apps/ops` and `apps/cms` before Phase 6. The look is the same, but Phase 6 added sign-in, Settings and supplier pages, and removed Testimonials and Media, so the files are behind the code.
 
 | Portal | File | Desktop | Phone |
 |---|---|---|---|

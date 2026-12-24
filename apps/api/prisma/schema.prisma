@@ -243,6 +243,8 @@ model Destination {
   kind      DestinationKind
   iso2      String?            @unique
   note      String             @default("")
+  seoTitle  String             @default("")
+  seoText   String             @default("")
   tags      String[]
   popular   Int?
   visible   Boolean            @default(true)
@@ -494,6 +496,7 @@ model CustomerOrder {
   access           OrderAccess[]
   notifications    Notification[]
   redemption       CouponRedemption?
+  tickets          SupportTicket[]
 
   @@index([email])
   @@index([customerId])
@@ -769,6 +772,7 @@ model ContentEntry {
   id        String            @id @default(uuid(7)) @db.Uuid
   type      ContentType
   slug      String
+  position  Int               @default(0) // the order of questions on the website
   createdAt DateTime          @default(now()) @db.Timestamptz
   revisions ContentRevision[]
 
@@ -790,12 +794,55 @@ model ContentRevision {
   note        String         @default("")
   author      String
   staffId     String?        @db.Uuid
+  approvedBy  String         @default("") // policies: the lawyer who approved this text
   publishAt   DateTime?      @db.Timestamptz
   publishedAt DateTime?      @db.Timestamptz
   createdAt   DateTime       @default(now()) @db.Timestamptz
 
   @@unique([entryId, number])
   @@map("content_revision")
+}
+
+// ───────────── Support ─────────────
+
+enum TicketStatus {
+  open // waiting for us
+  waiting // waiting for the customer
+  resolved
+}
+
+model SupportTicket {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  number      String           @unique
+  topic       String
+  email       String // always stored in lower case
+  orderId     String?          @db.Uuid // set only when the order belongs to this email address
+  order       CustomerOrder?   @relation(fields: [orderId], references: [id])
+  orderNumber String? // what the customer typed
+  status      TicketStatus     @default(open)
+  staffId     String?          @db.Uuid // who is looking after it
+  staffName   String?
+  createdAt   DateTime         @default(now()) @db.Timestamptz
+  updatedAt   DateTime         @default(now()) @db.Timestamptz
+  messages    SupportMessage[]
+
+  @@index([status, updatedAt])
+  @@index([email])
+  @@map("support_ticket")
+}
+
+model SupportMessage {
+  id       String        @id @default(uuid(7)) @db.Uuid
+  ticketId String        @db.Uuid
+  ticket   SupportTicket @relation(fields: [ticketId], references: [id])
+  kind     String // customer, reply or note. Customers never see notes
+  author   String
+  staffId  String?       @db.Uuid
+  text     String
+  at       DateTime      @default(now()) @db.Timestamptz
+
+  @@index([ticketId])
+  @@map("support_message")
 }
 
 // ───────────── Platform ─────────────

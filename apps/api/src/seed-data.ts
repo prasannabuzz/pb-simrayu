@@ -14,6 +14,7 @@ interface Seed {
   devices: { brand: string; model: string; support: string; note?: string }[];
   coupons: { code: string; percent: number; status: string; limit: number; ends: string }[];
 }
+interface Content { type: 'blog' | 'page' | 'guide' | 'policy' | 'faq' | 'banner'; slug: string; title: string; summary: string; body: string; position?: number; draft?: boolean }
 /** Local sign-ins. They exist only on a developer's computer: the seed refuses to run anywhere else. */
 export const LOCAL_PASSWORD = 'local-only-password';
 export const LOCAL_STAFF = [
@@ -51,11 +52,11 @@ export async function seed(app: INestApplicationContext) {
   await db.$transaction((tx) => app.get(Catalogue).importPackages(tx, jobs, fresh.map((p) => p.id), { visible: true, slug: (id) => id.replace(/^mock-/, ''), featured: (raw) => (raw as { featured: boolean }).featured }), { timeout: 60_000 });
   await app.get(Pricing).recalculate('First prices');
 
-  const post = (type: 'blog' | 'page' | 'guide' | 'policy', slug: string, title: string, summary: string, body: string, status: 'published' | 'draft') => db.contentEntry.upsert({ where: { type_slug: { type, slug } }, create: { type, slug, revisions: { create: { number: 1, title, summary, body, status, author: 'Demo Content Manager', publishedAt: status === 'published' ? new Date() : null } } }, update: {} });
-  await post('blog', 'install-before-you-fly', 'Install your eSIM before you fly', 'Ten quiet minutes on home Wi-Fi beat ten rushed ones at arrivals.', 'Your phone needs an internet connection to add an eSIM. Home Wi-Fi is the easiest place to do it.\n\nOpen the order page and scan the code.', 'published');
-  await post('blog', 'how-much-data', 'How much data does a week away need?', 'Maps and messages use very little. Video uses nearly all of it.', 'Messages, maps and email are light.\n\nVideo is what empties a plan.', 'published');
-  await post('page', 'about', 'About SIMrayu', 'Who we are and where the name comes from.', 'SIMrayu is a travel eSIM shop from Nepal.', 'published');
-  await post('guide', 'install', 'Install guide', 'Steps for iPhone and Android.', 'Do this on Wi-Fi, ideally before you travel.', 'published');
-  await post('policy', 'refunds', 'Refund policy', 'When you get your money back.', 'Draft layout. A lawyer must approve this before launch.', 'draft');
-  await post('policy', 'privacy', 'Privacy policy', 'What we collect, why, and who sees it.', 'Draft layout. A lawyer must approve this before launch.', 'draft');
+  // Policies stay drafts: a lawyer must approve them first. Until then the website shows its own draft text, marked as a draft.
+  const author = 'First version', content: Content[] = JSON.parse(readFileSync(new URL('../fixtures/content.json', import.meta.url), 'utf8'));
+  for (const { type, slug, position, draft, ...words } of content) {
+    const e = await db.contentEntry.upsert({ where: { type_slug: { type, slug } }, create: { type, slug, position, revisions: { create: { ...words, number: 1, status: draft ? 'draft' : 'published', author, publishedAt: draft ? null : new Date() } } }, update: {}, include: { _count: { select: { revisions: true } } } });
+    // Nobody has edited it yet, so newer sample text may replace older sample text.
+    if (e._count.revisions === 1) await db.contentRevision.updateMany({ where: { entryId: e.id, staffId: null }, data: { ...words, author } });
+  }
 }
