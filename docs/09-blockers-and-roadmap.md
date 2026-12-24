@@ -43,7 +43,7 @@ Counsel should confirm: VAT treatment (standard rate 13%), E-Commerce Act 2081 r
 | ConnectIPS merchant ID, certificate and guide; Fonepay specification | Phase 5 | Bank or provider |
 | simrayu.com registration | Staging and email | Business |
 | Trademark check for SIMrayu | Launch | Counsel |
-| Email provider (any with SMTP) and a verified domain | Finishing Phase 4. The code is ready ([document 11](11-backend.md#email)) | Business |
+| Domain records (SPF, DKIM) for Mailjet, the email provider | Launch. Sending works ([document 11](11-backend.md#email)) | Business |
 | WhatsApp Business approval | Later | Business |
 | Hosting choice | Staging | Joint |
 
