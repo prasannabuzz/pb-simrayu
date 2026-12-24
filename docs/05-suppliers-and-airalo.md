@@ -1,40 +1,25 @@
 # 5. Supplier layer and Airalo integration
 
-Based on the official [Partner API documentation](https://developers.partners.airalo.com/), read on 22 December 2026. **Nothing here has been tested against the live API.** That needs sandbox credentials.
+Based on the official [Partner API documentation](https://developers.partners.airalo.com/), read on 22 and 24 December 2026.
+
+**Status:** built in Phase 4 and tested against a pretend Airalo made from that documentation. **It has not been used with a real Airalo account.** That needs sandbox credentials: see [Connect the sandbox](#connect-the-sandbox).
 
 ## Supplier contract
 
-The core application only sees this interface and normalized types. Airalo field names never leave the adapter.
+The core application only sees the interface in `apps/api/src/suppliers/adapter.ts`. Airalo field names never leave `airalo.adapter.ts`.
 
-```ts
-interface SupplierAdapter {
-  readonly code: string;
-  readonly capabilities: ReadonlySet<Capability>;
+| Method | Does |
+|---|---|
+| `syncCatalogue` | Returns every place, plan and top-up |
+| `createOrder` | Orders eSIMs, or a top-up for one eSIM |
+| `findOrderByReference` | Finds an order by our whole reference |
+| `getInstallation`, `getUsage` | QR data; data left |
+| `listTopUps` | Which top-ups fit this eSIM now |
+| `getCredit` | Prepaid credit left |
+| `requestRefund` | Asks for the cost of unused eSIMs back |
+| `verifyWebhook`, `parseWebhook` | Checks and reads the supplier's news |
 
-  syncCatalogue(cursor?: string): AsyncIterable<NormalizedPackage>; // countries, regions, operators, packages
-  createOrder(req: SupplierOrderRequest): Promise<SupplierOrderResult>;
-  findOrderByReference(ourReference: string): Promise<SupplierOrder | null>;
-  getOrderStatus(externalOrderId: string): Promise<SupplierOrder>;
-  getInstallation(iccid: string, locale: string): Promise<Installation>;
-
-  // Optional. Callers check `capabilities` first.
-  checkAvailability?(externalPackageId: string): Promise<Availability>;
-  getUsage?(iccid: string): Promise<Usage>;
-  listTopUps?(iccid: string): Promise<NormalizedPackage[]>;
-  topUp?(req: TopUpRequest): Promise<SupplierOrderResult>;
-  requestRefund?(req: SupplierRefundRequest): Promise<SupplierRefundResult>;
-  checkCompatibility?(device: DeviceQuery): Promise<Compatibility>;
-  getBalance?(): Promise<SupplierBalance>;
-  verifyWebhook?(rawBody: Buffer, headers: Headers): boolean;
-  parseWebhook?(rawBody: Buffer): SupplierEvent;
-}
-
-type SupplierOrderResult =
-  | { state: 'fulfilled'; order: SupplierOrder }
-  | { state: 'accepted'; externalRequestId: string }          // result comes later
-  | { state: 'rejected'; reason: RejectReason; retryable: boolean }
-  | { state: 'unknown' };                                     // timeout: may or may not exist
-```
+An order has four possible results: `fulfilled`, `accepted` (the result comes later), `rejected` and `unknown`.
 
 `unknown` is a first-class result. Treating a timeout as a failure is how a customer ends up with two eSIMs, or a refund and an eSIM.
 
@@ -86,8 +71,9 @@ Automatic re-ordering stays off until Airalo confirms in writing that a timed-ou
 
 Both use `https://partners-api.airalo.com`. **Only the credentials decide whether an order is real**, and moving an account to production cannot be reversed. So:
 
-- Every credential record carries an environment label.
-- Non-production deployments refuse to start with a credential labelled production.
+- The credentials carry an environment label. Staging and local work refuse to start with one labelled production.
+- **The label is tested, not trusted.** Before a sandbox order, we order a test package that only a sandbox knows. It always answers "maintenance" and never makes an eSIM. If the answer is different, ordering stops. The result is trusted for an hour.
+- A supplier stored as sandbox can never be synced or ordered from with production credentials.
 - Every order, screen and report shows Mock, Sandbox or Production.
 - Request a **separate sandbox account** before going live, or testing ends at launch.
 
@@ -103,9 +89,21 @@ Airalo considers a refund only within **30 days** and only if **no data was used
 
 The network name shown on the device cannot always be customised. Installation guides should mention it, so customers do not think something is wrong.
 
+### 6. Two ways of pricing
+
+An account has either net pricing or a discount on the retail price. With a discount, Airalo sends no wholesale price, so we work it out. Prices can also be in the account's display currency, so the US dollar figures are always used. A plan with no dollar price is left out.
+
+### 7. Smaller surprises
+
+- From page 2, the catalogue example shows the list as an object with numbered keys. Both forms are read.
+- Airalo stops after 30 seconds. We wait 45, to receive its answer.
+- Plans that need Airalo's own identity check are left out.
+- The order list leaves out the one-tap install links, so we build them from the QR text.
+- The sandbox sends no webhooks. The app never depends on them.
+
 ## Ordering method
 
-Orders run in a background worker using the **synchronous** endpoint. It returns the QR code in the same response and needs no webhook to finish. The async endpoint is supported by the adapter but not the default, because the docs give no way to look up an order by its `request_id` if a webhook is lost.
+Orders run in a background worker using the **synchronous** endpoint. It returns the QR code in the same response and needs no webhook to finish. The async endpoint is not used, because the docs give no way to look up an order by its `request_id` if a webhook is lost.
 
 ## Catalogue sync
 
@@ -113,7 +111,7 @@ Orders run in a background worker using the **synchronous** endpoint. It returns
 - Writes to `supplier_*` tables only. New packages stay hidden until a merchandising rule or a person publishes them.
 - A package missing from one sync is marked `missing`; from three in a row, `discontinued`. It is never deleted, because old orders refer to it.
 - A run that loses more than 20% of packages is stopped for review. That usually means an API fault.
-- Unknown fields and new values are stored and logged, not treated as errors.
+- Unknown fields are ignored. An entry that cannot be read is skipped and counted in the log.
 - Unlimited plans ignore the numeric data amount.
 
 ## Webhooks
@@ -128,14 +126,18 @@ Orders run in a background worker using the **synchronous** endpoint. It returns
 | Airalo code | Meaning | What we do |
 |---|---|---|
 | 11 | Not enough credit | Pause ordering, alert Finance, keep the order queued |
-| 13, 53 | Maintenance or unexpected | Retry with backoff |
+| 13 | Maintenance | Retry with backoff |
+| 53 | Unexpected problem | Search first. If no order exists, retry |
 | 33 | Low stock | Retry briefly, then refund path |
-| 34 | Invalid or out of stock | Hide the package, sync, refund path |
+| 23, 34 | Top-up switched off, or out of stock | Hide the package, refund path |
 | 83 | Identical order | Treat as unknown and search first |
+| 73 | The eSIM has been recycled | Refund path |
 | 88, 89 | Ordering disabled or IP blocked | Stop all ordering, urgent alert |
 | 429 | Rate limit | Respect `Retry-After` |
+| Timeout, 5xx, unreadable answer | Nobody knows | Treat as unknown and search |
+| No connection, or sign-in failed | Nothing was sent | Safe to retry |
 
-Airalo provides sandbox package IDs that simulate low credit, maintenance, out-of-stock and disabled top-ups. These become automated tests.
+Airalo provides sandbox package IDs that simulate low credit, maintenance, out-of-stock and disabled top-ups. The sandbox check uses them.
 
 ## Data to handle carefully
 
@@ -144,6 +146,33 @@ Airalo provides sandbox package IDs that simulate low credit, maintenance, out-o
 - Unlimited plans report usage as 0 of 0. Show "Unlimited", never "0 GB left".
 - `is_prepaid: true` means usage is unavailable. Say so plainly.
 - Compatibility `supported: false` means "not on the list", not "incompatible". Airalo does not check carrier locks.
+
+## Connect the sandbox
+
+1. Put the credentials in `apps/api/.env` on your computer, or in the secrets manager for a server. **Never send them in chat or email.**
+
+   ```
+   AIRALO_CLIENT_ID=
+   AIRALO_CLIENT_SECRET=
+   AIRALO_ENVIRONMENT=sandbox
+   ```
+
+2. Check everything we use, in one go. It makes sandbox orders, and refuses to run with production credentials:
+
+   ```bash
+   npm run airalo -w @simrayu/api -- check
+   ```
+
+   Add `--refund` to also ask for one refund.
+
+3. Start the API. The first sync runs by itself.
+4. Match the countries with `POST /v1/ops/suppliers/{id}/match-countries`, and the regions by hand. Then add plans and show them. The Operations screens for this come in Phase 6; until then use http://localhost:4000/docs.
+
+In production, also tell Airalo where to send its news:
+
+```bash
+npm run airalo -w @simrayu/api -- webhooks https://<api address>/v1/webhooks/suppliers/airalo
+```
 
 ## Adding another supplier
 

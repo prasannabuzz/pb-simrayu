@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { badRequest, notFound } from '../common/errors.ts';
+import { AppError, badRequest, notFound } from '../common/errors.ts';
 import { Db, type Tx } from '../db/db.service.ts';
-import type { Prisma } from '../generated/prisma/client.ts';
+import type { Environment, Prisma } from '../generated/prisma/client.ts';
 import type { PlanAttributes } from '../suppliers/adapter.ts';
+import { Suppliers } from '../suppliers/registry.ts';
 import type { Jobs } from '../jobs/jobs.service.ts';
 
 const withPrices = { prices: true, destination: true } satisfies Prisma.PackageInclude;
@@ -23,7 +24,7 @@ export const packageView = (p: PackageRow) => ({
 
 @Injectable()
 export class Catalogue {
-  constructor(@Inject(Db) private readonly db: Db) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Suppliers) private readonly suppliers: Suppliers) {}
 
   async destinations(q: { kind?: 'country' | 'region' | 'global'; search?: string }) {
     const words = q.search?.trim();
@@ -62,12 +63,21 @@ export class Catalogue {
     return packageView(p);
   }
 
-  /** Top-ups the supplier lists for this eSIM's plan. */
+  /** Top-ups for this eSIM. If the supplier can say what fits this exact eSIM, its answer wins over the catalogue. */
   async topUpsFor(esimId: string, tx: Tx = this.db) {
     const e = await tx.esim.findUniqueOrThrow({ where: { id: esimId }, include: { supplierOrder: { include: { item: true } } } });
-    const parent = await tx.supplierPackage.findUniqueOrThrow({ where: { id: e.supplierOrder.item.supplierPackageId } });
-    const sources = { some: { supplierPackage: { ...onSale.sources.some.supplierPackage, supplierId: parent.supplierId, parentExternalIds: { has: parent.externalId } } } };
+    const parent = await tx.supplierPackage.findUniqueOrThrow({ where: { id: e.supplierOrder.item.supplierPackageId }, include: { supplier: true } });
+    const fits = await this.whatFits(parent, e.iccid);
+    const sources = { some: { supplierPackage: { ...onSale.sources.some.supplierPackage, supplierId: parent.supplierId, ...fits } } };
     return tx.package.findMany({ where: { ...onSale, kind: 'topup', sources }, include: withPrices, orderBy: { validityDays: 'asc' } });
+  }
+
+  private async whatFits(parent: { externalId: string; supplier: { code: string; environment: Environment } }, iccid: string): Promise<Prisma.SupplierPackageWhereInput> {
+    if (!this.suppliers.connected(parent.supplier)) return { id: { in: [] } }; // It could not be delivered.
+    const adapter = this.suppliers.for(parent.supplier);
+    if (!adapter.listTopUps) return { parentExternalIds: { has: parent.externalId } };
+    try { return { externalId: { in: await adapter.listTopUps(iccid) } }; }
+    catch { throw new AppError(503, 'top_ups_unavailable', 'We cannot check which plans fit this eSIM right now. Please try again soon.'); }
   }
 
   async devices(search?: string) {

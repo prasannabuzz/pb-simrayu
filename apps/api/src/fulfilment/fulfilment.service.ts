@@ -11,7 +11,7 @@ import { backoff, Jobs } from '../jobs/jobs.service.ts';
 import { Notify } from '../notify/notify.service.ts';
 import { OrderAccessService } from '../orders/access.service.ts';
 import { changeDelivery, changeFulfilment } from '../orders/states.ts';
-import type { Installation, SupplierOrderInfo, SupplierOrderResult } from '../suppliers/adapter.ts';
+import type { Installation, LowData, SupplierOrderInfo, SupplierOrderResult } from '../suppliers/adapter.ts';
 import { Suppliers } from '../suppliers/registry.ts';
 
 const MINUTE = 60_000, MAX_TRIES = 6;
@@ -37,7 +37,6 @@ export class Fulfilment {
   private async fulfil(itemId: string, tries: number) {
     const item = await this.db.orderItem.findUniqueOrThrow({ where: { id: itemId }, include: { topUpEsim: true } });
     const pkg = await this.db.supplierPackage.findUniqueOrThrow({ where: { id: item.supplierPackageId }, include: { supplier: true } });
-    const adapter = this.suppliers.get(pkg.supplier.code);
 
     // Our own record is saved before the supplier is asked, so a crash cannot hide an order.
     const started = await this.db.$transaction(async (tx) => {
@@ -45,7 +44,7 @@ export class Fulfilment {
       if (order.fulfilmentStatus === 'submitted') return { interrupted: await tx.supplierOrder.findFirst({ where: { itemId, status: 'submitted', externalRequestId: null } }) };
       if (order.fulfilmentStatus !== 'queued' || !['paid', 'partially_refunded'].includes(order.paymentStatus)) return {};
       const supplier = await tx.supplier.findUniqueOrThrow({ where: { id: pkg.supplierId } });
-      if (supplier.orderingPaused || !supplier.enabled) { await this.jobs.add(tx, 'fulfil', { itemId, tries }, { delayMs: 5 * MINUTE }); return {}; }
+      if (supplier.orderingPaused || !supplier.enabled || !this.suppliers.connected(supplier)) { await this.jobs.add(tx, 'fulfil', { itemId, tries }, { delayMs: 5 * MINUTE }); return {}; }
       const attempt = (await tx.supplierOrder.count({ where: { itemId } })) + 1;
       const row = await tx.supplierOrder.create({ data: { itemId, supplierId: pkg.supplierId, attempt, ourReference: `${order.number}-F${attempt}` } });
       await changeFulfilment(tx, order.id, 'submitted', 'system', `Attempt ${attempt}`);
@@ -57,7 +56,7 @@ export class Fulfilment {
 
     let result: SupplierOrderResult;
     try {
-      result = await adapter.createOrder({ ourReference: started.row.ourReference, externalPackageId: pkg.externalId, quantity: item.quantity, topUpIccid: item.topUpEsim?.iccid });
+      result = await this.suppliers.for(pkg.supplier).createOrder({ ourReference: started.row.ourReference, externalPackageId: pkg.externalId, quantity: item.quantity, topUpIccid: item.topUpEsim?.iccid });
     } catch (err) {
       log.error({ err }, 'supplier call failed');
       result = { state: 'unknown', detail: 'The call failed without a clear answer' };
@@ -84,18 +83,18 @@ export class Fulfilment {
       await tx.supplierOrder.update({ where: { id: row.id }, data: { status: 'rejected', reason: r.reason, settledAt: new Date() } });
       if (r.reason === 'no_credit' || r.reason === 'blocked') {
         // Not this order's fault. Every order would fail, so stop sending them and keep this one in the queue.
-        const why = r.reason === 'no_credit' ? 'Not enough credit with the supplier' : 'The supplier has blocked our orders';
+        const why = r.reason === 'no_credit' ? 'Not enough credit with the supplier' : r.detail ?? 'The supplier has blocked our orders';
         await tx.supplier.update({ where: { id: row.supplierId }, data: { orderingPaused: true, pausedReason: why } });
         await changeFulfilment(tx, order.id, 'queued', 'system', why);
         await this.jobs.add(tx, 'fulfil', { itemId: item.id, tries }, { delayMs: 5 * MINUTE });
-        return this.jobs.alert(tx, 'ordering_paused', 'urgent', `${why}. Ordering is paused until someone resumes it.`, `paused:${row.id}`);
+        return this.jobs.alert(tx, 'ordering_paused', 'urgent', `${why.replace(/\.$/, '')}. Ordering is paused until someone resumes it.`, `paused:${row.id}`);
       }
       if (r.retryable && tries < MAX_TRIES) {
         await changeFulfilment(tx, order.id, 'queued', 'system', `Supplier said "${r.reason}". Trying again`);
         return this.jobs.add(tx, 'fulfil', { itemId: item.id, tries: tries + 1 }, { delayMs: Math.max(backoff(tries), r.retryAfterMs ?? 0) });
       }
       if (['out_of_stock', 'invalid', 'low_stock'].includes(r.reason)) await tx.supplierPackage.update({ where: { id: item.supplierPackageId }, data: { soldOutAt: new Date() } });
-      await changeFulfilment(tx, order.id, 'failed', 'system', `Supplier said "${r.reason}"`);
+      await changeFulfilment(tx, order.id, 'failed', 'system', `Supplier said "${r.reason}"${r.detail ? `: ${r.detail}` : ''}`);
       await this.jobs.alert(tx, 'fulfilment_failed', 'urgent', `${order.number}: paid, but the supplier said "${r.reason}". Offer another plan or a refund.`, `failed:${row.id}`, order.id);
     });
   }
@@ -104,7 +103,13 @@ export class Fulfilment {
   private async search(supplierOrderId: string) {
     const row = await this.db.supplierOrder.findUniqueOrThrow({ where: { id: supplierOrderId }, include: { supplier: true, item: { include: { order: true } } } });
     if (row.status !== 'submitted' && row.status !== 'unknown') return;
-    const found = await this.suppliers.get(row.supplier.code).findOrderByReference(row.ourReference);
+    let found: SupplierOrderInfo | null;
+    try { found = await this.suppliers.for(row.supplier).findOrderByReference(row.ourReference); }
+    catch (err) {
+      // They could not be asked, which says nothing about the order. Keep asking for as long as it takes. The late-order alert tells staff.
+      log.warn({ err, supplier: row.supplier.code }, 'could not search for an order');
+      return this.jobs.add(this.db, 'supplier.search', { supplierOrderId }, { delayMs: 15 * MINUTE });
+    }
     if (found) return this.complete(row.id, found);
     await this.db.$transaction(async (tx) => {
       const order = await lockOrder(tx, row.item.orderId);
@@ -153,7 +158,7 @@ export class Fulfilment {
   /** The eSIM exists but its QR code was missing. The customer sees "getting ready" until it arrives. */
   private async fetchInstallation(supplierOrderId: string, attempts: number) {
     const row = await this.db.supplierOrder.findUniqueOrThrow({ where: { id: supplierOrderId }, include: { supplier: true, item: { include: { order: true } }, esims: { include: { installation: true } } } });
-    const adapter = this.suppliers.get(row.supplier.code);
+    const adapter = this.suppliers.for(row.supplier);
     for (const e of row.esims.filter((x) => !x.installation)) {
       const i = await adapter.getInstallation(e.iccid);
       if (i) await this.db.$transaction((tx) => this.saveInstallation(tx, e.id, i));
@@ -170,6 +175,15 @@ export class Fulfilment {
   private async sendEmail(tx: Tx, orderId: string) {
     const order = await tx.customerOrder.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
     await this.notify.queue(tx, 'esim_ready', order.email, { number: order.number, title: (order.items[0]!.packageSnapshot as { title: string }).title, topUp: order.items[0]!.kind === 'topup', token: await this.access.grant(tx, orderId, 'link') }, orderId);
+  }
+
+  /** The supplier noticed that data or time is running out. The customer can add more before they are cut off. */
+  async lowData(supplier: string, iccid: string, level: LowData) {
+    const e = await this.db.esim.findFirst({ where: { iccid, supplierOrder: { supplier: { code: supplier } } }, include: { supplierOrder: { include: { item: { include: { order: true } } } } } });
+    if (!e) return;
+    const { item } = e.supplierOrder, { order } = item;
+    if (['refund_pending', 'refunded'].includes(order.paymentStatus) || order.deliveryStatus === 'not_ready') return;
+    await this.db.$transaction(async (tx) => this.notify.queue(tx, 'low_data', order.email, { number: order.number, title: (item.packageSnapshot as { title: string }).title, level, token: await this.access.grant(tx, order.id, 'link') }, order.id));
   }
 
   /** Paid for more than 10 minutes with nothing delivered. */
@@ -199,7 +213,7 @@ export class Fulfilment {
   async confirmNoOrder(by: StaffMember, orderId: string, note: string) {
     const row = await this.db.supplierOrder.findFirst({ where: { item: { orderId }, status: 'unknown' }, include: { supplier: true } });
     if (!row) throw conflict('not_unknown', 'This order is not waiting for that answer');
-    const found = await this.suppliers.get(row.supplier.code).findOrderByReference(row.ourReference);
+    const found = await this.suppliers.for(row.supplier).findOrderByReference(row.ourReference);
     if (found) { await this.complete(row.id, found); return { found: true }; }
     await this.db.$transaction(async (tx) => {
       await lockOrder(tx, orderId);

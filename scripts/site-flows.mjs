@@ -12,7 +12,7 @@ export const siteFlows = (api, { pickJ, webUrl }) => {
   const holding = (t, o) => t.page.evaluateOnNewDocument((n, k) => { if (location.protocol === 'http:' && !localStorage.getItem('simrayu-orders')) localStorage.setItem('simrayu-orders', JSON.stringify({ [n]: k })); }, o.number, o.token);
   const link = (mail) => mail.match(/https?:\/\/\S+/)[0], six = (mail) => mail.match(/\b\d{6}\b/)[0];
   const submit = async (t) => (await t.page.waitForSelector('form button[type=submit]')).click();
-  const signUp = async (t, email = someone()) => { await t.go('/sign-in?new=1'); await t.fill('Full name', 'Test Person'); await t.fill('Email', email); await t.fill('Password', PASSWORD); await t.click('Create account'); await t.sees('6-digit code to'); await t.fill('6-digit code', six(await api.mail(email, /code is/))); await t.click('Confirm and sign in'); await t.sees('My eSIMs'); return email; };
+  const signUp = async (t, email = someone()) => { await t.go('/sign-in?new=1'); await t.fill('Full name', 'Test Person'); await t.fill('Email', email); await t.fill('Password', PASSWORD); await t.click('Create account'); await t.sees('6-digit code to'); await t.fill('6-digit code', six(await api.mail(email, /Your code is \d{6}/))); await t.click('Confirm and sign in'); await t.sees('My eSIMs'); return email; };
   const signIn = async (t, email, password = PASSWORD) => { await t.fill('Email', email); await t.fill('Password', password); await submit(t); };
 
   return [

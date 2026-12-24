@@ -12,6 +12,8 @@ import { Orders } from '../orders/orders.service.ts';
 import { orderLabel } from '../orders/states.ts';
 import { Payments } from '../payments/payments.service.ts';
 import { Refunds } from '../payments/refunds.service.ts';
+import { SupplierAccounts } from '../suppliers/accounts.service.ts';
+import { REFUND_REASONS } from '../suppliers/adapter.ts';
 import { FulfilmentStatus, PaymentStatus, RefundStatus } from '../generated/prisma/enums.ts';
 
 const list = page.extend({ search: z.string().trim().max(100).optional(), payment: z.enum(PaymentStatus).optional(), fulfilment: z.enum(FulfilmentStatus).optional(), from: z.coerce.date().optional(), to: z.coerce.date().optional(), needsAttention: z.stringbool().optional() });
@@ -25,6 +27,8 @@ const review = z.object({ decision: z.enum(['accept', 'refund', 'close']), note:
 const askRefund = z.object({ amountMinor: z.number().int().positive().optional().describe('Leave out for the whole amount'), reason: text(500, 'Give a reason') });
 const decideRefund = z.object({ approve: z.boolean(), note: text(500, 'Give a reason') });
 const sent = z.object({ reference: text(100, 'Enter the reference of the refund you sent') });
+const askSupplier = z.object({ esimIds: z.array(z.uuid()).min(1).max(10), reason: z.enum(REFUND_REASONS), notes: z.string().trim().max(255).default('') }).refine((b) => b.reason !== 'other' || b.notes, { path: ['notes'], message: 'Explain the reason' });
+const supplierOutcome = z.object({ approved: z.boolean(), creditAmount: z.string().regex(/^\d{1,6}(\.\d{1,4})?$/, 'Enter an amount such as 4.50').optional().describe('US dollars returned to our credit'), note: text(500, 'Say how the supplier answered') });
 const refundList = page.extend({ status: z.enum(RefundStatus).optional() });
 const alerts = page.extend({ open: z.stringbool().default(true) });
 const status = z.object({ status: z.enum(['active', 'restricted']) });
@@ -36,7 +40,7 @@ const attention: Prisma.CustomerOrderWhereInput = { OR: [{ paymentStatus: 'revie
 @ApiTags('Operations: orders and money')
 @Controller('ops')
 export class OpsOrdersController {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Fulfilment) private readonly fulfilment: Fulfilment, @Inject(Payments) private readonly payments: Payments, @Inject(Refunds) private readonly refunds: Refunds, @Inject(Audit) private readonly audit: Audit, @Inject(Orders) private readonly orders: Orders) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Fulfilment) private readonly fulfilment: Fulfilment, @Inject(Payments) private readonly payments: Payments, @Inject(Refunds) private readonly refunds: Refunds, @Inject(Audit) private readonly audit: Audit, @Inject(Orders) private readonly orders: Orders, @Inject(SupplierAccounts) private readonly accounts: SupplierAccounts) {}
 
   @Staff('orders.view') @Get('orders')
   async list(@ZQuery(list) q: z.infer<typeof list>) {
@@ -52,13 +56,14 @@ export class OpsOrdersController {
   @ApiOperation({ summary: 'Everything about one order. Costs appear only for roles that may see them. QR codes are never shown to staff' })
   @Staff('orders.view') @Get('orders/:id')
   async one(@Id() id: string, @CurrentStaff() by: StaffMember) {
+    const costs = by.permissions.has('costs.view');
     const o = await this.db.customerOrder.findUniqueOrThrow({
       where: { id }, include: {
-        items: { include: { supplierOrders: { include: { esims: { select: { id: true, iccid: true, activatedAt: true, expiresAt: true } }, supplier: { select: { name: true, environment: true } } }, orderBy: { attempt: 'asc' } } } },
+        items: { include: { supplierOrders: { include: { esims: { select: { id: true, iccid: true, activatedAt: true, expiresAt: true, supplierRefunds: { omit: { creditAmount: !costs }, orderBy: { createdAt: 'asc' } } } }, supplier: { select: { name: true, environment: true } } }, orderBy: { attempt: 'asc' } } } },
         payments: { orderBy: { createdAt: 'asc' } }, refunds: { orderBy: { createdAt: 'asc' } }, events: { orderBy: { at: 'asc' } }, notes: { orderBy: { at: 'desc' } }, notifications: { select: { template: true, status: true, attempts: true, sentAt: true, createdAt: true }, orderBy: { createdAt: 'asc' } }, redemption: { include: { coupon: { select: { code: true, percent: true } } } },
       },
     });
-    const { idempotencyKey: _, quoteId: __, items, ...rest } = o, costs = by.permissions.has('costs.view');
+    const { idempotencyKey: _, quoteId: __, items, ...rest } = o;
     return { ...rest, label: orderLabel(o, o.refunds.some((r) => r.status === 'requested')), items: items.map(({ costSnapshot, retailSnapshot, costCurrency, ...i }) => ({ ...i, ...(costs && { cost: { net: costSnapshot, recommendedRetail: retailSnapshot, currency: costCurrency } }) })) };
   }
 
@@ -94,6 +99,10 @@ export class OpsOrdersController {
   @Staff('refunds.approve') @HttpCode(204) @Post('refunds/:id/decision') async decideRefund(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(decideRefund) b: z.infer<typeof decideRefund>) { await this.refunds.decide(by, id, b); }
   @ApiOperation({ summary: 'Record a refund that Finance sent outside this system' })
   @Staff('finance.edit') @HttpCode(204) @Post('refunds/:id/sent') async sent(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(sent) b: z.infer<typeof sent>) { await this.refunds.complete(id, b.reference, by); }
+  @ApiOperation({ summary: 'Ask the supplier to return the cost of unused eSIMs. This does not refund the customer' })
+  @Staff('refunds.approve') @HttpCode(200) @Post('orders/:id/supplier-refunds') askSupplier(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(askSupplier) b: z.infer<typeof askSupplier>) { return this.accounts.requestRefund(by, id, b); }
+  @ApiOperation({ summary: 'Record what the supplier decided. They answer by email' })
+  @Staff('refunds.approve') @HttpCode(204) @Post('supplier-refunds/:id/outcome') async supplierOutcome(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(supplierOutcome) b: z.infer<typeof supplierOutcome>) { await this.accounts.recordOutcome(by, id, b); }
 
   // ── Customers ──
   @Staff('customers.view') @Get('customers')

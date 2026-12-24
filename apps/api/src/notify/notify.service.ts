@@ -4,7 +4,7 @@ import { CONFIG, type Config } from '../config.ts';
 import { Db, type Tx } from '../db/db.service.ts';
 import { Jobs } from '../jobs/jobs.service.ts';
 import { Mailer } from './mailer.ts';
-import { templates, type TemplateData, type TemplateName } from './templates.ts';
+import { render, type TemplateData, type TemplateName } from './templates.ts';
 import { changeDelivery } from '../orders/states.ts';
 
 /** Messages to customers. They are queued with the change that causes them, and sent by the worker. */
@@ -25,9 +25,9 @@ export class Notify {
     const n = await this.db.notification.findUniqueOrThrow({ where: { id } });
     if (n.status === 'sent' || !n.payload) return;
     const data = JSON.parse(decrypt(this.config.encryptionKey, n.payload, id));
-    const { subject, body } = (templates[n.template as TemplateName] as (d: unknown, web: string) => { subject: string; body: string })(data, this.config.origins.web);
+    const message = render(n.template as TemplateName, data, this.config.origins.web);
     try {
-      await this.mailer.send({ id, to: n.recipient, subject, body });
+      await this.mailer.send({ id, to: n.recipient, ...message });
     } catch (e) {
       const gaveUp = attempts >= 5;
       await this.db.$transaction(async (tx) => {

@@ -134,6 +134,9 @@ model Supplier {
   enabled        Boolean            @default(true)
   orderingPaused Boolean            @default(false)
   pausedReason   String?
+  creditBalance   Decimal?  @db.Decimal(14, 4) // prepaid credit, as last reported
+  creditCurrency  String?
+  creditCheckedAt DateTime? @db.Timestamptz
   syncRuns       SupplierSyncRun[]
   packages       SupplierPackage[]
   locations      SupplierLocation[]
@@ -166,6 +169,7 @@ model SupplierLocation {
   externalId    String
   kind          DestinationKind
   name          String
+  iso2          String? // countries only
   destinationId String?           @db.Uuid // set by a person, never by the sync
   destination   Destination?      @relation(fields: [destinationId], references: [id])
   packages      SupplierPackage[]
@@ -678,8 +682,39 @@ model Esim {
   installation    EsimInstallation?
   usage           EsimUsage[]
   topUps          OrderItem[]       @relation("TopUp")
+  supplierRefunds SupplierRefund[]
 
   @@map("esim")
+}
+
+enum SupplierRefundStatus {
+  sending
+  unknown
+  requested
+  refused
+  approved
+  declined
+}
+
+/// Credit we ask a supplier to return for one eSIM. Separate from what the customer gets back.
+model SupplierRefund {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  esimId             String               @db.Uuid
+  esim               Esim                 @relation(fields: [esimId], references: [id])
+  status             SupplierRefundStatus @default(sending)
+  reason             String
+  notes              String?
+  externalRefundId   String?
+  creditAmount       Decimal?             @db.Decimal(12, 4)
+  outcomeNote        String?
+  requestedBy        String
+  requestedByStaffId String               @db.Uuid
+  createdAt          DateTime             @default(now()) @db.Timestamptz
+  settledAt          DateTime?            @db.Timestamptz
+
+  @@index([esimId])
+  @@index([status])
+  @@map("supplier_refund")
 }
 
 /// QR data works like cash, so it is encrypted and never logged.

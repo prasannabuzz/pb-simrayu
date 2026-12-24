@@ -225,4 +225,7 @@ test('The test inbox shows emails safely', async () => {
   const { body } = await b.get('/mock/inbox?to=inbox@example.com');
   assert.match(body, /is your SIMrayu code/);
   assert.doesNotMatch(body, /<b>Mallory/);
+  const designed = await b.get(`/mock/inbox/${/inbox\/([\w-]+)/.exec(body)![1]}`);
+  assert.match(designed.body, /data:image\/png;base64/);
+  assert.doesNotMatch(designed.body, /<b>Mallory/);
 });

@@ -103,7 +103,7 @@ erDiagram
   PAYMENT ||--o{ PAYMENT_PROOF : "bank transfer proof"
   ORDER_ITEM ||--o{ SUPPLIER_ORDER : "fulfilled by attempts"
   SUPPLIER_ORDER ||--o{ ESIM : produces
-  SUPPLIER_ORDER ||--o{ SUPPLIER_REFUND : "refunded by"
+  ESIM ||--o{ SUPPLIER_REFUND : "refunded by"
   ESIM ||--|| ESIM_INSTALLATION : "installed with"
   ESIM ||--o{ ESIM_USAGE : "usage snapshots"
   ESIM ||--o{ TOP_UP : "recharged by"
@@ -251,6 +251,7 @@ erDiagram
 | Repeated callback cannot be processed twice | Unique `(source, dedupe_key)` on `webhook_event` |
 | One gateway transaction pays one order | Unique `(gateway, gateway_transaction_id)` on `payment` |
 | One purchase cannot be fulfilled twice | Partial unique index: one `supplier_order` per item in a live state (`queued`, `submitted`, `unknown`, `fulfilled`) |
+| One eSIM cannot be sent for a supplier refund twice | Partial unique index: one `supplier_refund` per eSIM in `sending`, `requested` or `approved` |
 | Payment and "start fulfilment" cannot separate | The outbox row is written in the same transaction as the payment confirmation |
 | Statuses cannot skip steps | Transitions go through one service that checks the current status in the `UPDATE` |
 | Audit history cannot be edited | The application's database role has no `UPDATE` or `DELETE` on audit tables |

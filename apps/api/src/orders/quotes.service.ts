@@ -6,6 +6,7 @@ import type { Coupon, Currency } from '../generated/prisma/client.ts';
 import { Settings } from '../platform-settings.ts';
 import { discount, includedTax, lowestAllowed } from '../pricing/engine.ts';
 import { Pricing } from '../pricing/pricing.service.ts';
+import { Suppliers } from '../suppliers/registry.ts';
 
 export const QUOTE_MINUTES = 15;
 export interface QuoteRequest { packageSlug: string; quantity: number; currency: Currency; displayCurrency: Currency; coupon?: string }
@@ -13,14 +14,15 @@ export interface QuoteRequest { packageSlug: string; quantity: number; currency:
 /** Fixes a price, rate and discount for 15 minutes. */
 @Injectable()
 export class Quotes {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Pricing) private readonly pricing: Pricing, @Inject(Settings) private readonly settings: Settings, @Inject(Catalogue) private readonly catalogue: Catalogue) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Pricing) private readonly pricing: Pricing, @Inject(Settings) private readonly settings: Settings, @Inject(Catalogue) private readonly catalogue: Catalogue, @Inject(Suppliers) private readonly suppliers: Suppliers) {}
 
   async create(r: QuoteRequest, topUpEsimId?: string) {
     const p = await this.db.package.findFirst({
       where: { slug: r.packageSlug, ...onSale, kind: topUpEsimId ? 'topup' : 'sim' },
-      include: { prices: true, destination: { include: { covers: true } }, sources: { orderBy: { priority: 'asc' }, take: 1, include: { supplierPackage: { include: { costs: { orderBy: { validFrom: 'desc' }, take: 1 } } } } } },
+      include: { prices: true, destination: { include: { covers: true } }, sources: { orderBy: { priority: 'asc' }, take: 1, include: { supplierPackage: { include: { supplier: true, costs: { orderBy: { validFrom: 'desc' }, take: 1 } } } } } },
     });
-    if (!p) throw notFound('Plan');
+    // Never sell what we could not order, for example after a supplier's credentials were removed.
+    if (!p || !this.suppliers.connected(p.sources[0]!.supplierPackage.supplier)) throw notFound('Plan');
     if (topUpEsimId && !(await this.catalogue.topUpsFor(topUpEsimId)).some((t) => t.id === p.id)) throw badRequest('top_up_not_possible', 'This plan cannot be added to that eSIM');
     const cost = p.sources[0]!.supplierPackage.costs[0]!;
     const [settings, rate, coupon] = await Promise.all([this.settings.get('pricing'), this.pricing.currentRate(), r.coupon ? this.coupon(this.db, r.coupon, p.destination.slug) : null]);

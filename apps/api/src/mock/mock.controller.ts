@@ -8,6 +8,8 @@ import { CONFIG, type Config } from '../config.ts';
 import { Db } from '../db/db.service.ts';
 import { Public } from '../identity/auth.ts';
 import type { GatewayStatus } from '../payments/gateway.ts';
+import { LOGO } from '../notify/mailer.ts';
+import { escapeHtml as safe, LOGO_CID } from '../notify/templates.ts';
 import { MockGateway } from '../payments/mock.gateway.ts';
 import { SCENARIOS } from '../suppliers/mock.adapter.ts';
 
@@ -18,7 +20,6 @@ const scenario = z.object({ packageSlug: text(120), scenarios: z.array(z.enum(SC
 const used = z.object({ iccid: text(60), usedMb: z.number().int().min(0) });
 const choice = outcome.extend({ supplier: z.enum(SCENARIOS).optional() });
 const CHOICES = [['Payment succeeds', 'outcome=complete'], ['Confirmation is delayed', 'outcome=pending'], ['Payment fails', 'outcome=failed'], ['Cancel and go back', 'outcome=cancelled'], ['Paid, supplier is slow', 'outcome=complete&supplier=accepted'], ['Paid, plan is sold out', 'outcome=complete&supplier=out_of_stock'], ['The wrong amount arrives', 'outcome=wrong_amount']];
-const safe = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const html = (title: string, body: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><title>${title}</title><style>body{font:17px/1.5 system-ui;max-width:40rem;margin:3rem auto;padding:0 1rem;color:#003522}a{color:#005f35}li{margin:.7rem 0}article{border-top:1px solid #cbecdc;padding:1rem 0}h2{font-size:1.1rem;margin:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}</style></head><body>${body}</body></html>`;
 const to = z.object({ to: z.string().max(254).optional() });
 
@@ -79,9 +80,16 @@ export class MockController {
   @ApiOperation({ summary: 'The same emails as a page, with links that open' })
   @Header('content-type', 'text/html; charset=utf-8') @Header('cache-control', 'no-store') @Get('inbox')
   async inbox(@ZQuery(to) q: z.infer<typeof to>) {
-    const list = (await this.mail(q)) as unknown as { at: Date; to: string; subject: string; body: string }[];
+    const list = (await this.mail(q)) as unknown as { id: string; at: Date; to: string; subject: string; body: string }[];
     const body = (s: string) => safe(s).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}">${u}</a>`);
-    return html('Test inbox', `<h1>Test inbox</h1><p>Emails are not sent anywhere. The newest 50 are listed here. Reload to see new ones.</p>${list.map((m) => `<article><h2>${safe(m.subject)}</h2><p>To ${safe(m.to)}, ${m.at.toLocaleTimeString('en-GB')}</p><pre>${body(m.body)}</pre></article>`).join('') || '<p>Nothing yet.</p>'}`);
+    return html('Test inbox', `<h1>Test inbox</h1><p>Emails are not sent anywhere. The newest 50 are listed here. Reload to see new ones.</p>${list.map((m) => `<article><h2>${safe(m.subject)}</h2><p>To ${safe(m.to)}, ${m.at.toLocaleTimeString('en-GB')}. <a href="inbox/${m.id}">See the designed email</a></p><pre>${body(m.body)}</pre></article>`).join('') || '<p>Nothing yet.</p>'}`);
+  }
+  @ApiOperation({ summary: 'One email as the customer would see it' })
+  @Header('content-type', 'text/html; charset=utf-8') @Header('cache-control', 'no-store') @Get('inbox/:id')
+  async email(@Param('id') id: string) {
+    const row = await this.db.mockState.findUnique({ where: { key: `mail:${id}` } });
+    if (!row) throw notFound('Email');
+    return (row.value as { html: string }).html.replace(`cid:${LOGO_CID}`, `data:image/png;base64,${LOGO.toString('base64')}`);
   }
   private save(key: string, value: object) { return this.db.mockState.upsert({ where: { key }, create: { key, value }, update: { value } }); }
 }

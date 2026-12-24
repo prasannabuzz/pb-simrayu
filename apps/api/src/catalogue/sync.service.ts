@@ -13,13 +13,14 @@ const MAX_LOSS = 0.2, MISSES_BEFORE_DISCONTINUED = 3, SOLD_OUT_FOR_MS = 6 * 3_60
 @Injectable()
 export class CatalogueSync {
   constructor(@Inject(Db) private readonly db: Db, @Inject(Jobs) private readonly jobs: Jobs, @Inject(Suppliers) private readonly suppliers: Suppliers) {
-    jobs.every('catalogue-sync', 3_600_000, async () => { for (const a of this.suppliers.all()) await this.run(a.code); });
+    jobs.every('catalogue-sync', 3_600_000, async () => { for (const a of this.suppliers.all()) await this.run(a.code).catch((err) => log.error({ err, supplier: a.code }, 'catalogue sync did not start')); });
   }
 
   /** `force` accepts a run that lost many packages, after a person has looked at it. */
   async run(code: string, force = false) {
     const adapter = this.suppliers.get(code);
     const supplier = await this.db.supplier.upsert({ where: { code }, create: { code, name: adapter.name, environment: adapter.environment }, update: {} });
+    if (supplier.environment !== adapter.environment) throw conflict('environment_changed', `${supplier.name} is stored as ${supplier.environment}, but its credentials are ${adapter.environment}`);
     // A run that has been "running" for 15 minutes belonged to a process that stopped.
     const [run] = await this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM supplier WHERE id = ${supplier.id}::uuid FOR UPDATE`;
@@ -52,7 +53,7 @@ export class CatalogueSync {
   private async save(supplierId: string, list: NormalizedPackage[], known: Map<string, Prisma.SupplierPackageGetPayload<{ include: { costs: true } }>>) {
     const locations = new Map(list.map((p) => [p.location.externalId, p.location]));
     const ids = new Map<string, string>();
-    for (const l of locations.values()) ids.set(l.externalId, (await this.db.supplierLocation.upsert({ where: { supplierId_externalId: { supplierId, externalId: l.externalId } }, create: { supplierId, ...l }, update: { name: l.name } })).id);
+    for (const l of locations.values()) ids.set(l.externalId, (await this.db.supplierLocation.upsert({ where: { supplierId_externalId: { supplierId, externalId: l.externalId } }, create: { supplierId, ...l }, update: { name: l.name, iso2: l.iso2 } })).id);
     let added = 0, costs = 0;
     for (let i = 0; i < list.length; i += 100) {
       await this.db.$transaction(async (tx) => {
@@ -67,7 +68,7 @@ export class CatalogueSync {
           await tx.supplierPackageCost.create({ data: { supplierPackageId: row.id, netCost: p.netCost, recommendedRetail: p.recommendedRetail, minimumPrice: p.minimumPrice, currency: p.currency } });
           costs++;
         }
-      });
+      }, { timeout: 30_000 });
     }
     return { added, costs };
   }
