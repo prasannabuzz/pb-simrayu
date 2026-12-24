@@ -2,10 +2,13 @@ import { createServer, request } from 'node:http';
 // Starts the built apps on spare ports and opens Chrome. Used by the two check scripts.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { startApi } from './check-api.mjs';
 
+/** Pages open at the same time. Fewer on a small computer, where pages would otherwise be too slow and fail for no reason. */
+export const atOnce = Math.min(8, availableParallelism());
 const root = fileURLToPath(new URL('..', import.meta.url));
 const letters = [...'abcdefghij'], concept = (c) => `concept-${c}`;
 /** Ports for checking everything. The designs share one address, as they do in the preview: a small proxy stands in for the index's own forwarding, so checks can run while the preview is open. */
@@ -22,12 +25,15 @@ export async function start(ports = all) {
   const chrome = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   if (!existsSync(chrome)) throw new Error('Set CHROME_PATH to a Chrome executable');
   let browser;
-  const stop = async () => { await Promise.race([browser?.close(), new Promise((r) => setTimeout(r, 3000))]); browser?.process()?.kill('SIGKILL'); /* Chrome sometimes never finishes closing */ proxy?.close(); proxy?.closeAllConnections(); servers.forEach((s) => s.kill()); await api?.stop(); };
+  const opened = new Set();
+  /** Another Chrome. `stop` closes it too. */
+  const launch = async () => { const b = await puppeteer.launch({ executablePath: chrome, headless: true, protocolTimeout: 60_000 }); opened.add(b); return b; };
+  const stop = async () => { await Promise.race([Promise.allSettled([...opened].map((b) => b.close())), new Promise((r) => setTimeout(r, 3000))]); opened.forEach((b) => b.process()?.kill('SIGKILL')); /* Chrome sometimes never finishes closing */ proxy?.close(); proxy?.closeAllConnections(); servers.forEach((s) => s.kill()); await api?.stop(); };
   try {
     for (const [a] of apps) for (let i = 0; ; i++) { try { await fetch(at(a)); break; } catch { if (i > 60) throw new Error(`${a} did not start`); await new Promise((r) => setTimeout(r, 200)); } }
-    browser = await puppeteer.launch({ executablePath: chrome, headless: true });
+    browser = await launch();
   } catch (e) { await stop(); throw e; }
-  return { urls, browser, stop, api };
+  return { urls, browser, launch, stop, api };
 }
 /** Collects problems. `allowed` holds the error statuses a check causes on purpose; 0 stands for no answer at all. */
 export function watch(page, out, allowed = new Set()) {

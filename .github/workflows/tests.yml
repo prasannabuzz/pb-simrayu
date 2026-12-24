@@ -1,0 +1,69 @@
+# Runs on every pull request, and on main after a merge. Everything is pretend: no real supplier, payment or email, and no secrets.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # A newer push replaces the older run.
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: &services # The same versions, ports and local-only password as compose.yaml, so the scripts need no settings.
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: simrayu, POSTGRES_PASSWORD: simrayu-local, POSTGRES_DB: simrayu }
+        ports: ["5433:5432"]
+        options: --health-cmd "pg_isready -U simrayu" --health-interval 2s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports: ["6380:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 20
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - &install
+        run: npm ci
+      - run: npm test
+      - run: npm run build -w @simrayu/api
+      - run: npm run test:api
+      - name: The saved API description is up to date
+        run: |
+          npm run docs -w @simrayu/api
+          git diff --exit-code -- apps/api/openapi.json || { echo "::error::Run: npm run docs -w @simrayu/api, and commit apps/api/openapi.json"; exit 1; }
+
+  browser:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false # One failing part should not hide the others.
+      matrix:
+        include:
+          - { name: Website journeys, run: "npm run check:flows -- site" }
+          - { name: Staff journeys, run: "npm run check:flows -- portals" }
+          - { name: Website pages, run: "npm run check:pages -- web" }
+          - { name: Staff pages, run: "npm run check:pages -- ops cms" }
+    services: *services
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: npm run build
+      - run: ${{ matrix.run }}
+        env: { CHROME_PATH: /usr/bin/google-chrome }
+      - name: Keep the page pictures when something fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "pictures ${{ matrix.name }}", path: .checks, include-hidden-files: true, if-no-files-found: ignore, retention-days: 7 }

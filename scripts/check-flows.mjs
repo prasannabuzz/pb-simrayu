@@ -1,6 +1,8 @@
 // Clicks through the main journeys like a person would.
 import assert from 'node:assert/strict';
-import { start, watch } from './check-lib.mjs';
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { atOnce, start, watch } from './check-lib.mjs';
 import { portalFlows } from './portal-flows.mjs';
 import { siteFlows } from './site-flows.mjs';
 // Name a part to run only that one: site (the website), a to j (the designs in the preview folder), portals (Operations and CMS), or before (their earlier designs). Each part has its own ports, so several can run at the same time.
@@ -10,7 +12,8 @@ const only = process.argv[2], named = process.argv[3]; // Add some words from a 
 if (only && !parts[only]) throw new Error(`Choose one of: ${Object.keys(parts).join(', ')}`);
 const apps = only ? parts[only] : Object.keys(ports);
 const { urls, browser, stop, api } = await start({ ...Object.fromEntries(apps.map((a) => [a, ports[a]])), ...(only === 'portals' && { web: 4217 }) });
-const results = [];
+const results = [], pictures = fileURLToPath(new URL('../.checks/', import.meta.url)); // A picture is kept of each journey that fails.
+mkdirSync(pictures, { recursive: true });
 async function flow(name, app, fn, width = 1280) {
   const ctx = await browser.createBrowserContext(), page = await ctx.newPage(), errs = [], allowed = new Set();
   watch(page, errs, allowed); page.setDefaultTimeout(8000);
@@ -21,10 +24,10 @@ async function flow(name, app, fn, width = 1280) {
     page, go: (p) => page.goto(urls[app] + (p === '/' ? '' : p), { waitUntil: 'networkidle0' }),
     click: async (text, tag = 'button') => { const h = await page.waitForFunction((x, g) => [...document.querySelectorAll(g)].find((e) => (e.textContent.trim() === x || e.getAttribute('aria-label') === x) && e.offsetParent !== null && !e.disabled), {}, text, tag); await h.asElement().evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await h.asElement().click(); },
     fill: async (label, v) => { const h = await page.waitForFunction((l) => [...document.querySelectorAll('label')].find((x) => x.offsetParent !== null && x.querySelector('span')?.textContent === l)?.querySelector('input,textarea,select'), {}, label); await h.asElement().click({ count: 3 }); await h.asElement().type(v); },
-    sees: (text) => page.waitForFunction((x) => document.body.innerText.includes(x), {}, text).catch(() => { throw new Error(`did not see “${text}”`); }),
+    sees: (text) => page.waitForFunction((x) => document.body.innerText.includes(x), {}, text).catch((e) => { throw new Error(`did not see “${text}” at ${page.url().slice(0, 120)} (${e.message.split('\n')[0]})`); }),
     not: async (text) => assert.ok(!(await page.evaluate(() => document.body.innerText)).includes(text), `should not show “${text}”`),
   };
-  try { await fn(t); assert.deepEqual(errs, []); results.push([true, name]); } catch (e) { results.push([false, `${name}: ${e.message.split('\n').slice(0, 6).join(' ')}`]); }
+  try { await fn(t); assert.deepEqual(errs, []); results.push([true, name]); } catch (e) { await page.screenshot({ path: `${pictures}FAIL_${name.replace(/[^a-zA-Z0-9]+/g, '_')}.png` }).catch(() => {}); results.push([false, `${name}: ${e.message.split('\n').slice(0, 6).join(' ')}`]); }
   await ctx.close();
 }
 const checkout = async (t, method = 'Khalti', plan = 'thailand-5gb-30d') => {
@@ -274,7 +277,7 @@ const looking = ['search opens the place', 'the trip follows', 'a link to one pl
 if (api && only !== 'portals') flows.push(...flows.filter((f) => f[1] === 'concept-j' && looking.some((l) => f[0].startsWith(`J: ${l}`))).map(([name, , ...rest]) => [name.replace(/^J: /, 'Website: '), 'web', ...rest]), ...siteFlows(api, { pickJ, webUrl: urls.web }));
 if (api && urls.ops && urls.cms) flows.push(...portalFlows(api, { pickJ, urls }));
 flows.splice(0, Infinity, ...flows.filter((f) => apps.includes(f[1]) && (!named || f[0].includes(named))));
-try { const q = [...flows]; await Promise.all(Array.from({ length: 8 }, async () => { for (let f; (f = q.shift()); ) await flow(...f); })); } finally { await stop(); }
+try { const q = [...flows]; await Promise.all(Array.from({ length: atOnce }, async () => { for (let f; (f = q.shift()); ) await flow(...f); })); } finally { await stop(); }
 for (const [ok, n] of results) console.log(ok ? 'pass' : 'FAIL', n);
 const bad = results.filter((r) => !r[0]).length;
 console.log(`\n${results.length - bad} of ${flows.length} journeys pass`);

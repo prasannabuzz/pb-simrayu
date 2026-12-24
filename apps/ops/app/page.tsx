@@ -8,7 +8,8 @@ import type { Alert, OrderRow, Paged, Sales, Summary } from '@/lib/types';
 
 const shortNpr = (n: number) => { const v = n / 100; return v >= 1000 ? `${v / 1000}k` : String(v); };
 const periods = { '1': 'today', '7': 'in the last 7 days', '30': 'in the last 30 days' } as const;
-const row = 'grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-[12px] px-2.5 py-3.5 hover:bg-mint/60 sm:px-3 lg:grid-cols-[auto_1fr_auto_auto]';
+// On a phone the label moves to its own line when it does not fit beside the order number.
+const row = 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-[12px] px-2.5 py-3.5 hover:bg-mint/60 sm:px-3 lg:grid lg:grid-cols-[auto_1fr_auto_auto]';
 
 /** Why an order is in this list, in the words of what to do next. */
 function why(o: OrderRow) {
@@ -22,7 +23,7 @@ function why(o: OrderRow) {
 function Todo() {
   const { can } = useStaff(), list = useApi<Paged<OrderRow>>('/ops/orders?needsAttention=true&sort=oldest&size=8');
   return <Card as="section" className="pb-2.5"><h2 className="px-5 pt-5 pb-3 text-2xl sm:px-7 sm:pt-7">Needs a person{list.data && ` (${list.data.total})`}</h2>
-    <Load from={list}>{({ items, total }) => items.length ? <><ul>{items.map((o) => <li key={o.id} className="mx-2.5 border-t border-mint sm:mx-4"><Link href={o.payment === 'processing' && o.method === 'bank_transfer' && can('finance.view') ? '/transfers' : `/orders/${o.id}`} className={row}><strong className="font-display text-lg whitespace-nowrap text-pine max-lg:order-1">{o.number}</strong><span className="max-lg:order-3 max-lg:col-span-2">{why(o)}</span><span className="max-lg:order-2"><Label label={o.label} /></span><ChevronRight aria-hidden size={19} className="text-forest max-lg:hidden" /></Link></li>)}</ul>{total > items.length && <p className="px-5 py-3 sm:px-7">Oldest first. <Link href="/orders" className="font-semibold text-forest underline underline-offset-4">See the others in Orders</Link></p>}</> : <p className="px-5 pb-5 text-muted sm:px-7">Nothing is waiting for a person.</p>}</Load></Card>;
+    <Load from={list}>{({ items, total }) => items.length ? <><ul>{items.map((o) => <li key={o.id} className="mx-2.5 border-t border-mint sm:mx-4"><Link href={o.payment === 'processing' && o.method === 'bank_transfer' && can('finance.view') ? '/transfers' : `/orders/${o.id}`} className={row}><strong className="font-display text-lg whitespace-nowrap text-pine max-lg:order-1">{o.number}</strong><span className="max-lg:order-3 max-lg:w-full">{why(o)}</span><span className="max-lg:order-2"><Label label={o.label} /></span><ChevronRight aria-hidden size={19} className="text-forest max-lg:hidden" /></Link></li>)}</ul>{total > items.length && <p className="px-5 py-3 sm:px-7">Oldest first. <Link href="/orders" className="font-semibold text-forest underline underline-offset-4">See the others in Orders</Link></p>}</> : <p className="px-5 pb-5 text-muted sm:px-7">Nothing is waiting for a person.</p>}</Load></Card>;
 }
 function Alerts() {
   const list = useApi<Paged<Alert>>('/ops/alerts?size=8'), { act, busy } = useAct();

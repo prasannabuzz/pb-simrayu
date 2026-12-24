@@ -15,6 +15,7 @@
     "start:worker": "node dist/worker.js",
     "airalo": "tsc && node --env-file-if-exists=.env dist/airalo.js",
     "payments": "tsc && node --env-file-if-exists=.env dist/payments.js",
+    "admin": "tsc && node --env-file-if-exists=.env dist/admin.js",
     "docs": "tsc && LOG_LEVEL=silent node dist/openapi.js",
     "test": "node scripts/test.mjs"
   },

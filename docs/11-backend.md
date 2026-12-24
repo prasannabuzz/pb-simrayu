@@ -46,6 +46,33 @@ Also tested: timeouts where the eSIM was or was not made, a worker that stops ha
 
 The Airalo tests talk to a pretend Airalo over HTTP (`src/tests/fake-airalo.ts`). It copies the shapes in Airalo's documentation, so it proves our code, not theirs.
 
+### Automatic test runs
+
+`.github/workflows/tests.yml` runs on every pull request, and on `main` after a merge. It needs no secrets, because everything outside is pretend.
+
+| Part | Runs |
+|---|---|
+| Backend | Unit tests, the build, all backend tests, and a check that `openapi.json` is up to date |
+| Website journeys, Staff journeys | `check:flows` for `site` and `portals` |
+| Website pages, Staff pages | `check:pages` for `web` and for `ops cms` |
+
+When a browser part fails, its pictures are kept for 7 days on the run's page. The designs in `preview` are not included. To stop a merge while a part fails, require these checks for `main` in GitHub's settings.
+
+## The first administrator
+
+A new server has no staff, so nobody can sign in to add any. After the tables exist, run this once in `apps/api` on the server, with the server's own settings:
+
+```bash
+node dist/admin.js create --email you@example.com --name "Your Name"
+```
+
+- It shows which system and database it will change, then asks for a password, which stays hidden. A password can also be piped in, but never given as an argument.
+- It also creates the standard roles if there are none.
+- **It refuses while anyone active can manage staff,** so it cannot add a second administrator later. The audit log records it.
+- Two-factor is set up at the first sign-in. **Then add a second administrator:** if the only one loses their phone, nobody can reset it for them.
+
+On your own computer the sample data already has an administrator, so it refuses there.
+
 ## Airalo
 
 Setup is in [document 5](05-suppliers-and-airalo.md#connect-the-sandbox). What runs by itself:
@@ -163,7 +190,7 @@ The code is in `src/marketing`.
 | Upload of bank-transfer proofs, and the media library | Needs object storage |
 | Sending campaigns to a customer group | After an email provider is chosen. Groups can be downloaded |
 | Testimonials | When there are real reviews. The CMS has no page for them |
-| A way to create the first administrator outside local development | Before staging |
-| Hosting, deployment and automatic test runs | Phase 7 |
+| Countries' notes, regions and the phone list on a new server. Only the sample data fills them today | Before staging |
+| Hosting and deployment | Phase 7 |
 
 The Nepal Rastra Bank rate works (USD selling rate 148.77 on 23 December 2026). Local work uses a fixed 148.10; set `FX_SOURCE=nrb` for the live rate.

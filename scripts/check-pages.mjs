@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { busyDay, sharer } from './busy-day.mjs';
-import { all, start, watch } from './check-lib.mjs';
+import { all, atOnce, start, watch } from './check-lib.mjs';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const site = ['/', '/destinations', '/destinations?type=region', '/destinations?type=global', '/destinations/thailand', '/destinations/asia', '/destinations/global', '/plans/thailand-5gb-30d', '/plans/india-unlimited-7d', '/plans/india-5gb-30d-calls', '/compare', '/devices', '/checkout/thailand-5gb-30d', '/checkout/india-3gb-15d?topup=SR-DEMO', '/pay/none', '/orders/SR-DEMO', '/orders/SR-DEMO/top-up', '/track', '/sign-in', '/account', '/help', '/help/install', '/contact', '/about', '/blog', '/blog/how-much-data', '/policies/terms', '/policies/privacy', '/policies/refunds', '/policies/cookies', '/policies/payments', '/policies/usage'];
@@ -25,7 +25,7 @@ mkdirSync(new URL('../.checks', import.meta.url), { recursive: true });
 const only = process.argv.slice(2), web = ['web', 'ops', 'cms'];
 // Named apps start alone, so parts can run at the same time. The apps in the preview folder link to each other, so they start together.
 const need = only.some((a) => !web.includes(a)) ? [...only, ...Object.keys(all).filter((a) => !web.includes(a))] : only;
-const { urls, browser, stop, api } = await start(only.length ? Object.fromEntries(Object.entries(all).filter(([a]) => need.includes(a))) : all);
+const { urls, launch, stop, api } = await start(only.length ? Object.fromEntries(Object.entries(all).filter(([a]) => need.includes(a))) : all);
 const jobs = Object.entries(routes).filter(([app]) => !only.length || only.includes(app)).flatMap(([app, list]) => list.flatMap((r) => [375, 1440].map((w) => ({ app, r, w }))));
 let keys = {};
 if (api && (!only.length || only.includes('web'))) {
@@ -49,10 +49,17 @@ if (api && (!only.length || only.includes('cms'))) {
   await api.act('admin', `/cms/revisions/${post.revisions[0].id}/schedule`, { publishAt: new Date(Date.now() + 3 * 86_400_000) });
   for (const [name, id] of [['blog', pick('blog')], ['policy', pick('policy')], ['faq', pick('faq')], ['guide', pick('guide')], ['scheduled', post.id]]) jobs.push(...[375, 1440].map((w) => ({ app: 'cms', r: `/content/${id}`, w, name })));
 }
-// Once for the whole browser. Setting it for each page would sign the other pages out for a moment.
-if (api && (!only.length || only.some((a) => ['ops', 'cms'].includes(a)))) { const page = await browser.newPage(); await api.as(page, 'admin'); await page.close(); }
+// Each worker has its own Chrome with one page open. Tabs that share a Chrome hide each other, and a hidden tab may never finish its picture.
+const open = async () => {
+  const b = await launch();
+  if (api && (!only.length || only.some((a) => ['ops', 'cms'].includes(a)))) { const page = await b.newPage(); await api.as(page, 'admin'); await page.close(); }
+  return b;
+};
+/** Pictures are for people to look at. One that Chrome never finishes is a warning, because the checks of that page are already done. */
+const picture = (page, path) => { let t; return Promise.race([page.screenshot({ path, fullPage: true }).then(() => true, (e) => e.message), new Promise((r) => { t = setTimeout(r, 20_000, 'no answer in 20 seconds'); })]).finally(() => clearTimeout(t)); };
 const total = jobs.length, problems = [], links = new Set();
 async function worker() {
+  let browser = await open();
   for (let j; (j = jobs.shift()); ) {
     const own = j.cookie && (await browser.createBrowserContext()), page = await (own || browser).newPage(), found = []; // A signed-in customer gets a browser of their own.
     if (own) { const [name, value] = j.cookie.split('='); await page.setCookie({ name, value, domain: 'localhost', path: '/', httpOnly: true }); }
@@ -61,21 +68,30 @@ async function worker() {
     try {
       await page.setViewport({ width: j.w, height: j.w < 500 ? 812 : 900 });
       await page.goto(urls[j.app] + (j.r === '/' ? '' : j.r), { waitUntil: 'networkidle0', timeout: 20000 });
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      // Order numbers are random, and some are wider than others. Measure with the widest one, then put the real ones back.
+      const over = await page.evaluate(() => {
+        const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), was = [];
+        while (texts.nextNode()) { const n = texts.currentNode; if (/SR-[A-Z0-9]{8}/.test(n.data) && !/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) was.push([n, n.data]); }
+        for (const [n, text] of was) n.data = text.replace(/SR-[A-Z0-9]{8}/g, 'SR-WWWWWWWW');
+        const wide = document.documentElement.scrollWidth - innerWidth;
+        for (const [n, text] of was) n.data = text;
+        return wide;
+      });
       if (over > 0) found.push(`scrolls sideways by ${over}px`);
       if (j.app === 'web' && await page.evaluate(() => [...document.querySelectorAll('main > *, main > * > *')].some((e) => e.getBoundingClientRect().right > innerWidth))) found.push('something is wider than the page');
       (await page.$$eval('a[href^="/"]', (a) => a.map((x) => x.getAttribute('href')))).forEach((h) => links.add(new URL(h, urls[j.app]).href));
       await page.evaluate(axe);
       const bad = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => `${n.target} ${n.any[0]?.message ?? ''}`).join(' | ')} (${v.nodes.length})`));
       found.push(...bad);
-      await page.screenshot({ path: fileURLToPath(new URL(`../.checks/${j.app}${j.name ? `_${j.name}` : j.r.replace(/[^a-zA-Z0-9]+/g, '_')}-${j.w}.png`, import.meta.url)), fullPage: true });
+      const taken = await picture(page, fileURLToPath(new URL(`../.checks/${j.app}${j.name ? `_${j.name}` : j.r.replace(/[^a-zA-Z0-9]+/g, '_')}-${j.w}.png`, import.meta.url)));
+      if (taken !== true) { console.log(`Warning: no picture of ${j.app}${j.r} at ${j.w}: ${taken}`); browser.process()?.kill('SIGKILL'); browser = await open(); }
     } catch (e) { found.push(`could not check: ${e.message}`); }
-    await page.close();
+    await page.close().catch(() => {}); // Its Chrome may have been replaced.
     if (found.length) problems.push(`${j.app}${j.r} at ${j.w}\n  ${[...new Set(found)].join('\n  ')}`);
   }
 }
 try {
-  await Promise.all(Array.from({ length: 8 }, worker));
+  await Promise.all(Array.from({ length: atOnce }, worker));
   const list = [...links];
   await Promise.all(Array.from({ length: 10 }, async () => { for (let l; (l = list.pop()); ) { const r = await fetch(l); if (r.status !== 200) problems.push(`broken link ${r.status} ${l}`); } }));
 } finally { await stop(); }

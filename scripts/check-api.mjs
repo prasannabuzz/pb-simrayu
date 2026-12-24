@@ -10,7 +10,7 @@ const cwd = fileURLToPath(new URL('../apps/api', import.meta.url)), base = proce
 /** The addresses the apps will have. The API takes a port 1000 above the first one, so checks with their own ports can run side by side. */
 export async function startApi({ web = 'http://localhost:3000', ops = 'http://localhost:3001', cms = 'http://localhost:3002' }, first) {
   const port = Number(new URL(first).port) + 1000, name = `simrayu_check_${port}`, url = new URL(base), redisUrl = new URL(process.env.TEST_REDIS_URL ?? 'redis://127.0.0.1:6380');
-  url.pathname = `/${name}`; redisUrl.pathname = `/${9 + (port % 7)}`; // Local work uses Redis database 0, and the API's own tests use 1 to 9.
+  url.pathname = `/${name}`; redisUrl.pathname = `/${9 + (port % 7)}`; // Local work uses Redis database 0, and the API's own tests use 1 to 9 and 13. The ports in use give 10, 11, 12, 14 and 15.
   if (!existsSync(`${cwd}/dist/main.js`)) throw new Error('Build first: npm run build');
   const { FakeGateways, KEYS } = await import('../apps/api/dist/tests/fake-gateways.js'), fake = await new FakeGateways().start(); // Pretend Khalti, eSewa and Stripe.
   const env = { ...process.env, KHALTI_SECRET_KEY: KEYS.khalti, KHALTI_ENVIRONMENT: 'sandbox', KHALTI_BASE_URL: fake.url, ESEWA_PRODUCT_CODE: 'EPAYTEST', ESEWA_SECRET_KEY: KEYS.esewa, ESEWA_ENVIRONMENT: 'sandbox', ESEWA_BASE_URL: fake.url, STRIPE_SECRET_KEY: KEYS.stripe, STRIPE_WEBHOOK_SECRET: KEYS.webhook, STRIPE_BASE_URL: fake.url, APP_ENV: 'test', LOG_LEVEL: 'error', PORT: String(port), DATABASE_URL: url.href, REDIS_URL: redisUrl.href, WEB_ORIGIN: web, OPS_ORIGIN: ops, CMS_ORIGIN: cms, FX_SOURCE: 'fixed', PRISMA_HIDE_UPDATE_MESSAGE: '1' };
