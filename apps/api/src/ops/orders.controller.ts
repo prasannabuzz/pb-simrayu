@@ -63,7 +63,7 @@ export class OpsOrdersController {
     const o = await this.db.customerOrder.findUniqueOrThrow({
       where: { id }, include: {
         items: { include: { supplierOrders: { include: { esims: { select: { id: true, iccid: true, activatedAt: true, expiresAt: true, supplierRefunds: { omit: { creditAmount: !costs }, orderBy: { createdAt: 'asc' } } } }, supplier: { select: { name: true, environment: true } } }, orderBy: { attempt: 'asc' } } } },
-        payments: { orderBy: { createdAt: 'asc' } }, refunds: { orderBy: { createdAt: 'asc' } }, events: { orderBy: { at: 'asc' } }, notes: { orderBy: { at: 'desc' } }, notifications: { select: { template: true, status: true, attempts: true, sentAt: true, createdAt: true }, orderBy: { createdAt: 'asc' } }, redemption: { include: { coupon: { select: { code: true, percent: true } } } },
+        payments: { orderBy: { createdAt: 'asc' } }, refunds: { orderBy: { createdAt: 'asc' } }, events: { orderBy: { at: 'asc' } }, notes: { orderBy: { at: 'desc' } }, notifications: { select: { template: true, status: true, attempts: true, sentAt: true, createdAt: true }, orderBy: { createdAt: 'asc' } }, redemption: { include: { coupon: { select: { code: true, percent: true, kind: true } } } },
       },
     });
     const { idempotencyKey: _, quoteId: __, items, ...rest } = o;

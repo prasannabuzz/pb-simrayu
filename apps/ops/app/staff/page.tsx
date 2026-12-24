@@ -6,7 +6,7 @@ import type { Person, Role } from '@/lib/types';
 const WHAT: Record<string, string> = {
   'orders.view': 'See orders', 'orders.edit': 'Work on orders', 'orders.resend': 'Send the eSIM email again', 'customers.view': 'See customers', 'customers.edit': 'Restrict customers', 'refunds.view': 'See refunds', 'refunds.request': 'Ask for refunds', 'refunds.approve': 'Approve refunds',
   'suppliers.view': 'See suppliers', 'suppliers.manage': 'Pause and update suppliers', 'costs.view': 'See costs and margins', 'support.view': 'Read support messages', 'support.edit': 'Answer support messages', 'catalogue.edit': 'Change the catalogue', 'pricing.view': 'See prices', 'pricing.edit': 'Change prices',
-  'promotions.edit': 'Manage discount codes', 'finance.view': 'See payments and reports', 'finance.edit': 'Approve transfers, change settings', 'content.view': 'See website content', 'content.edit': 'Write website content', 'content.publish': 'Publish website content', 'users.manage': 'Manage staff and roles', 'audit.view': 'See the audit log',
+  'promotions.edit': 'Manage discount and friend codes', 'segments.edit': 'Make customer groups', 'segments.export': 'Download addresses from customer groups', 'finance.view': 'See payments and reports', 'finance.edit': 'Approve transfers, change settings', 'content.view': 'See website content', 'content.edit': 'Write website content', 'content.publish': 'Publish website content', 'users.manage': 'Manage staff and roles', 'audit.view': 'See the audit log',
 };
 const say = (p: string) => WHAT[p] ?? words(p.replace('.', ' '));
 const toggle = (list: string[], x: string, on: boolean) => (on ? [...list, x] : list.filter((y) => y !== x));

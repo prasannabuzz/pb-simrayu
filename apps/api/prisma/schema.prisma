@@ -22,8 +22,11 @@ model Customer {
   passwordHash    String
   status          CustomerStatus    @default(active)
   createdAt       DateTime          @default(now()) @db.Timestamptz
+  marketing       Boolean           @default(false) // agreed to offers by email
   sessions        CustomerSession[]
   orders          CustomerOrder[]
+  consents        MarketingConsent[]
+  coupons         Coupon[]
 
   @@map("customer")
 }
@@ -31,6 +34,31 @@ model Customer {
 enum CustomerStatus {
   active
   restricted
+}
+
+/// Every yes and no to offers by email, so we can show when someone agreed.
+model MarketingConsent {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  customerId String   @db.Uuid
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  agreed     Boolean
+  source     String // sign_up, account or email_link
+  at         DateTime @default(now()) @db.Timestamptz
+
+  @@index([customerId])
+  @@map("marketing_consent")
+}
+
+/// Saved rules, not a list of people. Who is in it is worked out each time.
+model CustomerSegment {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String   @unique
+  rules     Json
+  createdBy String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+
+  @@map("customer_segment")
 }
 
 model CustomerSession {
@@ -386,8 +414,13 @@ model Coupon {
   maxUses      Int?
   perEmail     Int                @default(1)
   destinations String[] // slugs. Empty means all
+  kind         String             @default("promotion") // promotion, referral (a customer's code for friends) or reward (their thank-you)
+  ownerId      String?            @db.Uuid // whose referral code or reward it is
+  owner        Customer?          @relation(fields: [ownerId], references: [id])
+  forOrderId   String?            @unique @db.Uuid // the friend's order a reward was given for
   redemptions  CouponRedemption[]
 
+  @@index([ownerId])
   @@map("coupon")
 }
 

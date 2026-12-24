@@ -51,6 +51,22 @@ You see only the pages your role needs. If something is missing, ask an administ
 - **Suppliers:** press "Update plans now" to fetch new plans. Match any new country, then add the plans you want. They start hidden.
 - **Promotions:** create a discount code with a last day and a limit on uses.
 
+## Friend codes
+
+A customer shares a code. A friend saves on a first order, and later the customer gets a thank-you code by email.
+
+- **Set the offer first,** under **Friend codes**, then switch it on. It is a promise to customers.
+- **The thank-you waits** (30 days unless you change it), so a refunded order earns nothing.
+- **Misuse,** such as a code on a coupon site: switch that one code off and write why.
+
+## Customer groups
+
+Under **Customer groups**, find customers by what they bought, when they last ordered and when they joined. Groups update by themselves. Guests are not counted.
+
+- **"Download addresses" gives only people who agreed to offers.** Each download is saved in the audit log.
+- **Put each person's own "stop" link in every offer.** It is in the file.
+- **Download again before each mailing,** and delete the file afterwards. Someone may have stopped since.
+
 ## Support
 
 Messages come from the website's contact form. If the order number doesn't belong to the sender's email, the page warns you: **don't share order details.** Your answer goes out by email, and a reply comes back to the same conversation. Use "Note for staff" for anything the customer shouldn't see.
@@ -84,6 +100,8 @@ Phase 6 is finished when staff get through this without a developer:
 - [ ] Place an order with "Paid, plan is sold out" on the test payment page, then resolve it
 - [ ] Send a message from the contact form, answer it, and reply to the answer
 - [ ] Create a discount code and use it
+- [ ] Get a friend code on the website, and buy with it as someone else
+- [ ] Make a customer group and download its addresses
 - [ ] Hide a plan, check the shop, show it again
 - [ ] Write, review and publish a blog post, then take it down
 - [ ] Change the homepage headline and put the old one back

@@ -40,7 +40,7 @@ export class Orders {
             events: { create: { dimension: 'payment', to: 'pending', actor: 'customer', detail: 'Order placed' } },
           },
         });
-        if (quote.couponId) await redeem(tx, quote.couponId, o.id, b.email);
+        if (quote.couponId) await redeem(tx, quote.couponId, o);
         await this.jobs.add(tx, 'order.expire', { orderId: o.id }, { delayMs: 24 * HOUR });
         return { number: o.number, accessToken: await this.access.grant(tx, o.id, 'checkout') };
       });

@@ -39,6 +39,11 @@ const tokens = (): Record<string, string> => { try { return JSON.parse(read(TOKE
 let memory: Record<string, string> = {};
 export const tokenFor = (number: string): string | undefined => memory[number] ?? tokens()[number];
 export function keepToken(number: string, token: string) { memory[number] = token; write(TOKENS, JSON.stringify(Object.fromEntries([...Object.entries(tokens()).filter(([n]) => n !== number), [number, token]].slice(-30)))); }
+// ── A friend's code from a shared link, kept until the first order. It lapses after 30 days. ──
+const FRIEND = 'simrayu-friend-code';
+export const friendCode = (): string => { try { const f = JSON.parse(read(FRIEND) ?? 'null'); return f && Date.now() - f.at < 30 * 86_400_000 ? String(f.code) : ''; } catch { return ''; } };
+export const keepFriendCode = (code: string) => write(FRIEND, JSON.stringify({ code, at: Date.now() }));
+export const dropFriendCode = () => { try { localStorage.removeItem(FRIEND); } catch { /* storage blocked */ } };
 function forgetTokens() { memory = {}; try { localStorage.removeItem(TOKENS); } catch { /* storage blocked */ } }
 
 interface Loaded { slug: string; plans: Plan[] }

@@ -40,7 +40,7 @@ export async function startApi({ web = 'http://localhost:3000', ops = 'http://lo
   };
   const session = (who) => staff.get(who) ?? staff.set(who, signIn(who)).get(who);
   return {
-    url: api, stop, send, db, until, password: LOCAL_PASSWORD,
+    url: api, web, stop, send, db, until, password: LOCAL_PASSWORD,
     /** The code an authenticator app shows now, or `ahead` steps later, as each code works once. */
     code: (secret, ahead = 0) => new TOTP({ secret: Secret.fromBase32(secret) }).generate({ timestamp: Date.now() + ahead * 30_000 }),
     /** Opens pages as this member of staff: admin, operations, finance, finance.staff, support, content or marketing. */
@@ -49,8 +49,8 @@ export async function startApi({ web = 'http://localhost:3000', ops = 'http://lo
     act: async (who, path, body, method = body === undefined ? 'GET' : 'POST') => { const s = await session(who), r = await fetch(`${api}/v1${path}`, { method, headers: { origin: ops, cookie: s.cookie, 'x-csrf-token': s.csrf, 'content-type': 'application/json' }, body: body && JSON.stringify(body) }), text = await r.text(); if (!r.ok) throw new Error(`${path}: ${r.status} ${text}`); return text ? JSON.parse(text) : null; },
     /** The newest email to this address whose text matches. */
     mail: (to, match) => until(`an email to ${to}`, async () => (await send(`/mock/mail?to=${encodeURIComponent(to)}`)).map((m) => `${m.subject}\n${m.body}`).find((m) => match.test(m))),
-    /** Pretends time has passed: checks and searches that wait run now. */
-    hurry: () => db.query(`UPDATE outbox_job SET "runAfter" = now() WHERE status = 'pending' AND type <> 'order.expire'`),
+    /** Pretends time has passed: checks and searches that wait run now. Name one type of job when other journeys are still waiting for theirs. */
+    hurry: (type = null) => db.query(`UPDATE outbox_job SET "runAfter" = now() WHERE status = 'pending' AND type <> 'order.expire' AND ($1::text IS NULL OR type = $1)`, [type]),
     /** Pretends the held price ran out. */
     lapse: (number) => db.query(`UPDATE customer_order SET "quoteExpiresAt" = now() - interval '1 minute' WHERE number = $1`, [number]),
     used: async (number, usedMb) => { const { rows } = await db.query(`SELECT e.iccid FROM esim e JOIN supplier_order s ON s.id = e."supplierOrderId" JOIN order_item i ON i.id = s."itemId" JOIN customer_order o ON o.id = i."orderId" WHERE o.number = $1`, [number]); await send('/mock/supplier/usage', { body: { iccid: rows[0].iccid, usedMb } }); },

@@ -39,6 +39,7 @@ export async function seed(app: INestApplicationContext) {
 
   await db.$transaction(async (tx) => {
     await settings.set(tx, 'payment_methods', { mock: true, bank_transfer: true });
+    await settings.set(tx, 'referrals', { on: true, friendPercent: 10, rewardPercent: 10, holdDays: 30, maxPerYear: 10, validDays: 365 });
     await settings.set(tx, 'bank_account', { bank: 'Sample Bank (mock)', name: 'SIMrayu sample account', number: '0000000000', branch: 'Sample branch', hours: 'Sunday to Friday, 10:00 to 17:00' });
   });
   if (!(await db.pricingRule.count({ where: { scope: 'global', active: true } }))) await db.pricingRule.create({ data: { scope: 'global', markupPercent: 40 } });

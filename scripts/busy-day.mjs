@@ -14,7 +14,17 @@ export async function make(api, what, plan = 'thailand-5gb-30d') {
 }
 export const ask = (api, email, orderNumber, message = 'The eSIM will not install on my phone. What should I do?') => api.send('/support', { body: { topic: 'Installing my eSIM', email, orderNumber, message } });
 
+/** A customer with an account and a friend code. */
+export async function sharer(api, marketing = false, name = 'Sample Sharer') {
+  const email = `sharer-${crypto.randomUUID().slice(0, 8)}@example.com`, { signUpId } = await api.send('/auth/register', { body: { name, email, password: api.password, marketing } });
+  const code = (await api.mail(email, /Your code is \d{6}/)).match(/Your code is (\d{6})/)[1];
+  const r = await fetch(`${api.url}/v1/auth/verify-email`, { method: 'POST', headers: { 'content-type': 'application/json', origin: api.web }, body: JSON.stringify({ signUpId, email, code }) }), { csrfToken } = await r.json(), cookie = r.headers.getSetCookie()[0].split(';')[0];
+  const mine = await (await fetch(`${api.url}/v1/referrals/mine`, { method: 'POST', headers: { origin: api.web, cookie, 'x-csrf-token': csrfToken } })).json();
+  return { email, code: mine.code, cookie };
+}
 export async function busyDay(api) {
+  await sharer(api, true, 'Asha Sample'); await sharer(api, false, 'Bikash With-A-Rather-Long-Family-Name');
+  for (const [name, rules] of [['Going to Japan or Qatar again', { minOrders: 2, places: ['japan', 'qatar'] }], ['New this month', { joinedWithinDays: 30 }]]) await api.act('marketing', '/ops/segments', { name, rules });
   const done = await make(api, 'delivered', 'india-5gb-30d'), refund = await make(api, 'delivered'), sent = await make(api, 'delivered', 'india-5gb-30d'), transfer = await make(api, 'transfer'), mismatch = await make(api, 'mismatch'), failed = await make(api, 'failed', 'japan-5gb-30d'), unknown = await make(api, 'unknown', 'india-3gb-15d'), unpaid = await make(api, 'unpaid');
   await api.act('support', `/ops/orders/${refund.id}/refunds`, { reason: 'The trip was cancelled' });
   await api.act('operations', `/ops/orders/${refund.id}/notes`, { text: 'Called the customer. They have not opened the eSIM.' });

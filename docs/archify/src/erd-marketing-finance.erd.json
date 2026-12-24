@@ -64,6 +64,22 @@
           "type": "uuid",
           "key": "fk",
           "references": "campaign.id"
+        },
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        },
+        {
+          "name": "for_order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
         }
       ]
     },
@@ -78,12 +94,20 @@
           "name": "id",
           "type": "uuid",
           "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "rules",
+          "type": "jsonb"
         }
       ]
     },
     {
-      "id": "referral_code",
-      "label": "referral_code",
+      "id": "marketing_consent",
+      "label": "marketing_consent",
       "tag": "customers",
       "row": 0,
       "col": 1,
@@ -150,32 +174,6 @@
         {
           "name": "status",
           "type": "string"
-        }
-      ]
-    },
-    {
-      "id": "referral",
-      "label": "referral",
-      "tag": "orders",
-      "row": 0,
-      "col": 2,
-      "attributes": [
-        {
-          "name": "id",
-          "type": "uuid",
-          "key": "pk"
-        },
-        {
-          "name": "customer_order_id",
-          "type": "uuid",
-          "key": "fk",
-          "references": "customer_order.id"
-        },
-        {
-          "name": "referral_code_id",
-          "type": "uuid",
-          "key": "fk",
-          "references": "referral_code.id"
         }
       ]
     },
@@ -346,43 +344,6 @@
       "toOptional": true
     },
     {
-      "id": "customer_segment-customer",
-      "from": "customer_segment",
-      "to": "customer",
-      "label": "groups",
-      "fromCardinality": "many",
-      "toCardinality": "many",
-      "fromOptional": true,
-      "toOptional": true
-    },
-    {
-      "id": "customer-referral_code",
-      "from": "customer",
-      "to": "referral_code",
-      "label": "owns",
-      "fromCardinality": "one",
-      "toCardinality": "many",
-      "toOptional": true
-    },
-    {
-      "id": "referral_code-referral",
-      "from": "referral_code",
-      "to": "referral",
-      "label": "used in",
-      "fromCardinality": "one",
-      "toCardinality": "many",
-      "toOptional": true
-    },
-    {
-      "id": "customer_order-referral",
-      "from": "customer_order",
-      "to": "referral",
-      "label": "earns",
-      "fromCardinality": "one",
-      "toCardinality": "one",
-      "toOptional": true
-    },
-    {
       "id": "settlement-settlement_line",
       "from": "settlement",
       "to": "settlement_line",
@@ -427,6 +388,35 @@
       "fromCardinality": "one",
       "toCardinality": "many",
       "toOptional": true
+    },
+    {
+      "id": "customer-marketing_consent",
+      "from": "customer",
+      "to": "marketing_consent",
+      "label": "agrees or stops",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-coupon",
+      "from": "customer",
+      "to": "coupon",
+      "label": "owns",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "fromOptional": true
+    },
+    {
+      "id": "customer_order-coupon",
+      "from": "customer_order",
+      "to": "coupon",
+      "label": "earns",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true,
+      "fromOptional": true
     }
   ],
   "cards": [
@@ -443,14 +433,17 @@
       "title": "How to read this",
       "items": [
         "Logical model: key columns only. Full columns are set in Phase 3.",
-        "Foreign keys are derived from the relationships."
+        "Foreign keys are derived from the relationships.",
+        "campaign, promotion_rule and settlement tables are planned, not built."
       ]
     },
     {
       "dot": "amber",
       "title": "Column notes",
       "items": [
-        "settlement_line.match_status: matched, mismatch or unknown"
+        "settlement_line.match_status: matched, mismatch or unknown",
+        "coupon.kind: promotion, referral (a friend code) or reward (a thank-you)",
+        "customer_segment.rules: saved rules, not a list of people"
       ]
     }
   ]

@@ -121,7 +121,7 @@ In code these are folders in one NestJS module. They call each other's services.
 | Finance Manager | View | Approve | Costs | Edit | Full | | | |
 | Finance Staff | View | Request | Costs | View | Edit | | | |
 | Customer Support | View, resend | Request | | | | | | |
-| Marketing Manager | | | | Promotions | | Full | Edit | |
+| Marketing Manager | | | | Promotions, friend codes | | Full, with customer groups | Edit | |
 | Content Manager | | | | | | Banners | Publish | |
 
 Permissions are configurable. One rule is fixed: nobody approves a refund or manual payment that they requested themselves.

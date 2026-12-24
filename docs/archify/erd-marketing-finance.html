@@ -6322,7 +6322,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Domain bands (behind the routes so a channel is never washed out) -->
         <g data-domain-band="marketing" class="er-hue-database">
-          <rect x="20" y="22" width="264" height="688" rx="12" class="c-lane er-band" stroke-width="1"/>
+          <rect x="20" y="22" width="264" height="728" rx="12" class="c-lane er-band" stroke-width="1"/>
           <rect x="28" y="15" width="70" height="15" rx="7.5" class="c-mask"/>
           <rect x="28" y="15" width="70" height="15" rx="7.5" class="er-band-pill"/>
           <text data-domain-label="" x="35" y="25.6" class="t-muted er-band-label" font-size="9" font-weight="700">marketing</text>
@@ -6334,10 +6334,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text data-domain-label="" x="385" y="25.6" class="t-muted er-band-label" font-size="9" font-weight="700">customers</text>
         </g>
         <g data-domain-band="orders" class="er-hue-backend">
-          <rect x="720" y="22" width="264" height="304" rx="12" class="c-lane er-band" stroke-width="1"/>
-          <rect x="728" y="15" width="52" height="15" rx="7.5" class="c-mask"/>
-          <rect x="728" y="15" width="52" height="15" rx="7.5" class="er-band-pill"/>
-          <text data-domain-label="" x="735" y="25.6" class="t-muted er-band-label" font-size="9" font-weight="700">orders</text>
+          <rect x="720" y="244" width="264" height="82" rx="12" class="c-lane er-band" stroke-width="1"/>
+          <rect x="728" y="237" width="52" height="15" rx="7.5" class="c-mask"/>
+          <rect x="728" y="237" width="52" height="15" rx="7.5" class="er-band-pill"/>
+          <text data-domain-label="" x="735" y="247.6" class="t-muted er-band-label" font-size="9" font-weight="700">orders</text>
         </g>
         <g data-domain-band="finance" class="er-hue-cloud">
           <rect x="1070" y="22" width="269" height="788" rx="12" class="c-lane er-band" stroke-width="1"/>
@@ -6350,21 +6350,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
              to the shared side, so a cardinality glyph that reaches further out
              has to stay readable over it, and the ring's mask has to be able to
              punch through) -->
-
+        <path data-er-trunk="" data-composition-points="288,290;288,500" d="M 288 290 L 288 500" class="a-default" stroke-width="1.5"/>
 
         <!-- Relationship paths (before entities for correct z-order) -->
         <path data-edge-from="campaign" data-edge-to="coupon" data-edge-label="issues" data-edge-key="0" data-edge-id="campaign-coupon" data-er-ends="one many optional" data-composition-points="140,318;140,444" d="M 140 318 L 140 444" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-optional-end)"/>
         <path data-edge-from="campaign" data-edge-to="promotion_rule" data-edge-label="applies" data-edge-key="1" data-edge-id="campaign-promotion_rule" data-er-ends="one many optional" data-composition-points="152,262;152,116" d="M 152 262 L 152 116" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-optional-end)"/>
-        <path data-edge-from="campaign" data-edge-to="customer_segment" data-edge-label="targets" data-edge-key="2" data-edge-id="campaign-customer_segment" data-er-ends="many optional" data-composition-points="272,290;296,290;296,622;152,622;152,646" d="M 272 290 L 288 290 Q 296 290 296 298 L 296 614 Q 296 622 288 622 L 160 622 Q 152 622 152 630 L 152 646" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-many-optional-end)"/>
-        <path data-edge-from="customer_segment" data-edge-to="customer" data-edge-label="groups" data-edge-key="3" data-edge-id="customer_segment-customer" data-er-ends="many optional" data-composition-points="272,674;327,674;327,290;382,290" d="M 272 674 L 319 674 Q 327 674 327 666 L 327 298 Q 327 290 335 290 L 382 290" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-many-optional-end)"/>
-        <path data-edge-from="customer" data-edge-to="referral_code" data-edge-label="owns" data-edge-key="4" data-edge-id="customer-referral_code" data-er-ends="one many optional" data-composition-points="502,262;502,116" d="M 502 262 L 502 116" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-optional-end)"/>
-        <path data-edge-from="referral_code" data-edge-to="referral" data-edge-label="used in" data-edge-key="5" data-edge-id="referral_code-referral" data-er-ends="one many optional" data-composition-points="622,78;732,78" d="M 622 78 L 732 78" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-optional-end)"/>
-        <path data-edge-from="customer_order" data-edge-to="referral" data-edge-label="earns" data-edge-key="6" data-edge-id="customer_order-referral" data-er-ends="one optional" data-composition-points="852,262;852,136" d="M 852 262 L 852 136" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="settlement" data-edge-to="settlement_line" data-edge-label="contains" data-edge-key="7" data-edge-id="settlement-settlement_line" data-er-ends="one many" data-composition-points="1204.5,216;1204.5,262" d="M 1204.5 216 L 1204.5 262" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-end)"/>
-        <path data-edge-from="settlement_line" data-edge-to="payment" data-edge-label="matches" data-edge-key="8" data-edge-id="settlement_line-payment" data-er-ends="many one optional" data-composition-points="1204.5,398;1204.5,444" d="M 1204.5 398 L 1204.5 444" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="payment" data-edge-to="manual_adjustment" data-edge-label="adjusted by" data-edge-key="9" data-edge-id="payment-manual_adjustment" data-er-ends="one many optional" data-composition-points="1204.5,500;1204.5,646" d="M 1204.5 500 L 1204.5 646" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-optional-end)"/>
-        <path data-edge-from="customer" data-edge-to="notification" data-edge-label="receives" data-edge-key="10" data-edge-id="customer-notification" data-er-ends="one many optional" data-composition-points="502,318;502,444" d="M 502 318 L 502 444" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-start="url(#er-one-optional-start)" marker-end="url(#er-many-optional-end)"/>
-        <path data-edge-from="customer_order" data-edge-to="notification" data-edge-label="about" data-edge-key="11" data-edge-id="customer_order-notification" data-er-ends="one many optional" data-composition-points="732,290;677,290;677,522;622,522" d="M 732 290 L 685 290 Q 677 290 677 298 L 677 514 Q 677 522 669 522 L 622 522" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-optional-end)"/>
+        <path data-edge-from="campaign" data-edge-to="customer_segment" data-edge-label="targets" data-edge-key="2" data-edge-id="campaign-customer_segment" data-er-ends="many optional" data-composition-points="164,318;164,431;19,431;19,622;152,622;152,646" d="M 164 318 L 164 423 Q 164 431 156 431 L 27 431 Q 19 431 19 439 L 19 614 Q 19 622 27 622 L 144 622 Q 152 622 152 630 L 152 646" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-many-optional-end)"/>
+        <path data-edge-from="settlement" data-edge-to="settlement_line" data-edge-label="contains" data-edge-key="3" data-edge-id="settlement-settlement_line" data-er-ends="one many" data-composition-points="1204.5,216;1204.5,262" d="M 1204.5 216 L 1204.5 262" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-end)"/>
+        <path data-edge-from="settlement_line" data-edge-to="payment" data-edge-label="matches" data-edge-key="4" data-edge-id="settlement_line-payment" data-er-ends="many one optional" data-composition-points="1204.5,398;1204.5,444" d="M 1204.5 398 L 1204.5 444" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="payment" data-edge-to="manual_adjustment" data-edge-label="adjusted by" data-edge-key="5" data-edge-id="payment-manual_adjustment" data-er-ends="one many optional" data-composition-points="1204.5,500;1204.5,646" d="M 1204.5 500 L 1204.5 646" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-optional-end)"/>
+        <path data-edge-from="customer" data-edge-to="notification" data-edge-label="receives" data-edge-key="6" data-edge-id="customer-notification" data-er-ends="one many optional" data-composition-points="502,318;502,444" d="M 502 318 L 502 444" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-start="url(#er-one-optional-start)" marker-end="url(#er-many-optional-end)"/>
+        <path data-edge-from="customer_order" data-edge-to="notification" data-edge-label="about" data-edge-key="7" data-edge-id="customer_order-notification" data-er-ends="one many optional" data-composition-points="732,302;677,302;677,522;622,522" d="M 732 302 L 685 302 Q 677 302 677 310 L 677 514 Q 677 522 669 522 L 622 522" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-optional-end)"/>
+        <path data-edge-from="customer" data-edge-to="marketing_consent" data-edge-label="agrees or stops" data-edge-key="8" data-edge-id="customer-marketing_consent" data-er-ends="one many optional" data-composition-points="502,262;502,116" d="M 502 262 L 502 116" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-start="url(#er-one-start)" marker-end="url(#er-many-optional-end)"/>
+        <path data-edge-from="customer" data-edge-to="coupon" data-edge-label="owns" data-edge-key="9" data-edge-id="customer-coupon" data-er-ends="one many optional" data-composition-points="382,290;288,290;288,500;272,500" d="M 382 290 L 288 290 M 288 500 L 272 500" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-start="url(#er-one-optional-start)" marker-end="url(#er-many-optional-end)"/>
+        <path data-edge-from="customer_order" data-edge-to="coupon" data-edge-label="earns" data-edge-key="10" data-edge-id="customer_order-coupon" data-er-ends="one optional" data-composition-points="732,278;708,278;708,604;152,604;152,580" d="M 732 278 L 716 278 Q 708 278 708 286 L 708 596 Q 708 604 700 604 L 160 604 Q 152 604 152 596 L 152 580" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-start="url(#er-one-optional-start)" marker-end="url(#er-one-optional-end)"/>
 
         <!-- Entities -->
         <g id="node-promotion_rule" data-node-id="promotion_rule" data-node-label="promotion_rule" tabindex="0" role="button" aria-label="Focus promotion_rule, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="marketing" data-node-context="Entity" class="er-hue-database">
@@ -6418,8 +6417,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <g id="node-coupon" data-node-id="coupon" data-node-label="coupon" tabindex="0" role="button" aria-label="Focus coupon, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="marketing" data-node-context="Entity" class="er-hue-database">
           <title>coupon · Entity · marketing</title>
-          <rect x="32" y="444" width="240" height="76" rx="8" class="c-mask"/>
-          <rect x="32" y="444" width="240" height="76" rx="8" class="c-database er-table" data-animate="node" style="--step:1" stroke-width="1.2"/>
+          <rect x="32" y="444" width="240" height="136" rx="8" class="c-mask"/>
+          <rect x="32" y="444" width="240" height="136" rx="8" class="c-database er-table" data-animate="node" style="--step:1" stroke-width="1.2"/>
           <path class="er-table-header" d="M 40 444 H 264 A 8 8 0 0 1 272 452 V 474 H 32 V 452 A 8 8 0 0 1 40 444 Z"/>
           <path class="er-table-cap" d="M 44 445.4 H 260" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(40 451) scale(0.875)">
@@ -6442,12 +6441,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <text data-detail="context" x="74" y="509" class="t-primary" font-size="11">campaign_id</text>
             <text data-detail="context" x="260" y="509" class="er-type" font-size="10.5" text-anchor="end">uuid</text>
           </g>
+          <g data-detail="context" data-er-row="2">
+            <line x1="32" y1="514" x2="272" y2="514" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+
+            <text data-detail="context" x="74" y="529" class="t-primary" font-size="11">kind</text>
+            <text data-detail="context" x="260" y="529" class="er-type" font-size="10.5" text-anchor="end">string</text>
+          </g>
+          <g data-detail="context" data-er-row="3">
+            <line x1="32" y1="534" x2="272" y2="534" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="36" y="535" width="232" height="18" rx="4" class="er-zebra"/>
+            <rect x="42" y="539" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text data-detail="context" x="53" y="549" class="t-messagebus" font-size="9" font-weight="600">FK</text>
+            <text data-detail="context" x="74" y="549" class="t-primary" font-size="11">owner_id</text>
+            <text data-detail="context" x="260" y="549" class="er-type" font-size="10.5" text-anchor="end">uuid</text>
+          </g>
+          <g data-detail="context" data-er-row="4">
+            <line x1="32" y1="554" x2="272" y2="554" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+            <rect x="42" y="559" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text data-detail="context" x="53" y="569" class="t-messagebus" font-size="9" font-weight="600">FK</text>
+            <text data-detail="context" x="74" y="569" class="t-primary" font-size="11">for_order_id</text>
+            <text data-detail="context" x="260" y="569" class="er-type" font-size="10.5" text-anchor="end">uuid</text>
+          </g>
         </g>
 
         <g id="node-customer_segment" data-node-id="customer_segment" data-node-label="customer_segment" tabindex="0" role="button" aria-label="Focus customer_segment, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="marketing" data-node-context="Entity" class="er-hue-database">
           <title>customer_segment · Entity · marketing</title>
-          <rect x="32" y="646" width="240" height="56" rx="8" class="c-mask"/>
-          <rect x="32" y="646" width="240" height="56" rx="8" class="c-database er-table" data-animate="node" style="--step:3" stroke-width="1.2"/>
+          <rect x="32" y="646" width="240" height="96" rx="8" class="c-mask"/>
+          <rect x="32" y="646" width="240" height="96" rx="8" class="c-database er-table" data-animate="node" style="--step:3" stroke-width="1.2"/>
           <path class="er-table-header" d="M 40 646 H 264 A 8 8 0 0 1 272 654 V 676 H 32 V 654 A 8 8 0 0 1 40 646 Z"/>
           <path class="er-table-cap" d="M 44 647.4 H 260" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(40 653) scale(0.875)">
@@ -6463,19 +6483,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <text data-detail="context" x="74" y="691" class="t-primary er-name-pk" font-size="11">id</text>
             <text data-detail="context" x="260" y="691" class="er-type" font-size="10.5" text-anchor="end">uuid</text>
           </g>
+          <g data-detail="context" data-er-row="1">
+            <line x1="32" y1="696" x2="272" y2="696" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="36" y="697" width="232" height="18" rx="4" class="er-zebra"/>
+
+            <text data-detail="context" x="74" y="711" class="t-primary" font-size="11">name</text>
+            <text data-detail="context" x="260" y="711" class="er-type" font-size="10.5" text-anchor="end">string</text>
+          </g>
+          <g data-detail="context" data-er-row="2">
+            <line x1="32" y1="716" x2="272" y2="716" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+
+            <text data-detail="context" x="74" y="731" class="t-primary" font-size="11">rules</text>
+            <text data-detail="context" x="260" y="731" class="er-type" font-size="10.5" text-anchor="end">jsonb</text>
+          </g>
         </g>
 
-        <g id="node-referral_code" data-node-id="referral_code" data-node-label="referral_code" tabindex="0" role="button" aria-label="Focus referral_code, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="customers" data-node-context="Entity" class="er-hue-frontend">
-          <title>referral_code · Entity · customers</title>
+        <g id="node-marketing_consent" data-node-id="marketing_consent" data-node-label="marketing_consent" tabindex="0" role="button" aria-label="Focus marketing_consent, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="customers" data-node-context="Entity" class="er-hue-frontend">
+          <title>marketing_consent · Entity · customers</title>
           <rect x="382" y="40" width="240" height="76" rx="8" class="c-mask"/>
-          <rect x="382" y="40" width="240" height="76" rx="8" class="c-database er-table" data-animate="node" style="--step:5" stroke-width="1.2"/>
+          <rect x="382" y="40" width="240" height="76" rx="8" class="c-database er-table" data-animate="node" style="--step:9" stroke-width="1.2"/>
           <path class="er-table-header" d="M 390 40 H 614 A 8 8 0 0 1 622 48 V 70 H 382 V 48 A 8 8 0 0 1 390 40 Z"/>
           <path class="er-table-cap" d="M 394 41.4 H 610" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(390 47) scale(0.875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="502" y="59" class="t-primary er-title" font-size="13" font-weight="700" text-anchor="middle">referral_code</text>
+          <text data-node-label="" x="502" y="59" class="t-primary er-title" font-size="13" font-weight="700" text-anchor="middle">marketing_consent</text>
           <line x1="382" y1="70" x2="622" y2="70" class="c-grid er-header-rule" stroke-width="1"/>
           <g data-detail="context" data-er-row="0">
             <line x1="382" y1="70" x2="622" y2="70" class="c-grid er-row-rule" stroke-width="0.5"/>
@@ -6496,7 +6530,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g id="node-customer" data-node-id="customer" data-node-label="customer" tabindex="0" role="button" aria-label="Focus customer, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="customers" data-node-context="Entity" class="er-hue-frontend">
           <title>customer · Entity · customers</title>
           <rect x="382" y="262" width="240" height="56" rx="8" class="c-mask"/>
-          <rect x="382" y="262" width="240" height="56" rx="8" class="c-database er-table" data-animate="node" style="--step:4" stroke-width="1.2"/>
+          <rect x="382" y="262" width="240" height="56" rx="8" class="c-database er-table" data-animate="node" style="--step:6" stroke-width="1.2"/>
           <path class="er-table-header" d="M 390 262 H 614 A 8 8 0 0 1 622 270 V 292 H 382 V 270 A 8 8 0 0 1 390 262 Z"/>
           <path class="er-table-cap" d="M 394 263.4 H 610" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(390 269) scale(0.875)">
@@ -6517,7 +6551,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g id="node-notification" data-node-id="notification" data-node-label="notification" tabindex="0" role="button" aria-label="Focus notification, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="customers" data-node-context="Entity" class="er-hue-frontend">
           <title>notification · Entity · customers</title>
           <rect x="382" y="444" width="240" height="156" rx="8" class="c-mask"/>
-          <rect x="382" y="444" width="240" height="156" rx="8" class="c-database er-table" data-animate="node" style="--step:11" stroke-width="1.2"/>
+          <rect x="382" y="444" width="240" height="156" rx="8" class="c-database er-table" data-animate="node" style="--step:7" stroke-width="1.2"/>
           <path class="er-table-header" d="M 390 444 H 614 A 8 8 0 0 1 622 452 V 474 H 382 V 452 A 8 8 0 0 1 390 444 Z"/>
           <path class="er-table-cap" d="M 394 445.4 H 610" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(390 451) scale(0.875)">
@@ -6570,45 +6604,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
         </g>
 
-        <g id="node-referral" data-node-id="referral" data-node-label="referral" tabindex="0" role="button" aria-label="Focus referral, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="orders" data-node-context="Entity" class="er-hue-backend">
-          <title>referral · Entity · orders</title>
-          <rect x="732" y="40" width="240" height="96" rx="8" class="c-mask"/>
-          <rect x="732" y="40" width="240" height="96" rx="8" class="c-database er-table" data-animate="node" style="--step:6" stroke-width="1.2"/>
-          <path class="er-table-header" d="M 740 40 H 964 A 8 8 0 0 1 972 48 V 70 H 732 V 48 A 8 8 0 0 1 740 40 Z"/>
-          <path class="er-table-cap" d="M 744 41.4 H 960" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(740 47) scale(0.875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="852" y="59" class="t-primary er-title" font-size="13" font-weight="700" text-anchor="middle">referral</text>
-          <line x1="732" y1="70" x2="972" y2="70" class="c-grid er-header-rule" stroke-width="1"/>
-          <g data-detail="context" data-er-row="0">
-            <line x1="732" y1="70" x2="972" y2="70" class="c-grid er-row-rule" stroke-width="0.5"/>
-
-            <rect x="742" y="75" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="pk"/><text data-detail="context" x="753" y="85" class="t-database" font-size="9" font-weight="600">PK</text>
-            <text data-detail="context" x="774" y="85" class="t-primary er-name-pk" font-size="11">id</text>
-            <text data-detail="context" x="960" y="85" class="er-type" font-size="10.5" text-anchor="end">uuid</text>
-          </g>
-          <g data-detail="context" data-er-row="1">
-            <line x1="732" y1="90" x2="972" y2="90" class="c-grid er-row-rule" stroke-width="0.5"/>
-            <rect x="736" y="91" width="232" height="18" rx="4" class="er-zebra"/>
-            <rect x="742" y="95" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text data-detail="context" x="753" y="105" class="t-messagebus" font-size="9" font-weight="600">FK</text>
-            <text data-detail="context" x="774" y="105" class="t-primary" font-size="11">customer_order_id</text>
-            <text data-detail="context" x="960" y="105" class="er-type" font-size="10.5" text-anchor="end">uuid</text>
-          </g>
-          <g data-detail="context" data-er-row="2">
-            <line x1="732" y1="110" x2="972" y2="110" class="c-grid er-row-rule" stroke-width="0.5"/>
-
-            <rect x="742" y="115" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text data-detail="context" x="753" y="125" class="t-messagebus" font-size="9" font-weight="600">FK</text>
-            <text data-detail="context" x="774" y="125" class="t-primary" font-size="11">referral_code_id</text>
-            <text data-detail="context" x="960" y="125" class="er-type" font-size="10.5" text-anchor="end">uuid</text>
-          </g>
-        </g>
-
         <g id="node-customer_order" data-node-id="customer_order" data-node-label="customer_order" tabindex="0" role="button" aria-label="Focus customer_order, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="orders" data-node-context="Entity" class="er-hue-backend">
           <title>customer_order · Entity · orders</title>
           <rect x="732" y="262" width="240" height="56" rx="8" class="c-mask"/>
-          <rect x="732" y="262" width="240" height="56" rx="8" class="c-database er-table" data-animate="node" style="--step:6" stroke-width="1.2"/>
+          <rect x="732" y="262" width="240" height="56" rx="8" class="c-database er-table" data-animate="node" style="--step:7" stroke-width="1.2"/>
           <path class="er-table-header" d="M 740 262 H 964 A 8 8 0 0 1 972 270 V 292 H 732 V 270 A 8 8 0 0 1 740 262 Z"/>
           <path class="er-table-cap" d="M 744 263.4 H 960" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(740 269) scale(0.875)">
@@ -6629,7 +6628,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g id="node-settlement" data-node-id="settlement" data-node-label="settlement" tabindex="0" role="button" aria-label="Focus settlement, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="finance" data-node-context="Entity" class="er-hue-cloud">
           <title>settlement · Entity · finance</title>
           <rect x="1084.5" y="40" width="240" height="176" rx="8" class="c-mask"/>
-          <rect x="1084.5" y="40" width="240" height="176" rx="8" class="c-database er-table" data-animate="node" style="--step:7" stroke-width="1.2"/>
+          <rect x="1084.5" y="40" width="240" height="176" rx="8" class="c-database er-table" data-animate="node" style="--step:3" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1092.5 40 H 1316.5 A 8 8 0 0 1 1324.5 48 V 70 H 1084.5 V 48 A 8 8 0 0 1 1092.5 40 Z"/>
           <path class="er-table-cap" d="M 1096.5 41.4 H 1312.5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1092.5 47) scale(0.875)">
@@ -6692,7 +6691,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g id="node-settlement_line" data-node-id="settlement_line" data-node-label="settlement_line" tabindex="0" role="button" aria-label="Focus settlement_line, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="finance" data-node-context="Entity" class="er-hue-cloud">
           <title>settlement_line · Entity · finance</title>
           <rect x="1082" y="262" width="245" height="136" rx="8" class="c-mask"/>
-          <rect x="1082" y="262" width="245" height="136" rx="8" class="c-database er-table" data-animate="node" style="--step:8" stroke-width="1.2"/>
+          <rect x="1082" y="262" width="245" height="136" rx="8" class="c-database er-table" data-animate="node" style="--step:4" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1090 262 H 1319 A 8 8 0 0 1 1327 270 V 292 H 1082 V 270 A 8 8 0 0 1 1090 262 Z"/>
           <path class="er-table-cap" d="M 1094 263.4 H 1315" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1090 269) scale(0.875)">
@@ -6741,7 +6740,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g id="node-payment" data-node-id="payment" data-node-label="payment" tabindex="0" role="button" aria-label="Focus payment, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="finance" data-node-context="Entity" class="er-hue-cloud">
           <title>payment · Entity · finance</title>
           <rect x="1084.5" y="444" width="240" height="56" rx="8" class="c-mask"/>
-          <rect x="1084.5" y="444" width="240" height="56" rx="8" class="c-database er-table" data-animate="node" style="--step:9" stroke-width="1.2"/>
+          <rect x="1084.5" y="444" width="240" height="56" rx="8" class="c-database er-table" data-animate="node" style="--step:5" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1092.5 444 H 1316.5 A 8 8 0 0 1 1324.5 452 V 474 H 1084.5 V 452 A 8 8 0 0 1 1092.5 444 Z"/>
           <path class="er-table-cap" d="M 1096.5 445.4 H 1312.5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1092.5 451) scale(0.875)">
@@ -6762,7 +6761,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g id="node-manual_adjustment" data-node-id="manual_adjustment" data-node-label="manual_adjustment" tabindex="0" role="button" aria-label="Focus manual_adjustment, Entity" aria-pressed="false" data-node-kind="database" data-node-tag="finance" data-node-context="Entity" class="er-hue-cloud">
           <title>manual_adjustment · Entity · finance</title>
           <rect x="1084.5" y="646" width="240" height="156" rx="8" class="c-mask"/>
-          <rect x="1084.5" y="646" width="240" height="156" rx="8" class="c-database er-table" data-animate="node" style="--step:10" stroke-width="1.2"/>
+          <rect x="1084.5" y="646" width="240" height="156" rx="8" class="c-database er-table" data-animate="node" style="--step:6" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1092.5 646 H 1316.5 A 8 8 0 0 1 1324.5 654 V 676 H 1084.5 V 654 A 8 8 0 0 1 1092.5 646 Z"/>
           <path class="er-table-cap" d="M 1096.5 647.4 H 1312.5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1092.5 653) scale(0.875)">
@@ -6825,44 +6824,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text x="121.47" y="192" class="t-muted" font-size="9" text-anchor="middle">applies</text>
         </g>
         <g data-detail="context" data-edge-from="campaign" data-edge-to="customer_segment" data-edge-label="targets" data-edge-key="2" data-edge-id="campaign-customer_segment" data-er-ends="many optional">
-          <rect x="240.94000000000003" y="366" width="49.06" height="14" rx="3" class="c-mask"/>
-          <text x="265.47" y="376" class="t-muted" font-size="9" text-anchor="middle">targets</text>
+          <rect x="170" y="367.5" width="49.06" height="14" rx="3" class="c-mask"/>
+          <text x="194.53" y="377.5" class="t-muted" font-size="9" text-anchor="middle">targets</text>
         </g>
-        <g data-detail="context" data-edge-from="customer_segment" data-edge-to="customer" data-edge-label="groups" data-edge-key="3" data-edge-id="customer_segment-customer" data-er-ends="many optional">
-          <rect x="305.26" y="462" width="43.48" height="14" rx="3" class="c-mask"/>
-          <text x="327" y="472" class="t-muted" font-size="9" text-anchor="middle">groups</text>
-        </g>
-        <g data-detail="context" data-edge-from="customer" data-edge-to="referral_code" data-edge-label="owns" data-edge-key="4" data-edge-id="customer-referral_code" data-er-ends="one many optional">
-          <rect x="463.67999999999995" y="182" width="32.32" height="14" rx="3" class="c-mask"/>
-          <text x="479.84" y="192" class="t-muted" font-size="9" text-anchor="middle">owns</text>
-        </g>
-        <g data-detail="context" data-edge-from="referral_code" data-edge-to="referral" data-edge-label="used in" data-edge-key="5" data-edge-id="referral_code-referral" data-er-ends="one many optional">
-          <rect x="652.47" y="58" width="49.06" height="14" rx="3" class="c-mask"/>
-          <text x="677" y="68" class="t-muted" font-size="9" text-anchor="middle">used in</text>
-        </g>
-        <g data-detail="context" data-edge-from="customer_order" data-edge-to="referral" data-edge-label="earns" data-edge-key="6" data-edge-id="customer_order-referral" data-er-ends="one optional">
-          <rect x="808.0999999999999" y="192" width="37.9" height="14" rx="3" class="c-mask"/>
-          <text x="827.05" y="202" class="t-muted" font-size="9" text-anchor="middle">earns</text>
-        </g>
-        <g data-detail="context" data-edge-from="settlement" data-edge-to="settlement_line" data-edge-label="contains" data-edge-key="7" data-edge-id="settlement-settlement_line" data-er-ends="one many">
+        <g data-detail="context" data-edge-from="settlement" data-edge-to="settlement_line" data-edge-label="contains" data-edge-key="3" data-edge-id="settlement-settlement_line" data-er-ends="one many">
           <rect x="1135.8600000000001" y="232" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="1163.18" y="242" class="t-muted" font-size="9" text-anchor="middle">contains</text>
         </g>
-        <g data-detail="context" data-edge-from="settlement_line" data-edge-to="payment" data-edge-label="matches" data-edge-key="8" data-edge-id="settlement_line-payment" data-er-ends="many one optional">
+        <g data-detail="context" data-edge-from="settlement_line" data-edge-to="payment" data-edge-label="matches" data-edge-key="4" data-edge-id="settlement_line-payment" data-er-ends="many one optional">
           <rect x="1141.44" y="414" width="49.06" height="14" rx="3" class="c-mask"/>
           <text x="1165.97" y="424" class="t-muted" font-size="9" text-anchor="middle">matches</text>
         </g>
-        <g data-detail="context" data-edge-from="payment" data-edge-to="manual_adjustment" data-edge-label="adjusted by" data-edge-key="9" data-edge-id="payment-manual_adjustment" data-er-ends="one many optional">
+        <g data-detail="context" data-edge-from="payment" data-edge-to="manual_adjustment" data-edge-label="adjusted by" data-edge-key="5" data-edge-id="payment-manual_adjustment" data-er-ends="one many optional">
           <rect x="1127.12" y="566" width="71.38" height="14" rx="3" class="c-mask"/>
           <text x="1162.81" y="576" class="t-muted" font-size="9" text-anchor="middle">adjusted by</text>
         </g>
-        <g data-detail="context" data-edge-from="customer" data-edge-to="notification" data-edge-label="receives" data-edge-key="10" data-edge-id="customer-notification" data-er-ends="one many optional">
+        <g data-detail="context" data-edge-from="customer" data-edge-to="notification" data-edge-label="receives" data-edge-key="6" data-edge-id="customer-notification" data-er-ends="one many optional">
           <rect x="441.36" y="374" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="468.68" y="384" class="t-muted" font-size="9" text-anchor="middle">receives</text>
         </g>
-        <g data-detail="context" data-edge-from="customer_order" data-edge-to="notification" data-edge-label="about" data-edge-key="11" data-edge-id="customer_order-notification" data-er-ends="one many optional">
-          <rect x="658.05" y="386" width="37.9" height="14" rx="3" class="c-mask"/>
-          <text x="677" y="396" class="t-muted" font-size="9" text-anchor="middle">about</text>
+        <g data-detail="context" data-edge-from="customer_order" data-edge-to="notification" data-edge-label="about" data-edge-key="7" data-edge-id="customer_order-notification" data-er-ends="one many optional">
+          <rect x="658.05" y="392" width="37.9" height="14" rx="3" class="c-mask"/>
+          <text x="677" y="402" class="t-muted" font-size="9" text-anchor="middle">about</text>
+        </g>
+        <g data-detail="context" data-edge-from="customer" data-edge-to="marketing_consent" data-edge-label="agrees or stops" data-edge-key="8" data-edge-id="customer-marketing_consent" data-er-ends="one many optional">
+          <rect x="402.29999999999995" y="182" width="93.7" height="14" rx="3" class="c-mask"/>
+          <text x="449.15" y="192" class="t-muted" font-size="9" text-anchor="middle">agrees or stops</text>
+        </g>
+        <g data-detail="context" data-edge-from="customer" data-edge-to="coupon" data-edge-label="owns" data-edge-key="9" data-edge-id="customer-coupon" data-er-ends="one many optional">
+          <rect x="318.84" y="270" width="32.32" height="14" rx="3" class="c-mask"/>
+          <text x="335" y="280" class="t-muted" font-size="9" text-anchor="middle">owns</text>
+        </g>
+        <g data-detail="context" data-edge-from="customer_order" data-edge-to="coupon" data-edge-label="earns" data-edge-key="10" data-edge-id="customer_order-coupon" data-er-ends="one optional">
+          <rect x="714" y="434" width="37.9" height="14" rx="3" class="c-mask"/>
+          <text x="732.95" y="444" class="t-muted" font-size="9" text-anchor="middle">earns</text>
         </g>
 
         <!-- Legend -->
@@ -7107,6 +7102,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <ul>
           <li>Logical model: key columns only. Full columns are set in Phase 3.</li>
           <li>Foreign keys are derived from the relationships.</li>
+          <li>campaign, promotion_rule and settlement tables are planned, not built.</li>
         </ul>
       </div>
 
@@ -7117,6 +7113,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <ul>
           <li>settlement_line.match_status: matched, mismatch or unknown</li>
+          <li>coupon.kind: promotion, referral (a friend code) or reward (a thank-you)</li>
+          <li>customer_segment.rules: saved rules, not a list of people</li>
         </ul>
       </div>
     </div>

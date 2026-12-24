@@ -206,10 +206,9 @@ erDiagram
   CAMPAIGN ||--o{ COUPON : issues
   CAMPAIGN ||--o{ PROMOTION_RULE : applies
   CAMPAIGN }o--o{ CUSTOMER_SEGMENT : targets
-  CUSTOMER_SEGMENT }o--o{ CUSTOMER : groups
-  CUSTOMER ||--o{ REFERRAL_CODE : owns
-  REFERRAL_CODE ||--o{ REFERRAL : "used in"
-  CUSTOMER_ORDER ||--o| REFERRAL : earns
+  CUSTOMER ||--o{ MARKETING_CONSENT : "agrees or stops"
+  CUSTOMER |o--o{ COUPON : "owns friend code and rewards"
+  CUSTOMER_ORDER |o--o| COUPON : "earns a reward"
   SETTLEMENT ||--|{ SETTLEMENT_LINE : contains
   SETTLEMENT_LINE }o--o| PAYMENT : matches
   PAYMENT ||--o{ MANUAL_ADJUSTMENT : "adjusted by"
@@ -237,6 +236,8 @@ erDiagram
     string status }
 ```
 
+`CUSTOMER_SEGMENT` stores rules, not people, so it has no link to `CUSTOMER`. `CAMPAIGN` and `SETTLEMENT` are planned, not built.
+
 `DELIVERY` tracks sending an eSIM. `NOTIFICATION` records every message to a customer.
 
 ## Differences from the specification's entity list
@@ -253,5 +254,6 @@ erDiagram
 | One purchase cannot be fulfilled twice | Partial unique index: one `supplier_order` per item in a live state (`queued`, `submitted`, `unknown`, `fulfilled`) |
 | One eSIM cannot be sent for a supplier refund twice | Partial unique index: one `supplier_refund` per eSIM in `sending`, `requested` or `approved` |
 | Payment and "start fulfilment" cannot separate | The outbox row is written in the same transaction as the payment confirmation |
+| One customer cannot have two friend codes, and one order cannot earn two thank-yous | Partial unique index on `coupon.owner_id`; unique `coupon.for_order_id` |
 | Statuses cannot skip steps | Transitions go through one service that checks the current status in the `UPDATE` |
 | Audit history cannot be edited | The application's database role has no `UPDATE` or `DELETE` on audit tables |

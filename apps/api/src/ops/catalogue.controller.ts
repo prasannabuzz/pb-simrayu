@@ -195,7 +195,7 @@ export class OpsCatalogueController {
   @Staff('pricing.edit') @Post('exchange-rates/:id/approve') approveRate(@Id() id: string, @CurrentStaff() by: StaffMember) { return this.pricing.approveHeldRate(by, id); }
 
   // ── Coupons ──
-  @Staff('promotions.edit') @Get('coupons') coupons() { return this.db.coupon.findMany({ include: { _count: { select: { redemptions: { where: { status: { not: 'released' } } } } } }, orderBy: { startsAt: 'desc' } }); }
+  @Staff('promotions.edit') @Get('coupons') coupons() { return this.db.coupon.findMany({ where: { kind: 'promotion' }, include: { _count: { select: { redemptions: { where: { status: { not: 'released' } } } } } }, orderBy: { startsAt: 'desc' } }); }
   @Staff('promotions.edit') @Post('coupons')
   async addCoupon(@CurrentStaff() by: StaffMember, @ZBody(coupon) b: z.infer<typeof coupon>) {
     try { return await this.db.$transaction(async (tx) => { const c = await tx.coupon.create({ data: b }); await this.audit.write(tx, by, 'coupon.created', 'coupon', c.id, null, b); return c; }); }
@@ -203,7 +203,7 @@ export class OpsCatalogueController {
   }
   @Staff('promotions.edit') @Patch('coupons/:id')
   editCoupon(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(editCoupon) b: z.infer<typeof editCoupon>) {
-    return this.db.$transaction(async (tx) => { const before = await tx.coupon.findUniqueOrThrow({ where: { id } }), after = await tx.coupon.update({ where: { id }, data: b }); await this.audit.write(tx, by, 'coupon.changed', 'coupon', id, pick(before, b), b); return after; });
+    return this.db.$transaction(async (tx) => { const before = await tx.coupon.findUniqueOrThrow({ where: { id, kind: 'promotion' } }), after = await tx.coupon.update({ where: { id }, data: b }); await this.audit.write(tx, by, 'coupon.changed', 'coupon', id, pick(before, b), b); return after; });
   }
 
   // ── Settings ──
@@ -211,7 +211,8 @@ export class OpsCatalogueController {
   @ApiOperation({ summary: 'Change one group: pricing, fx, suppliers, payment_methods or bank_account' })
   @Staff('finance.edit') @Put('settings/:key')
   async setSetting(@Param('key') key: string, @CurrentStaff() by: StaffMember, @ZBody(settingBody) b: z.infer<typeof settingBody>) {
-    if (!Object.hasOwn(SETTINGS, key)) throw notFound('Setting');
+    // Friend codes have their own page, because changing the discount also changes the codes.
+    if (!Object.hasOwn(SETTINGS, key) || key === 'referrals') throw notFound('Setting');
     const k = key as SettingKey, need: Permission = k === 'pricing' || k === 'fx' ? 'pricing.edit' : 'finance.edit';
     if (!by.permissions.has(need)) throw new AppError(403, 'forbidden', 'Your role does not allow this');
     const parsed = SETTINGS[k].safeParse(b.value);

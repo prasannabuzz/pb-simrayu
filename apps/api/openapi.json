@@ -166,6 +166,11 @@
          "phone": {
           "type": "string",
           "maxLength": 30
+         },
+         "marketing": {
+          "default": false,
+          "description": "Agreed to offers by email. Never tick this for them",
+          "type": "boolean"
          }
         },
         "required": [
@@ -340,6 +345,9 @@
             "type": "null"
            }
           ]
+         },
+         "marketing": {
+          "type": "boolean"
          }
         }
        }
@@ -366,6 +374,40 @@
      }
     },
     "summary": "The same as /auth/me, but it answers visitors too, with nulls. For the website’s header",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/stop-emails": {
+   "post": {
+    "operationId": "CustomersController_stopEmails",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "token"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Stop offers by email, with the link each exported address comes with. The answer never says whether the link was right",
     "tags": [
      "Customer account"
     ]
@@ -1681,6 +1723,8 @@
             "pricing.view",
             "pricing.edit",
             "promotions.edit",
+            "segments.edit",
+            "segments.export",
             "finance.view",
             "finance.edit",
             "content.view",
@@ -1757,6 +1801,8 @@
             "pricing.view",
             "pricing.edit",
             "promotions.edit",
+            "segments.edit",
+            "segments.export",
             "finance.view",
             "finance.edit",
             "content.view",
@@ -4080,6 +4126,510 @@
     "summary": "Sales for a period, by the day the money arrived. Costs appear only for roles that may see them",
     "tags": [
      "Operations: reports"
+    ]
+   }
+  },
+  "/v1/ops/segments": {
+   "get": {
+    "operationId": "OpsMarketingController_segments",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Saved groups, with how many people are in each now and how many agreed to offers",
+    "tags": [
+     "Operations: marketing"
+    ]
+   },
+   "post": {
+    "operationId": "OpsMarketingController_add",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "rules": {
+          "type": "object",
+          "properties": {
+           "minOrders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "maxOrders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "places": {
+            "description": "Destination slugs. Bought a plan for any of them",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 100
+            }
+           },
+           "boughtWithinDays": {
+            "description": "Last order is this recent",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           },
+           "quietForDays": {
+            "description": "Has bought, but not for this long",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           },
+           "joinedWithinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           }
+          }
+         }
+        },
+        "required": [
+         "name",
+         "rules"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/segments/count": {
+   "post": {
+    "operationId": "OpsMarketingController_count",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "minOrders": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "maxOrders": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "places": {
+          "description": "Destination slugs. Bought a plan for any of them",
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 100
+          }
+         },
+         "boughtWithinDays": {
+          "description": "Last order is this recent",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         },
+         "quietForDays": {
+          "description": "Has bought, but not for this long",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         },
+         "joinedWithinDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "How many people would fit. Saves nothing",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/segments/{id}": {
+   "put": {
+    "operationId": "OpsMarketingController_edit",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "rules": {
+          "type": "object",
+          "properties": {
+           "minOrders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "maxOrders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "places": {
+            "description": "Destination slugs. Bought a plan for any of them",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 100
+            }
+           },
+           "boughtWithinDays": {
+            "description": "Last order is this recent",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           },
+           "quietForDays": {
+            "description": "Has bought, but not for this long",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           },
+           "joinedWithinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           }
+          }
+         }
+        },
+        "required": [
+         "name",
+         "rules"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: marketing"
+    ]
+   },
+   "delete": {
+    "operationId": "OpsMarketingController_remove",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/segments/{id}/export": {
+   "post": {
+    "operationId": "OpsMarketingController_export",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Names and addresses, only of people who agreed to offers. Each comes with a link that stops the emails. The download is recorded",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/referrals": {
+   "get": {
+    "operationId": "OpsMarketingController_overview",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/referrals/settings": {
+   "put": {
+    "operationId": "OpsMarketingController_change",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "on": {
+          "default": false,
+          "type": "boolean"
+         },
+         "friendPercent": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+         },
+         "rewardPercent": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+         },
+         "holdDays": {
+          "default": 30,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+         },
+         "maxPerYear": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+         },
+         "validDays": {
+          "default": 365,
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 730
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Switch friend codes on or off, and set both discounts. A new friend discount counts for every code",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/referrals/codes": {
+   "get": {
+    "operationId": "OpsMarketingController_codes",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Customers with a code, the busiest first. Email addresses appear only for roles that may see customers",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/ops/referrals/codes/{id}": {
+   "patch": {
+    "operationId": "OpsMarketingController_switchCode",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "active": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "active",
+         "note"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Switch one customer’s code off, for example after misuse. It also earns nothing more",
+    "tags": [
+     "Operations: marketing"
+    ]
+   }
+  },
+  "/v1/referrals/mine": {
+   "get": {
+    "operationId": "FriendsController_mine",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "My code for friends, how many used it, and the discounts I earned",
+    "tags": [
+     "Friend codes"
+    ]
+   },
+   "post": {
+    "operationId": "FriendsController_start",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Get a code to share. Asking again returns the same one",
+    "tags": [
+     "Friend codes"
+    ]
+   }
+  },
+  "/v1/referrals/{code}": {
+   "get": {
+    "operationId": "FriendsController_look",
+    "parameters": [
+     {
+      "name": "code",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Does this friend’s code work, and how much does it take off? Never says whose it is",
+    "tags": [
+     "Friend codes"
     ]
    }
   },

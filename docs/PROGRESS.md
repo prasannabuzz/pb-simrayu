@@ -83,12 +83,15 @@ Started before Phase 5, which waits for merchant accounts. Details in documents 
 - [x] Support tickets, and a contact form that really sends
 - [x] CMS on the real backend: drafts, review, scheduling, past versions, lawyer's approval for policies
 - [x] Website blog, questions, policies, About, install fixes and homepage come from the CMS
-- [x] 127 backend tests, 25 staff journeys and 40 website journeys pass
+- [x] 133 backend tests, 28 staff journeys and 43 website journeys pass
+- [x] Friend codes: a discount for the friend, and a thank-you after the refund time
+- [x] Customer groups, and a yes or no to offers by email
 - [x] Staff guide
+- [ ] Friend-code discounts and limits decided by the business
 - [ ] **Trial day: staff work without developers** (checklist in document 12)
 - [ ] Approval from the business
 
-Left out: campaigns, customer segments and referrals; testimonials (no real reviews yet); the media library (needs file storage).
+Left out: sending campaigns (needs an email provider); testimonials (no real reviews yet); the media library (needs file storage).
 
 ## Later phases
 

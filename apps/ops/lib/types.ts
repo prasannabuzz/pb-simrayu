@@ -16,7 +16,7 @@ export interface Order {
   id: string; number: string; name: string; email: string; phone: string; environment: string; createdAt: string; label: string; currency: string; fxRateSnapshot: string;
   paymentStatus: string; fulfilmentStatus: string; deliveryStatus: string; subtotalMinor: number; discountMinor: number; taxMinor: number; feeMinor: number; totalMinor: number;
   items: OrderItem[]; payments: Payment[]; refunds: Refund[]; events: { id: string; dimension: string; from: string | null; to: string; actor: string; detail: string | null; at: string }[];
-  notes: { id: string; author: string; text: string; at: string }[]; notifications: { template: string; status: string; attempts: number; sentAt: string | null; createdAt: string }[]; redemption: { coupon: { code: string; percent: string } } | null;
+  notes: { id: string; author: string; text: string; at: string }[]; notifications: { template: string; status: string; attempts: number; sentAt: string | null; createdAt: string }[]; redemption: { coupon: { code: string; percent: string; kind: 'promotion' | 'referral' | 'reward' } } | null;
 }
 export interface Usage { status: string; unlimited: boolean; totalMb: number | null; remainingMb: number | null; checkedAt: string }
 export interface RefundFacts { readyAt: string | null; daysSinceReady: number | null; openedAt: string | null; esims: { id: string; iccid: string; usage: Usage | null }[] }
@@ -36,6 +36,12 @@ export interface Rates { current: Rate; history: Rate[] }
 export interface Settings { pricing: { minMarginPercent: string; fxBufferPercent: string; includedTaxPercent: string }; fx: { holdAbovePercent: string; staleAfterHours: number }; suppliers: { lowCreditUsd: number }; payment_methods: Record<string, boolean>; bank_account: { bank: string; name: string; number: string; branch: string; hours: string } | null }
 export interface Preview { checked: number; changed: number; lifted: number; items: { id: string; title: string; days: number; nowMinor: number; nprMinor: number; usdMinor: number; marginPercent: number; lifted: boolean }[] }
 export interface Coupon { id: string; code: string; percent: string; active: boolean; startsAt: string; endsAt: string; maxUses: number | null; perEmail: number; destinations: string[]; _count: { redemptions: number } }
+export interface FriendSettings { on: boolean; friendPercent: number; rewardPercent: number; holdDays: number; maxPerYear: number; validDays: number }
+export interface Friends { settings: FriendSettings; codes: number; friends: number; given: number; used: number; discounts: { currency: string; amountMinor: number }[] }
+export interface FriendCode { id: string; code: string; active: boolean; since: string; name: string; email?: string; friends: number; rewards: number }
+export interface GroupRules { minOrders?: number; maxOrders?: number; places?: string[]; boughtWithinDays?: number; quietForDays?: number; joinedWithinDays?: number }
+export interface GroupSize { people: number; reachable: number }
+export type Group = GroupSize & { id: string; name: string; rules: GroupRules; createdBy: string; updatedAt: string };
 export interface Ticket { id: string; number: string; topic: string; email: string; orderNumber: string | null; status: 'open' | 'waiting' | 'resolved'; staffId: string | null; staffName: string | null; createdAt: string; updatedAt: string; _count: { messages: number } }
 export type TicketDetail = Ticket & { order: { id: string; number: string; name: string } | null; messages: { id: string; kind: 'customer' | 'reply' | 'note'; author: string; text: string; at: string }[] };
 export interface Customer { id: string; name: string; email: string; phone: string | null; status: 'active' | 'restricted'; createdAt: string; _count: { orders: number } }

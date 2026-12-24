@@ -12,6 +12,7 @@ export interface JobTypes {
   'webhook.process': { eventId: string };
   'refund.execute': { refundId: string };
   'notify': { notificationId: string };
+  'referral.reward': { orderId: string; percent: number };
   'prices.recalculate': { reason: string };
   'content.publish': { revisionId: string };
 }

@@ -7,6 +7,7 @@ import type { CustomerOrder, OrderItem, Payment } from '../generated/prisma/clie
 import { Audit } from '../identity/audit.service.ts';
 import type { StaffMember } from '../identity/auth.ts';
 import { Jobs } from '../jobs/jobs.service.ts';
+import { Referrals } from '../marketing/referrals.service.ts';
 import { Notify } from '../notify/notify.service.ts';
 import { OrderAccessService } from '../orders/access.service.ts';
 import { quoteExpired } from '../orders/quotes.service.ts';
@@ -24,7 +25,7 @@ type LockedOrder = CustomerOrder & { items: OrderItem[] };
 export class Payments {
   private readonly gateways: Map<string, PaymentGateway>;
   constructor(
-    @Inject(Db) private readonly db: Db, @Inject(Jobs) private readonly jobs: Jobs, @Inject(Settings) private readonly settings: Settings, @Inject(Notify) private readonly notify: Notify,
+    @Inject(Db) private readonly db: Db, @Inject(Jobs) private readonly jobs: Jobs, @Inject(Settings) private readonly settings: Settings, @Inject(Notify) private readonly notify: Notify, @Inject(Referrals) private readonly referrals: Referrals,
     @Inject(OrderAccessService) private readonly access: OrderAccessService, @Inject(Audit) private readonly audit: Audit, @Inject(CONFIG) private readonly config: Config, @Inject(GATEWAYS) list: PaymentGateway[],
   ) {
     for (const g of list) if (!environmentAllowed(config.env, g.environment)) throw new Error(`Payment gateway "${g.code}" is ${g.environment}, which is not allowed when APP_ENV is ${config.env}`);
@@ -157,6 +158,7 @@ export class Payments {
     await changeFulfilment(tx, order.id, 'queued', 'system');
     for (const i of order.items) await this.jobs.add(tx, 'fulfil', { itemId: i.id, tries: 1 }, { dedupeKey: `fulfil:${i.id}` });
     await tx.couponRedemption.updateMany({ where: { orderId: order.id }, data: { status: 'used' } });
+    await this.referrals.bought(tx, order.id);
     await this.notify.queue(tx, 'payment_received', order.email, { number: order.number, total: money(order.totalMinor, order.currency), token: await this.access.grant(tx, order.id, 'link') }, order.id);
   }
 

@@ -20,12 +20,17 @@ save('mock-supplier', { locations: destinations.map((d) => ({ id: d.slug, name: 
 save('seed', { destinations: destinations.map(({ base: _, ...d }) => d), devices, coupons, rolePermissions });
 // The website's own words, so the CMS starts with what visitors already read. In a body, a blank line starts a paragraph and "## " starts a heading.
 const sections = (s: readonly (readonly [string, string])[]) => s.map(([title, text]) => `## ${title}\n\n${text}`).join('\n\n');
+// Written after the prototype, for things it did not have.
+const added: Record<string, [string, string][]> = {
+  privacy: [['Offers by email', 'We send offers only if you said yes. You can stop at any time, in your account or with the link in the email. We keep a record of when you agreed or stopped.'], ['Inviting a friend', 'If you use a friend’s code, we tell them that someone used it. We do not tell them who you are or what you bought.']],
+  terms: [['Codes for friends', 'A friend’s code works once, on a first order. The person who shared it gets their discount after the order is delivered and the time for a refund has passed. We may switch off codes that are misused.']],
+};
 save('content', [
   { type: 'banner', slug: 'home', title: 'Your signal, wherever you land.', summary: 'Tell us your trip and we’ll find the eSIM. Pay in rupees, and keep your Nepali number.', body: ['places', 'stops', 'steps', 'promises', 'phone', 'questions'].join('\n') },
   ...posts.map((p) => ({ type: 'blog', slug: p.slug, title: p.title, summary: p.summary, body: p.body.join('\n\n') })),
   { type: 'page', slug: 'about', title: 'To keep every traveller connected, wherever they land.', summary: '', body: ['SIMrayu is a travel eSIM shop from Nepal. We help people leaving for work, study, family or a holiday get online without hunting for a SIM counter.', 'The name joins two ideas. SIM is what we sell. Rayu comes from rayo saag, the mustard greens found in kitchens across Nepal: fresh, hardy and part of everyday life. Its ending, ayu, means life.', 'That is why a leaf grows out of the signal bars in our logo.', '## How we work', 'We say what a plan does and what we can’t confirm. We show the full price before you pay. If we can’t deliver, you get your money back.'].join('\n\n') },
   { type: 'guide', slug: 'install', title: 'Install your eSIM', summary: 'Do this on Wi-Fi, ideally before you travel.', body: sections([['The code won’t scan', 'Show it on another screen, or enter the details by hand from your order page.'], ['It says “Activating” for a long time', 'Stay on Wi-Fi and wait a few minutes. Many eSIMs finish activating only when you reach the destination.'], ['There’s no internet after landing', 'Check that the eSIM is chosen for mobile data and its roaming is on. Then switch airplane mode on and off.'], ['It says the code was already used', 'Look in your SIM settings first, as it may already be installed. If it isn’t there, contact us.']]) },
   ...faqs.map((f, position) => ({ type: 'faq', slug: f.q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), title: f.q, summary: '', body: f.a, position })),
-  ...Object.entries(policies).map(([slug, p]) => ({ type: 'policy', slug, title: p.title, summary: p.intro, body: sections(p.sections), draft: true })),
+  ...Object.entries(policies).map(([slug, p]) => ({ type: 'policy', slug, title: p.title, summary: p.intro, body: sections([...p.sections, ...(added[slug] ?? [])]), draft: true })),
 ]);
 save('prototype-prices', Object.fromEntries(plans.map((p) => [p.id, p.price])));

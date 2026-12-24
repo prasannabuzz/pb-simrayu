@@ -1,0 +1,28 @@
+'use client';
+import { useState } from 'react';
+import { Badge, Card, ConfirmButton, Input, Load, PageHead, Rows, ServerTable, Stat, api, day, rounded, money, useApi, useToast } from '@simrayu/kit/portal';
+import type { FriendCode, FriendSettings, Friends } from '@/lib/types';
+
+const FIELDS = [
+  ['friendPercent', 'Friend’s discount (%)', 1, 50, 'On their first order.'], ['rewardPercent', 'Customer’s thank-you (%)', 1, 50, 'On their next order.'], ['holdDays', 'Days before the thank-you', 0, 120, 'Counted from the friend’s payment. Keep it as long as refunds are possible.'],
+  ['maxPerYear', 'Most thank-yous a year', 1, 100, 'For each customer.'], ['validDays', 'Days a thank-you lasts', 30, 730, undefined],
+] as const;
+const put = (s: FriendSettings) => api('/ops/referrals/settings', s, 'PUT');
+function Rules({ s }: { s: FriendSettings }) {
+  const toast = useToast(), [v, setV] = useState(() => Object.fromEntries(FIELDS.map(([k]) => [k, String(s[k])])) as Record<(typeof FIELDS)[number][0], string>);
+  const err = (k: keyof typeof v, min: number, max: number) => (/^\d{1,3}$/.test(v[k].trim()) && +v[k] >= min && +v[k] <= max ? undefined : `Enter ${min} to ${max}`);
+  return <Card className="mb-6 p-5 sm:p-7"><div className="flex flex-wrap items-center gap-3"><h2 className="flex-1 text-2xl">The offer</h2><Badge tone={s.on ? 'good' : 'neutral'}>{s.on ? 'On' : 'Off'}</Badge></div>
+    <Rows className="mt-3" items={[['A friend gets', `${s.friendPercent}% off their first order`], ['The customer gets', `${s.rewardPercent}% off, once for each friend`], ['When', s.holdDays ? `${s.holdDays} days after the friend pays, if the order isn’t refunded` : 'When the friend’s eSIM is delivered'], ['Limits', `${s.maxPerYear} a year for each customer. Each lasts ${s.validDays} days`]]} />
+    <div className="mt-5 flex flex-wrap gap-2.5"><ConfirmButton variant="secondary" label="Change the offer" title="Change the offer" confirm="Save" ready={FIELDS.every(([k, , min, max]) => !err(k, min, max))} onConfirm={async () => { await put({ on: s.on, ...(Object.fromEntries(FIELDS.map(([k]) => [k, +v[k]])) as unknown as Omit<FriendSettings, 'on'>) }); toast('Saved'); }}>
+      <p>The friend’s discount changes at once, also for codes already shared. Thank-yous for orders already paid keep the percentage promised then.</p><div className="mt-4 space-y-4">{FIELDS.map(([k, label, min, max, hint]) => <Input key={k} label={label} hint={hint} inputMode="numeric" value={v[k]} error={err(k, min, max)} onChange={(e) => setV({ ...v, [k]: e.target.value })} />)}</div></ConfirmButton>
+      <ConfirmButton variant={s.on ? 'danger' : 'primary'} label={s.on ? 'Switch off' : 'Switch on'} title={s.on ? 'Switch friend codes off?' : 'Switch friend codes on?'} confirm={s.on ? 'Switch off' : 'Switch on'} onConfirm={async () => { await put({ ...s, on: !s.on }); toast(s.on ? 'Switched off' : 'Switched on'); }}>{s.on ? 'Shared codes stop working at once. Thank-yous already promised are still sent, and the ones customers have still work.' : 'Customers see “Invite a friend” in their account, and shared codes work. Check the offer first: this is a promise to customers.'}</ConfirmButton></div></Card>;
+}
+function Switch({ c }: { c: FriendCode }) {
+  const toast = useToast();
+  return <ConfirmButton size="sm" variant={c.active ? 'danger' : 'secondary'} label={c.active ? 'Switch off' : 'Switch on'} title={`${c.active ? 'Switch off' : 'Switch on'} ${c.code}?`} confirm={c.active ? 'Switch off' : 'Switch on'} reason onConfirm={async (note) => { await api(`/ops/referrals/codes/${c.id}`, { active: !c.active, note }, 'PATCH'); toast(c.active ? 'Switched off' : 'Switched on'); }}>{c.active ? `For misuse, such as a code posted on a coupon site. Nobody can use it, and ${c.name} gets no more thank-yous from it.` : 'Friends can use it again.'}</ConfirmButton>;
+}
+export default function FriendCodes() {
+  return <><PageHead title="Friend codes">Customers share a code. A friend saves on a first order, and the customer gets a thank-you discount. No price goes below our lowest margin.</PageHead>
+    <Load from={useApi<Friends>('/ops/referrals')}>{(f) => <><div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Stat label="Customers with a code" value={String(f.codes)} /><Stat label="Friends who bought" value={String(f.friends)} /><Stat label="Thank-yous given" value={String(f.given)} note={`${f.used} used`} /><Stat label="Discounts so far" value={f.discounts.map((d) => (d.currency === 'NPR' ? rounded(d.amountMinor) : money(d.amountMinor, d.currency))).join(' + ') || 'NPR 0'} note="Friends and thank-yous" /></div><Rules key={JSON.stringify(f.settings)} s={f.settings} /></>}</Load>
+    <ServerTable<FriendCode> path="/ops/referrals/codes" label="Friend codes" rowKey={(c) => c.id} searchLabel="Name or code" exportName="friend-codes" empty="Nobody has a code yet." columns={[{ key: 'n', header: 'Customer', cell: (c) => <span className="whitespace-normal"><strong className="font-semibold">{c.name}</strong>{c.email && <span className="block text-[15px] text-muted">{c.email}</span>}</span>, value: (c) => c.name }, { key: 'c', header: 'Code', cell: (c) => c.code, value: (c) => c.code }, { key: 'f', header: 'Friends', cell: (c) => c.friends, value: (c) => c.friends, align: 'right' }, { key: 'r', header: 'Thank-yous', cell: (c) => c.rewards, value: (c) => c.rewards, align: 'right' }, { key: 'd', header: 'Since', cell: (c) => day(c.since), value: (c) => day(c.since) }, { key: 's', header: 'Status', cell: (c) => <Badge tone={c.active ? 'good' : 'neutral'}>{c.active ? 'On' : 'Off'}</Badge>, value: (c) => (c.active ? 'On' : 'Off') }, { key: 'x', header: 'Change', cell: (c) => <Switch c={c} /> }]} /></>;
+}

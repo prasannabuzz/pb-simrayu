@@ -107,6 +107,17 @@ npm run check:pages -- ops cms
 
 The journeys are in `scripts/portal-flows.mjs`. They sign in as different roles in their own database, so your local staff accounts are not touched.
 
+## Friend codes and customer groups
+
+The code is in `src/marketing`.
+
+- **A friend code is a coupon** with `kind` `referral` and an owner. The thank-you is one with `kind` `reward`. So the price floor and the lock against double use protect them too.
+- **A friend's code** works on a first order only, checked by email address and account. Someone with a second address can get round this. The yearly limit and the switch for each code keep the damage small.
+- **The thank-you** is the job `referral.reward`. It runs after `holdDays`, waits while a refund is undecided, and gives nothing for a refunded order. The percentage is the one promised when the friend paid.
+- **Friend codes are off until staff switch them on.** Local sample data switches them on at 10% and 10%, which are placeholders.
+- **A group is saved rules, not a list of people** (`segments.ts`). Only accounts count.
+- **Offers need a yes.** The box at sign-up is never ticked beforehand. Each change is kept in `marketing_consent`. The signed link in a download can only stop offers.
+
 ## Rules to keep
 
 1. **An order that might exist at the supplier is never sent again.** After a timeout the worker only searches. Ordering again needs a person to confirm that no order exists.
@@ -117,6 +128,7 @@ The journeys are in `scripts/portal-flows.mjs`. They sign in as different roles 
 6. **Two people** are needed for refunds, and for bank transfers that staff entered.
 7. **A policy is published only with the name of the lawyer** who approved that version.
 8. **The contact form never says** whether an order or a ticket exists.
+9. **Addresses leave the system only for people who agreed to offers,** and every download is in the audit log.
 
 ## Not built yet
 
@@ -127,7 +139,7 @@ The journeys are in `scripts/portal-flows.mjs`. They sign in as different roles 
 | Airalo's own list of compatible phones | Later. The website uses our list |
 | Khalti and eSewa | Phase 5 |
 | Upload of bank-transfer proofs, and the media library | Needs object storage |
-| Campaigns, customer segments, referrals | Not planned yet. Discount codes work |
+| Sending campaigns to a customer group | After an email provider is chosen. Groups can be downloaded |
 | Settlement reports from payment companies | Phase 5 |
 | Testimonials | When there are real reviews. The CMS has no page for them |
 | A way to create the first administrator outside local development | Before staging |

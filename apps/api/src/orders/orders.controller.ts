@@ -44,7 +44,7 @@ export class OrdersController {
   ) {}
 
   @ApiOperation({ summary: 'Hold a price for 15 minutes' })
-  @RateLimit(60, 600) @Post('quotes') quote(@ZBody(quote) b: z.infer<typeof quote>) { return this.quotes.create(b); }
+  @RateLimit(60, 600) @Post('quotes') quote(@ZBody(quote) b: z.infer<typeof quote>, @CurrentCustomer() c?: SignedInCustomer) { return this.quotes.create(b, undefined, c?.id); }
 
   @ApiOperation({ summary: 'Place an order. Returns a token that lets this browser follow it and see the QR code for a day' })
   @ApiHeader({ name: 'idempotency-key', required: true, description: 'A new UUID for each checkout. Sending it again returns the same order' })
