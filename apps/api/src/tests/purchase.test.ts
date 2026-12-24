@@ -190,3 +190,39 @@ test('payment methods are only shown when they are turned on and can charge the 
   const o = await kit.order();
   for (const method of ['stripe', 'paypal', 'khalti']) assert.equal((await o.b.post(`/orders/${o.number}/payments`, { method }, { token: o.token })).body.error.code, 'bad_method');
 });
+
+test('Reloading the bank-transfer page keeps the same reference', async () => {
+  const o = await kit.order(), first = await kit.startPayment(o, 'bank_transfer');
+  assert.equal(await kit.startPayment(o, 'bank_transfer'), first);
+  assert.equal(await kit.db.payment.count({ where: { orderId: o.id } }), 1);
+});
+
+test('The test payment page can be used from a browser, and leads back to the website', async () => {
+  const o = await kit.order(), reference = await kit.startPayment(o), page = await o.b.get(`/mock/pay/${reference}`);
+  assert.match(page.body, /No money moves/);
+  const r = await o.b.get(`/mock/pay/${reference}/choose?outcome=complete&supplier=accepted`);
+  assert.equal(r.status, 303);
+  assert.equal(r.headers.get('location'), `http://localhost:3000/pay/${o.number}?method=mock&reference=${reference}`);
+  await kit.comeBack(reference);
+  await kit.drain();
+  assert.equal(await kit.state(o.id), 'paid/submitted/not_ready');
+});
+
+test('An order names its eSIMs only to someone who may open them, and naming them is not delivery', async () => {
+  const o = await kit.delivered();
+  const full = await o.b.ok(o.b.get(`/orders/${o.number}`, { token: o.token }));
+  assert.equal(full.esims.length, 1);
+  await o.b.ok(o.b.get(`/orders/${o.number}/esims/${full.esims[0].id}/usage`, { token: o.token }));
+  assert.doesNotMatch(await kit.state(o.id), /delivered$/);
+  const token = /#access=(\S+)/.exec((await kit.mail(o.email, /Your eSIM is ready/)).body)![1]!;
+  assert.equal((await o.b.ok(o.b.get(`/orders/${o.number}`, { token }))).esims, undefined);
+});
+
+test('The test inbox shows emails safely', async () => {
+  const b = kit.browser();
+  await b.ok(b.post('/auth/register', { name: '<b>Mallory</b>', email: 'inbox@example.com', password: 'a-long-password' }));
+  await kit.drain();
+  const { body } = await b.get('/mock/inbox?to=inbox@example.com');
+  assert.match(body, /is your SIMrayu code/);
+  assert.doesNotMatch(body, /<b>Mallory/);
+});

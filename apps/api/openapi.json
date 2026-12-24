@@ -356,6 +356,21 @@
     ]
    }
   },
+  "/v1/auth/session": {
+   "get": {
+    "operationId": "CustomersController_session",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "The same as /auth/me, but it answers visitors too, with nulls. For the website’s header",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
   "/v1/auth/forgot-password": {
    "post": {
     "operationId": "CustomersController_forgot",
@@ -4006,6 +4021,66 @@
     ]
    }
   },
+  "/v1/mock/pay/{reference}/choose": {
+   "get": {
+    "operationId": "MockController_choose",
+    "parameters": [
+     {
+      "name": "reference",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "outcome",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "complete",
+        "pending",
+        "failed",
+        "cancelled",
+        "expired",
+        "wrong_amount",
+        "down"
+       ]
+      }
+     },
+     {
+      "name": "supplier",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ok",
+        "maintenance",
+        "no_credit",
+        "low_stock",
+        "out_of_stock",
+        "timeout_created",
+        "timeout_lost",
+        "no_installation",
+        "accepted"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "The links on the pretend payment page",
+    "tags": [
+     "Mock controls (local only)"
+    ]
+   }
+  },
   "/v1/mock/supplier/scenarios": {
    "post": {
     "operationId": "MockController_scenarios",
@@ -4121,6 +4196,31 @@
      }
     },
     "summary": "Emails that would have been sent, newest first",
+    "tags": [
+     "Mock controls (local only)"
+    ]
+   }
+  },
+  "/v1/mock/inbox": {
+   "get": {
+    "operationId": "MockController_inbox",
+    "parameters": [
+     {
+      "name": "to",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 254
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "The same emails as a page, with links that open",
     "tags": [
      "Mock controls (local only)"
     ]

@@ -103,6 +103,15 @@ test('a password reset works once and signs out every device', async () => {
   await other.ok(other.post('/auth/login', { email, password: 'another passphrase' }));
 });
 
+test('the session question answers visitors without an error, and never shows more than the customer', async () => {
+  const visitor = await kit.browser().ok(kit.browser().get('/auth/session'));
+  assert.deepEqual(visitor, { customer: null, csrfToken: null });
+  const b = await signUp('session@example.com'), r = await b.get('/auth/session');
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(r.body, (await b.get('/auth/me')).body);
+  assert.ok(r.body.csrfToken);
+});
+
 test('nobody can open someone else’s order', async () => {
   const mine = await kit.delivered(), theirs = await kit.delivered(), stranger = await signUp('stranger@example.com');
   for (const path of ['', '/esims']) {

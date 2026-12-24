@@ -17,10 +17,10 @@ Run `npm install` once first. To check everything: `npm run build` and `npm run 
 
 ## The website
 
-- **Build new work in `apps/web`.** It started as a copy of Concept J on 23 December 2026. Its addresses have no `/concept-j`, and its top bar only says that the data is a sample.
+- **Build new work in `apps/web`.** It started as a copy of Concept J on 23 December 2026. Its addresses have no `/concept-j`, and since 24 December 2026 it uses the real backend instead of sample data ([document 11](11-backend.md)).
 - **Leave `preview/concept-j` as it is.** It records the design that was chosen.
-- **`packages` is shared.** A change to sample data, prices or shared components there also shows in the preview designs.
-- **Checks:** `npm run check:flows -- site` and `npm run check:pages -- web`. The website takes the same journeys as Concept J until it gets its own list in `scripts/check-flows.mjs`.
+- **`packages` is shared.** A change to shared components or page text there also shows in the preview designs. Sample data and prices there no longer affect the website.
+- **Checks:** `npm run check:flows -- site` and `npm run check:pages -- web`. They need the services running (`npm run services`). Journeys that buy or sign in are in `scripts/site-flows.mjs`; the rest are shared with Concept J.
 - Notes on Concept J below also apply to the website.
 - **`packages/kit` holds the chosen look:** buttons, cards, dropdowns, background shapes and the portal frame. The website, Operations and the CMS use it, so a change there reaches all three. The preview folder does not use it.
 
@@ -100,7 +100,7 @@ Redesigned on 24 December 2026 to match the website. The earlier versions are ke
 | `preview/ops`, `preview/cms` | Earlier Operations and CMS |
 | `preview/index` | Design index |
 | `preview/concept-a` to `preview/concept-j` | The ten designs |
-| `packages/storefront` | Orders, currency and page text shared by the website and all designs |
+| `packages/storefront` | Page text shared by the website and all designs; orders and currency for the designs |
 | `packages/ui` | Shared brand theme and components |
 | `packages/mock-data` | Sample data, price calculation, order states, tests |
 | `scripts` | Logo copying, starting the designs, index pictures, photo sizes and the two browser checks |

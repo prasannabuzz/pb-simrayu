@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { planById, plans } from '@simrayu/mock-data';
-import { PlanView } from './view';
+import { PlaceView } from '@/components/place';
+import { getPlace, getPlan } from '@/lib/server';
 type P = { params: Promise<{ id: string }> };
-export const generateStaticParams = () => plans.map(({ id }) => ({ id }));
-export async function generateMetadata({ params }: P): Promise<Metadata> { const p = planById((await params).id); return p ? { title: `${p.name}, ${p.days} days` } : {}; }
-export default async function Page({ params }: P) { const { id } = await params; if (!planById(id)) notFound(); return <PlanView id={id} />; }
+export async function generateMetadata({ params }: P): Promise<Metadata> { const p = await getPlan((await params).id); return p ? { title: `${p.name}, ${p.days} days` } : {}; }
+export default async function Page({ params }: P) {
+  const plan = await getPlan((await params).id), found = plan && (await getPlace(plan.place.slug));
+  if (!found) notFound();
+  return <PlaceView key={plan.id} {...found} planId={plan.id} />;
+}

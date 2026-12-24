@@ -1,25 +1,44 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
-import { destinationBySlug, formatMoney, orderLabel } from '@simrayu/mock-data';
+import { useCallback, useEffect, useState } from 'react';
+import { PlaceMark } from '@/components/bits';
 import { Page } from '@/components/chrome';
 import { DataLeft } from '@/components/data-left';
-import { Badge, Button, ButtonLink, Empty, Input, Segmented, textLink, useToast } from '@/components/kit';
-import { PlaceMark } from '@/components/bits';
+import { Badge, Button, ButtonLink, Empty, Input, Notice, Segmented, textLink, useToast } from '@/components/kit';
 import { Scene } from '@/components/scene';
-import { planOf, useStore } from '@/lib/store';
+import { api, ApiError, messageOf, stageLabel, type Customer, type OrderLine, type Usage } from '@/lib/api';
+import { formatMoney, gb, toPlan } from '@/lib/plans';
+import { usePlace, useStore } from '@/lib/store';
+
+function EsimCard({ o }: { o: OrderLine }) {
+  const p = toPlan(o.package), d = usePlace(p.place.slug) ?? p.place, [u, setU] = useState<Usage | null>(null), [failed, setFailed] = useState(false), id = o.esims[0]?.id;
+  useEffect(() => { if (id) api<Usage>(`/orders/${o.number}/esims/${id}/usage`).then(setU, () => setFailed(true)); }, [o.number, id]);
+  const left = u?.remainingMb != null ? gb(u.remainingMb) : null, total = u?.totalMb != null ? gb(u.totalMb) : null;
+  return <li className="overflow-hidden rounded-[24px] bg-white shadow-soft"><Scene place={d.code ?? d.slug} className="h-32" /><div className="p-6"><h2 className="flex items-center gap-3 text-2xl"><PlaceMark d={d} />{d.name}</h2><p className="mt-3 text-lg font-semibold text-pine">{p.dataGb === null ? 'Unlimited data' : left !== null ? `${left} GB left` : `${p.dataGb} GB plan`}, {p.days} days</p>{left !== null && total ? <DataLeft left={left} total={total} /> : failed && <p className="mt-2 text-muted">We can’t see the data left right now.</p>}<div className="mt-4 flex flex-wrap gap-2"><ButtonLink href={`/orders/${o.number}`}>Open</ButtonLink>{p.topUp && <ButtonLink href={`/orders/${o.number}/top-up`} variant="secondary">Add data</ButtonLink>}</div></div></li>;
+}
+function Profile({ me }: { me: Customer }) {
+  const { update } = useStore(), toast = useToast(), [name, setName] = useState(me.name), [phone, setPhone] = useState(me.phone ?? ''), [errs, setErrs] = useState<Record<string, string>>({}), [busy, setBusy] = useState(false);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setErrs({});
+    try { const r = await api<{ customer: Customer }>('/auth/me', { method: 'PATCH', body: { name, phone: phone.trim() || null } }); update(r.customer); toast('Saved'); }
+    catch (x) { if (x instanceof ApiError && Object.keys(x.fields).length) setErrs(x.fields); else toast(messageOf(x)); }
+    setBusy(false);
+  };
+  return <form noValidate className="mt-6 max-w-xl space-y-5 rounded-card bg-white p-6 shadow-soft sm:p-8" onSubmit={save}><Input label="Name" autoComplete="name" value={name} error={errs.name} onChange={(e) => setName(e.target.value)} /><Input label="Email" type="email" value={me.email} readOnly hint="To change this, contact us." /><Input label="Phone" type="tel" autoComplete="tel" value={phone} error={errs.phone} onChange={(e) => setPhone(e.target.value)} /><Button type="submit" disabled={busy}>Save</Button></form>;
+}
 export default function Account() {
-  const { orders, signedIn, ready } = useStore();
-  const [tab, setTab] = useState<'esims' | 'orders' | 'profile'>('esims');
-  const toast = useToast();
-  if (!ready) return <Page narrow><p className="text-muted">Loading your account</p></Page>;
-  if (!signedIn) return <Page narrow><Empty page title="Sign in to see your eSIMs" action={<div className="flex flex-wrap gap-2"><ButtonLink href="/sign-in">Sign in</ButtonLink><ButtonLink href="/sign-in?new=1" variant="secondary">Sign up</ButtonLink></div>}>Bought as a guest? <Link href="/track" className={textLink}>Find your order</Link> instead.</Empty></Page>;
-  const esims = orders.filter((o) => o.fulfilment === 'fulfilled' && !o.topUpFor);
+  const { customer, ready } = useStore(), [tab, setTab] = useState<'esims' | 'orders' | 'profile'>('esims'), [orders, setOrders] = useState<OrderLine[] | null>(null), [err, setErr] = useState(''), email = customer?.email;
+  const load = useCallback(() => { setErr(''); api<OrderLine[]>('/orders').then(setOrders, (e) => setErr(messageOf(e))); }, []);
+  useEffect(() => { setOrders(null); if (email) load(); }, [email, load]);
+  if (!ready) return <Page narrow><p role="status" className="text-muted">Loading your account</p></Page>;
+  if (!customer) return <Page narrow><Empty page title="Sign in to see your eSIMs" action={<div className="flex flex-wrap gap-2"><ButtonLink href="/sign-in">Sign in</ButtonLink><ButtonLink href="/sign-in?new=1" variant="secondary">Sign up</ButtonLink></div>}>Bought as a guest? <Link href="/track" className={textLink}>Find your order</Link> instead.</Empty></Page>;
+  const esims = orders?.filter((o) => o.stage === 'ready' && o.kind === 'sim'), waiting = err ? <Notice tone="bad" className="mt-9" title={err}><Button size="sm" variant="secondary" className="mt-2" onClick={load}>Try again</Button></Notice> : !orders && <p role="status" className="mt-9 text-muted">Loading your orders</p>;
+  const none = (title: string) => <div className="mt-9"><Empty title={title} action={<ButtonLink href="/destinations">Find a plan</ButtonLink>}>Bought before signing up? Orders made with {customer.email} join your account by themselves.</Empty></div>;
   return <Page>
     <h1 className="mb-6 text-5xl leading-none sm:text-6xl">My eSIMs</h1>
     <Segmented label="Account section" value={tab} onChange={setTab} options={[{ value: 'esims', label: 'eSIMs' }, { value: 'orders', label: 'Orders and payments' }, { value: 'profile', label: 'Profile' }]} />
-    {tab === 'esims' && <ul className="mt-9 grid gap-5 md:grid-cols-2">{esims.map((o) => { const p = planOf(o), d = destinationBySlug(p.destination)!, total = p.dataGb === null ? null : p.dataGb + o.extraGb, left = total === null ? null : Math.max(0, total - o.usedGb); return <li key={o.id} className="overflow-hidden rounded-[24px] bg-white shadow-soft"><Scene place={d.code ?? d.slug} className="h-32" /><div className="p-6"><h2 className="flex items-center gap-3 text-2xl"><PlaceMark d={d} />{d.name}</h2><p className="mt-3 text-lg font-semibold text-pine">{left === null ? 'Unlimited data' : `${left} GB left`}, {p.days} days</p>{left !== null && <DataLeft left={left} total={total!} />}<div className="mt-4 flex flex-wrap gap-2"><ButtonLink href={`/orders/${o.id}`}>Open</ButtonLink>{p.topUp && <ButtonLink href={`/orders/${o.id}/top-up`} variant="secondary">Add data</ButtonLink>}</div></div></li>; })}</ul>}
-    {tab === 'orders' && <ul className="mt-6 grid gap-3">{orders.map((o) => { const s = orderLabel(o); return <li key={o.id}><Link href={`/orders/${o.id}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-[16px] bg-white px-5 py-4 shadow-soft hover:bg-mint"><strong className="text-lg text-pine">{planOf(o).name}{o.topUpFor && ' top-up'}</strong><span className="tnum text-right font-semibold">{formatMoney(o.amount, o.currency)}</span><span className="text-[15px] text-muted">{o.id}, {o.created}, {o.method}</span><span className="text-right"><Badge tone={s.tone}>{s.label}</Badge></span></Link></li>; })}</ul>}
-    {tab === 'profile' && <form className="mt-6 max-w-xl space-y-5 rounded-card bg-white p-6 shadow-soft sm:p-8" onSubmit={(e) => { e.preventDefault(); toast('Saved for this visit only'); }}><Input label="Name" defaultValue="Sample Customer" /><Input label="Email" type="email" defaultValue="sample@example.com" hint="Changing this needs a confirmation email." /><Input label="Phone" type="tel" /><Button type="submit">Save</Button></form>}
+    {tab === 'esims' && (waiting || (esims?.length ? <ul className="mt-9 grid gap-5 md:grid-cols-2">{esims.map((o) => <EsimCard key={o.number} o={o} />)}</ul> : none('No eSIMs yet')))}
+    {tab === 'orders' && (waiting || (orders?.length ? <ul className="mt-6 grid gap-3">{orders.map((o) => { const s = stageLabel[o.stage]; return <li key={o.number}><Link href={`/orders/${o.number}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-[16px] bg-white px-5 py-4 shadow-soft hover:bg-mint"><strong className="text-lg text-pine">{o.package.title}</strong><span className="tnum text-right font-semibold">{formatMoney(o.totalMinor, o.currency)}</span><span className="text-[15px] text-muted">{o.number}, {new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span className="text-right"><Badge tone={s.tone}>{s.label}</Badge></span></Link></li>; })}</ul> : none('No orders yet')))}
+    {tab === 'profile' && <Profile me={customer} />}
   </Page>;
 }

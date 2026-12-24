@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { deviceBrands, devices } from '@simrayu/mock-data';
+import type { Device } from '@/lib/plans';
 import { Select } from './dropdown';
 import { Mark, cx } from './kit';
 
@@ -9,7 +9,8 @@ const places = [{ value: '', label: 'Not sure' }, { value: 'np', label: 'Nepal' 
 const field = { control: 'min-h-12 rounded-[14px] border-pine/50 px-3.5 text-base', labelClass: '' };
 
 /** Phone check: search for the phone or pick it from lists, and the answer appears beside the form. */
-export function DeviceCheck({ heading = false }: { heading?: boolean }) {
+export function DeviceCheck({ devices, heading = false }: { devices: Device[]; heading?: boolean }) {
+  const brands = [...new Set(devices.map((d) => d.brand))];
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [bought, setBought] = useState('');
@@ -24,9 +25,9 @@ export function DeviceCheck({ heading = false }: { heading?: boolean }) {
       <div className="space-y-4">
         {heading && <div><h2 className="text-3xl leading-tight sm:text-5xl">Will it work on your phone?</h2><p className="mt-2 text-lg text-muted">Check before you pay. It takes a few seconds.</p></div>}
         <div className="relative"><label className="mb-1.5 block font-semibold text-pine" htmlFor="dev-q">Search your phone</label><input id="dev-q" className={sel} placeholder="For example, Galaxy S24" value={q} onChange={(e) => setQ(e.target.value)} />
-          {q.trim() && <ul className="mt-2 rounded-[16px] bg-white p-1.5 shadow-[0_10px_34px_rgb(0_53_34/0.22)]">{found.map((d) => <li key={d.model}><button type="button" className="min-h-11 w-full rounded-[10px] px-3 text-left hover:bg-mint" onClick={() => { setBrand(d.brand); setModel(d.model); setQ(''); }}>{d.brand} {d.model}</button></li>)}{!found.length && <li className="px-3 py-3 text-muted">Not on our sample list. Dial *#06# to check: an EID number means your phone has eSIM.</li>}</ul>}</div>
+          {q.trim() && <ul className="mt-2 rounded-[16px] bg-white p-1.5 shadow-[0_10px_34px_rgb(0_53_34/0.22)]">{found.map((d) => <li key={d.model}><button type="button" className="min-h-11 w-full rounded-[10px] px-3 text-left hover:bg-mint" onClick={() => { setBrand(d.brand); setModel(d.model); setQ(''); }}>{d.brand} {d.model}</button></li>)}{!found.length && <li className="px-3 py-3 text-muted">Not on our list yet. Dial *#06# to check: an EID number means your phone has eSIM.</li>}</ul>}</div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Select label="Maker" {...field} value={brand} options={deviceBrands.map(plain)} onChange={(b) => { setBrand(b); setModel(''); }} />
+          <Select label="Maker" {...field} value={brand} options={brands.map(plain)} onChange={(b) => { setBrand(b); setModel(''); }} />
           <Select label="Model" {...field} value={model} disabled={!brand} placeholder={brand ? 'Choose' : 'Choose a maker first'} options={devices.filter((d) => d.brand === brand).map((d) => plain(d.model))} onChange={setModel} />
         </div>
         <Select label="Where was it bought?" {...field} value={bought} options={places} onChange={setBought} />

@@ -55,9 +55,9 @@ Details in [document 11](11-backend.md).
 - [x] Quotes, orders, mock payments, bank transfers, refunds
 - [x] Fulfilment worker, delivery, top-ups, usage
 - [x] Operations and CMS APIs, API documentation
-- [x] **A mock purchase passes every failure test** (80 tests)
-- [ ] Customer website connected to the API
-- [ ] **Approval from the business**
+- [x] **A mock purchase passes every failure test** (85 tests)
+- [x] Customer website connected to the API: 40 journeys and 76 page views checked in a browser
+- [x] Approval from the business (24 December 2026)
 
 ## Later phases
 

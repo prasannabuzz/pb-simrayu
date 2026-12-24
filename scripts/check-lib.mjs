@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { startApi } from './check-api.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const letters = [...'abcdefghij'], concept = (c) => `concept-${c}`;
@@ -16,19 +17,21 @@ export async function start(ports = all) {
   const proxy = front && createServer((q, a) => { const c = q.url.match(/^\/(concept-[a-j]|ops|cms)(?=[/?]|$)/)?.[1], app = !c ? 'index' : c.startsWith('concept') ? c : `preview-${c}`; q.pipe(request({ port: ports[app], path: q.url, method: q.method, headers: q.headers }, (x) => { a.writeHead(x.statusCode, x.headers); x.pipe(a); }).on('error', () => { a.writeHead(502); a.end(); })); }).listen(ports.front);
   const apps = Object.entries(ports).filter(([a]) => a !== 'front');
   const urls = { index: front, web: ports.web && at('web'), ops: ports.ops && at('ops'), cms: ports.cms && at('cms'), ...Object.fromEntries(letters.map((c) => [concept(c), `${front ?? at(concept(c))}/concept-${c}`])), ...Object.fromEntries(['ops', 'cms'].map((p) => [`preview-${p}`, `${front ?? at(`preview-${p}`)}/${p}`])) };
-  const servers = apps.map(([a, p]) => spawn(process.execPath, [`${root}node_modules/next/dist/bin/next`, 'start', '-p', String(p)], { cwd: `${root}${/^(index|concept-|preview-)/.test(a) ? 'preview' : 'apps'}/${a.replace('preview-', '')}`, stdio: 'ignore' }));
+  const api = ports.web ? await startApi(at('web')) : null; // Only the website uses the API so far.
+  const servers = apps.map(([a, p]) => spawn(process.execPath, [`${root}node_modules/next/dist/bin/next`, 'start', '-p', String(p)], { cwd: `${root}${/^(index|concept-|preview-)/.test(a) ? 'preview' : 'apps'}/${a.replace('preview-', '')}`, stdio: 'ignore', env: { ...process.env, ...(api && { API_URL: api.url }) } }));
   const chrome = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   if (!existsSync(chrome)) throw new Error('Set CHROME_PATH to a Chrome executable');
   let browser;
-  const stop = async () => { await Promise.race([browser?.close(), new Promise((r) => setTimeout(r, 3000))]); browser?.process()?.kill('SIGKILL'); /* Chrome sometimes never finishes closing */ proxy?.close(); proxy?.closeAllConnections(); servers.forEach((s) => s.kill()); };
+  const stop = async () => { await Promise.race([browser?.close(), new Promise((r) => setTimeout(r, 3000))]); browser?.process()?.kill('SIGKILL'); /* Chrome sometimes never finishes closing */ proxy?.close(); proxy?.closeAllConnections(); servers.forEach((s) => s.kill()); await api?.stop(); };
   try {
     for (const [a] of apps) for (let i = 0; ; i++) { try { await fetch(at(a)); break; } catch { if (i > 60) throw new Error(`${a} did not start`); await new Promise((r) => setTimeout(r, 200)); } }
     browser = await puppeteer.launch({ executablePath: chrome, headless: true });
   } catch (e) { await stop(); throw e; }
-  return { urls, browser, stop };
+  return { urls, browser, stop, api };
 }
-export function watch(page, out) {
-  page.on('console', (m) => { if (m.type() === 'error') out.push(`console: ${m.text()}`); });
+/** Collects problems. `allowed` holds the error statuses a check causes on purpose; 0 stands for no answer at all. */
+export function watch(page, out, allowed = new Set()) {
+  page.on('console', (m) => { if (m.type() === 'error' && !(/^Failed to load resource/.test(m.text()) && (allowed.has(Number(m.text().match(/status of (\d+)/)?.[1])) || (allowed.has(0) && /net::ERR_FAILED/.test(m.text()))))) out.push(`console: ${m.text()}`); });
   page.on('pageerror', (e) => out.push(`error: ${e.message}`));
-  page.on('response', (r) => { if (r.status() >= 400) out.push(`${r.status()} ${r.url()}`); });
+  page.on('response', (r) => { if (r.status() >= 400 && !allowed.has(r.status())) out.push(`${r.status()} ${r.url()}`); });
 }

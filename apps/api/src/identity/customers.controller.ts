@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Controller, Delete, Get, HttpCode, Inject, Patch, Post, Req as Request, Res } from '@nestjs/common';
+import { Controller, Delete, Get, Header, HttpCode, Inject, Patch, Post, Req as Request, Res } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { z } from 'zod';
@@ -89,6 +89,9 @@ export class CustomersController {
     const { name, email, phone } = await this.db.customer.findUniqueOrThrow({ where: { id: c.id } });
     return { customer: { name, email, phone }, csrfToken: this.sessions.csrf(this.sessions.token(req, 'customer')!) };
   }
+  @ApiOperation({ summary: 'The same as /auth/me, but it answers visitors too, with nulls. For the website’s header' })
+  @Public() @Header('cache-control', 'no-store') @Get('session')
+  async session(@Request() req: Req, @CurrentCustomer() c?: SignedInCustomer) { return c ? this.me(c, req) : { customer: null, csrfToken: null }; }
   @CustomerOnly() @Patch('me')
   async update(@CurrentCustomer() c: SignedInCustomer, @ZBody(profile) b: z.infer<typeof profile>) {
     const { name, email, phone } = await this.db.customer.update({ where: { id: c.id }, data: b });

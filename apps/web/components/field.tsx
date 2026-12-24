@@ -1,7 +1,7 @@
 'use client';
 import { useId, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
-import { Check, CircleAlert, Eye, EyeOff, Info } from 'lucide-react';
+import { Check, CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { cx } from './kit';
 
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'id'> { label: string; icon: ReactNode; error?: string; good?: boolean; hint?: ReactNode; ref?: Ref<HTMLInputElement> }
@@ -27,14 +27,14 @@ export function Field({ label, icon, error, good, hint, type = 'text', ref, ...p
   );
 }
 
-export const Aside = ({ children }: { children: ReactNode }) => <p className="mt-5 flex gap-3 rounded-[14px] bg-mist p-4 text-[15px] text-muted"><Info aria-hidden size={20} className="mt-0.5 shrink-0 text-forest" /><span>{children}</span></p>;
 /** The round icon that opens a result screen, such as Check your email. */
 export const ResultIcon = ({ children, warn }: { children: ReactNode; warn?: boolean }) => <span aria-hidden className={cx('mb-5 grid size-14 place-items-center rounded-full', warn ? 'bg-warning-soft text-warning' : 'bg-mint text-forest')}>{children}</span>;
 
 const bars = ['h-1.5', 'h-2.5', 'h-3.5', 'h-4.5'];
-export const MIN = 8;
+/** The API's own rule. */
+export const MIN = 10;
 /** The logo's signal bars fill up as the password gets long enough. It measures length only, so it makes no claim about strength. */
 export function LengthBars({ length }: { length: number }) {
   const left = MIN - length;
-  return <span className="flex items-end gap-2.5 text-muted"><span aria-hidden className="flex h-5 items-end gap-1 pb-0.5">{bars.map((h, i) => <span key={h} className={cx('w-1.5 rounded-sm transition-colors', h, length >= (i + 1) * 2 ? 'bg-emerald' : 'bg-pine/20')} />)}</span><span>{!length ? `Use at least ${MIN} characters` : left > 0 ? `${left} more ${left === 1 ? 'character' : 'characters'} needed` : 'Long enough'}</span></span>;
+  return <span className="flex items-end gap-2.5 text-muted"><span aria-hidden className="flex h-5 items-end gap-1 pb-0.5">{bars.map((h, i) => <span key={h} className={cx('w-1.5 rounded-sm transition-colors', h, length >= ((i + 1) * MIN) / 4 ? 'bg-emerald' : 'bg-pine/20')} />)}</span><span>{!length ? `Use at least ${MIN} characters` : left > 0 ? `${left} more ${left === 1 ? 'character' : 'characters'} needed` : 'Long enough'}</span></span>;
 }

@@ -73,13 +73,14 @@ export class Orders {
   }
 
   async view(o: CustomerOrder, level: Level) {
-    const [item, payments, refunds] = await Promise.all([
+    const [item, payments, refunds, esims] = await Promise.all([
       this.db.orderItem.findFirstOrThrow({ where: { orderId: o.id }, include: { topUpEsim: { include: { supplierOrder: { include: { item: { include: { order: true } } } } } } } }),
       this.db.payment.findMany({ where: { orderId: o.id }, orderBy: { createdAt: 'desc' } }), this.db.refund.findMany({ where: { orderId: o.id }, orderBy: { createdAt: 'desc' } }),
+      level === 'full' ? this.db.esim.findMany({ where: { supplierOrder: { item: { orderId: o.id } } }, select: { id: true }, orderBy: { iccid: 'asc' } }) : [],
     ]);
     return {
       number: o.number, environment: o.environment, createdAt: o.createdAt, access: level, stage: stage(o), payment: o.paymentStatus, fulfilment: o.fulfilmentStatus, delivery: o.deliveryStatus,
-      email: level === 'full' ? o.email : maskEmail(o.email), ...(level === 'full' && { name: o.name, phone: o.phone }),
+      email: level === 'full' ? o.email : maskEmail(o.email), ...(level === 'full' && { name: o.name, phone: o.phone, esims }),
       kind: item.kind, topUpFor: item.topUpEsim && { order: item.topUpEsim.supplierOrder.item.order.number }, package: item.packageSnapshot, quantity: item.quantity,
       currency: o.currency, subtotalMinor: o.subtotalMinor, discountMinor: o.discountMinor, taxIncludedMinor: o.taxMinor, totalMinor: o.totalMinor, display: { currency: o.displayCurrency, totalMinor: o.displayMinor }, priceHeldUntil: o.quoteExpiresAt,
       payments: payments.map((p) => ({ reference: p.merchantReference, method: p.gateway, status: p.status, amountMinor: p.amountMinor, currency: p.currency, createdAt: p.createdAt })),
@@ -87,8 +88,8 @@ export class Orders {
     };
   }
   async listFor(customerId: string) {
-    const list = await this.db.customerOrder.findMany({ where: { customerId }, include: { items: true }, orderBy: { createdAt: 'desc' }, take: 100 });
-    return list.map((o) => ({ number: o.number, createdAt: o.createdAt, stage: stage(o), kind: o.items[0]!.kind, package: o.items[0]!.packageSnapshot, quantity: o.items[0]!.quantity, totalMinor: o.totalMinor, currency: o.currency }));
+    const list = await this.db.customerOrder.findMany({ where: { customerId }, include: { items: { include: { supplierOrders: { select: { esims: { select: { id: true } } } } } } }, orderBy: { createdAt: 'desc' }, take: 100 });
+    return list.map((o) => ({ number: o.number, createdAt: o.createdAt, stage: stage(o), kind: o.items[0]!.kind, package: o.items[0]!.packageSnapshot, quantity: o.items[0]!.quantity, totalMinor: o.totalMinor, currency: o.currency, esims: o.items[0]!.supplierOrders.flatMap((s) => s.esims) }));
   }
 
   /** The QR codes. Opening them counts as delivery. */

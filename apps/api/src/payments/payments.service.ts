@@ -50,6 +50,11 @@ export class Payments {
       if (!['pending', 'processing', 'failed', 'cancelled'].includes(order.paymentStatus)) throw conflict('not_payable', 'This order cannot be paid now');
       if (!(await this.methods(order.currency)).some((m) => m.code === method)) throw badRequest('bad_method', 'That way to pay is not available');
       if (await tx.payment.count({ where: { orderId, status: 'submitted' } })) throw conflict('being_checked', 'We are already checking your bank transfer. Please do not pay again.');
+      if (bank) {
+        // Reloading the page shows the same transfer again. The customer may already have used its reference at the bank.
+        const waiting = await tx.payment.findFirst({ where: { orderId, gateway: BANK, status: 'open', expiresAt: { gt: new Date() } }, orderBy: { createdAt: 'desc' } });
+        if (waiting) return { order, payment: waiting };
+      }
       if (order.quoteExpiresAt < new Date()) throw quoteExpired();
       const n = await tx.payment.count({ where: { orderId } });
       if (n >= 20) throw conflict('too_many_attempts', 'Too many tries for this order. Contact support.');

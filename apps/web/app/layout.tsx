@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import { Backdrop, Footer, Header, TabBar } from '@/components/chrome';
 import { TripProvider } from '@/components/guide';
 import { ToastProvider } from '@/components/kit';
+import { apiUrl, getPlaces } from '@/lib/server';
 import { StoreProvider } from '@/lib/store';
 import './globals.css';
 
 export const metadata: Metadata = { title: { default: 'SIMrayu: travel eSIMs from Nepal', template: '%s | SIMrayu' }, description: 'Tell us your trip, get the right travel eSIM and pay in rupees.', icons: { icon: '/brand/simrayu-app-icon-light.svg' }, robots: { index: false, follow: false } };
 export const viewport: Viewport = { themeColor: '#eef8f2', viewportFit: 'cover' };
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><a href="#main" className="sr-only z-50 bg-white p-3 focus:not-sr-only focus:absolute">Skip to content</a><StoreProvider><ToastProvider><TripProvider><Backdrop><Header /><main id="main">{children}</main><Footer /></Backdrop><TabBar /></TripProvider></ToastProvider></StoreProvider></body></html>;
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const places = await getPlaces();
+  return <html lang="en"><body><a href="#main" className="sr-only z-50 bg-white p-3 focus:not-sr-only focus:absolute">Skip to content</a><StoreProvider apiUrl={apiUrl()} places={places}><ToastProvider><TripProvider><Backdrop><Header /><main id="main">{children}</main><Footer /></Backdrop><TabBar /></TripProvider></ToastProvider></StoreProvider></body></html>;
 }
