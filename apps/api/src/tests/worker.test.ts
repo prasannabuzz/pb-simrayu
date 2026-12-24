@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module.ts';
 import { CONFIG, type Config } from '../config.ts';
+import type { Tx } from '../db/db.service.ts';
 import { JobRunner } from '../jobs/runner.ts';
+import { Mailer } from '../notify/mailer.ts';
+import { changeDelivery } from '../orders/states.ts';
 import { testKit } from './kit.ts';
 
 const kit = testKit(5);
@@ -47,4 +50,44 @@ test('stopping the worker lets a running job finish first', { timeout: 20_000 },
   await stopped;
   assert.match(await kit.state(o.id), /^paid\/fulfilled\//);
   assert.equal(await kit.db.outboxJob.count({ where: { lastError: { not: null } } }), 0);
+});
+
+/** Makes a change, then keeps it unsaved until something else is waiting for the same order. */
+const saveOnceSomeoneWaits = (change: (tx: Tx) => Promise<unknown>, started: () => void = () => {}) => kit.db.$transaction(async (tx) => {
+  await change(tx);
+  started();
+  for (let i = 0; i < 100; i++) {
+    const [row] = await kit.db.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+    if (row!.n) return;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  assert.fail('Nothing waited for the order');
+});
+
+test('the "eSIM is ready" email goes once, even when the customer opens the order while it is being sent', async (t) => {
+  const o = await kit.paid(), mailer = kit.app.get(Mailer), send = mailer.send.bind(mailer);
+  let sent = 0, opening: Promise<unknown> | undefined;
+  t.mock.method(mailer, 'send', async (m: Parameters<Mailer['send']>[0]) => {
+    await send(m);
+    if (m.to !== o.email || !/ready/.test(m.subject)) return;
+    sent++;
+    // The mail server has the email. Before we can record that, the customer opens the order.
+    if (!opening) await new Promise<void>((started) => { opening = saveOnceSomeoneWaits((tx) => changeDelivery(tx, o.id, 'delivered', 'customer'), started); });
+  });
+  await kit.drain();
+  assert.ok(opening);
+  await opening;
+  await kit.later(3);
+  assert.equal(sent, 1);
+  assert.equal(await kit.state(o.id), 'paid/fulfilled/delivered');
+  const [n] = await kit.db.notification.findMany({ where: { orderId: o.id, template: 'esim_ready' } });
+  assert.equal(n!.status, 'sent');
+});
+test('a customer can open the order at the moment "sent" is being saved', async () => {
+  const o = await kit.delivered();
+  await kit.db.customerOrder.update({ where: { id: o.id }, data: { deliveryStatus: 'available' } });
+  let opened!: ReturnType<typeof o.b.get>;
+  await saveOnceSomeoneWaits((tx) => changeDelivery(tx, o.id, 'sent', 'system'), () => { opened = o.b.get(`/orders/${o.number}/esims`, { token: o.token }); });
+  assert.equal((await opened).status, 200);
+  assert.equal(await kit.state(o.id), 'paid/fulfilled/delivered');
 });
