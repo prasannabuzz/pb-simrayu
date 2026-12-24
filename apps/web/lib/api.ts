@@ -49,10 +49,10 @@ export interface Usage { status: string; unlimited: boolean; totalMb: number | n
 export interface Quote { id: string; package: Snapshot; currency: Currency; subtotalMinor: number; discountMinor: number; totalMinor: number; coupon: { code: string; percent: number; reduced: boolean } | null; display: { currency: Currency; totalMinor: number }; expiresAt: string }
 export interface Method { code: string; name: string; environment: string; automatic: boolean }
 export interface BankAccount { bank: string; name: string; number: string; branch: string; hours: string }
-export interface Started { reference: string; action: { kind: 'redirect'; url: string } | { kind: 'bank_transfer'; account: BankAccount; reference: string }; expiresAt: string }
+export interface Started { reference: string; action: { kind: 'redirect'; url: string } | { kind: 'form'; url: string; fields: Record<string, string> } | { kind: 'bank_transfer'; account: BankAccount; reference: string }; expiresAt: string }
 
 export const BANK = 'bank_transfer';
-export const methodName = (code: string) => ({ mock: 'a test payment', [BANK]: 'bank transfer', khalti: 'Khalti', esewa: 'eSewa' })[code] ?? code;
+export const methodName = (code: string) => ({ mock: 'a test payment', [BANK]: 'bank transfer', khalti: 'Khalti', esewa: 'eSewa', stripe: 'card' })[code] ?? code;
 /** How a customer reads each stage in a list. */
 export const stageLabel: Record<Stage, { label: string; tone: 'good' | 'info' | 'warn' | 'bad' | 'neutral' }> = {
   awaiting_payment: { label: 'Waiting for payment', tone: 'warn' }, checking_payment: { label: 'Checking payment', tone: 'info' }, payment_not_completed: { label: 'Not paid', tone: 'warn' }, expired: { label: 'Closed', tone: 'neutral' },

@@ -75,7 +75,7 @@ Details in documents [5](05-suppliers-and-airalo.md) and [11](11-backend.md).
 
 ## Phase 6: Operations and CMS
 
-Started before Phase 5, which waits for merchant accounts. Details in documents [11](11-backend.md) and [12](12-staff-guide.md).
+Started before Phase 5. Details in documents [11](11-backend.md) and [12](12-staff-guide.md).
 
 - [x] Operations on the real backend, with staff sign-in, two-factor and roles
 - [x] New screens: settings, matching countries, adding plans, supplier credit and refunds
@@ -93,9 +93,24 @@ Started before Phase 5, which waits for merchant accounts. Details in documents 
 
 Left out: sending campaigns (needs an email provider); testimonials (no real reviews yet); the media library (needs file storage).
 
+## Phase 5: payments
+
+Details in documents [6](06-payments.md) and [11](11-backend.md#payments).
+
+- [x] Khalti, eSewa and Stripe connected in code, each off until staff switch it on
+- [x] Late money is found, and unclear payments go to a person
+- [x] Refunds through Khalti (full) and Stripe. The rest go to Finance by hand
+- [x] Compare a company's statement with our payments
+- [x] Works end to end against pretend companies: 173 backend tests, 49 website journeys, 29 staff journeys
+- [ ] Khalti sandbox key received, and `npm run payments -w @simrayu/api -- check khalti --refund` passes
+- [ ] eSewa's test server reached, and `npm run payments -w @simrayu/api -- check esewa --wait` passes
+- [ ] **Sandbox payments reconcile exactly**
+- [ ] ConnectIPS and Fonepay: specification, merchant account, then code
+- [ ] Decide if a company abroad will own a Stripe account
+- [ ] Approval from the business
+
 ## Later phases
 
-- [ ] Phase 5: payments
 - [ ] Phase 7: quality and staging
 - [ ] Phase 8: launch
 
@@ -104,9 +119,10 @@ Left out: sending campaigns (needs an email provider); testimonials (no real rev
 | Integration | Status |
 |---|---|
 | Airalo | Built and tested against a pretend Airalo. No credentials yet. Not connected |
-| Khalti, eSewa | Designed. No merchant account. Not connected |
+| Khalti, eSewa | Built and tested against pretend ones. No sandbox payment yet. Not connected |
+| Stripe | Built and tested against a pretend one. Nepal is not on its country list |
 | ConnectIPS, Fonepay, bank cards | Specification needed |
-| Stripe, Link, PayPal | Not available to a Nepal merchant, as far as we found |
+| Link, PayPal | Not available to a Nepal merchant, as far as we found |
 | Nepal Rastra Bank rates | Integrated and tested. Local work uses a fixed rate |
 | Email | Built for any SMTP provider. Provider not chosen. Not connected |
 | WhatsApp | Not started |
@@ -119,7 +135,7 @@ Left out: sending campaigns (needs an email provider); testimonials (no real rev
 | Customer site, Operations, CMS | 2, 3, 6 | Built, on the real backend |
 | Backend APIs, database, accounts, pricing, API docs | 3 | Built. Runs with a mock supplier and mock payments |
 | Airalo and supplier layer, delivery, email | 4 | Built. Not yet used with a real Airalo account or email provider |
-| Payment framework | 5 | Built, with mock payments and bank transfer. Gateways designed |
+| Payment framework | 5 | Built, with Khalti, eSewa, Stripe and bank transfer. Not yet used with a real sandbox |
 | Reporting, staff documentation | 6 | Built. Waiting for the trial day |
 | Automated tests | 3 to 7 | Prototype checks and backend tests written |
 | Environment, deployment and staging | 3 to 7 | Not started |

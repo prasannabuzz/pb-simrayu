@@ -23,51 +23,44 @@ Researched on 22 December 2026. "Documented" means we read official provider doc
 1. Launch with **Khalti and eSewa**, plus manual bank transfer as a fallback.
 2. Start talks with **NIC Asia** (wallets) and **Himalayan Bank** (documented as accepting USD) now. Bank approval is likely to be the slowest step.
 3. Add ConnectIPS and Fonepay when their official specifications arrive.
-4. Do not show Stripe, Link or PayPal anywhere, including the footer.
+4. Do not show Link or PayPal anywhere. The Stripe connection is built, but stays off unless a company in a listed country owns the account.
 
-## Gateway contract
+## What is built
 
-```ts
-interface PaymentGateway {
-  readonly code: string;
-  readonly capabilities: { currencies: Currency[]; refund: 'none' | 'full' | 'partial'; webhook: boolean };
+Khalti, eSewa, cards through Stripe, and bank transfer. The code is in `apps/api/src/payments`, and the contract every company follows is in `gateway.ts`. How to switch them on is in [document 11](11-backend.md#payments).
 
-  initiatePayment(p: PaymentRequest): Promise<{ action: Redirect | FormPost | ShowQr; expiresAt: Date }>;
-  handleCallback(input: CallbackInput): Promise<{ merchantReference: string }>; // identifies only, never confirms
-  getTransactionStatus(ref: PaymentRef): Promise<GatewayStatus>;
-  verifyPayment(ref: PaymentRef, expected: Money): Promise<VerifiedPayment>;    // status, amount and currency
-  processRefund?(r: RefundRequest): Promise<RefundResult>;
-  handleWebhook?(rawBody: Buffer, headers: Headers): Promise<GatewayEvent>;
-  reconcileTransaction(ref: PaymentRef): Promise<ReconciliationResult>;
-}
-```
+**Nothing has been tested with a real sandbox yet.** The tests use a stand-in that copies the documented answers.
 
-## Gateway details
+| | eSewa ePay v2 | Khalti KPG-2 | Stripe Checkout |
+|---|---|---|---|
+| Start | Signed form | `POST /epayment/initiate/` | `POST /v1/checkout/sessions` |
+| Confirm | Status address | `POST /epayment/lookup/` | `GET /v1/checkout/sessions/{id}` |
+| Amount | Rupees | **Paisa**, at least Rs 10 | Paisa or cents |
+| Sends us news | No | No | Yes, signed |
+| Page stays open | We allow 30 minutes | What Khalti says, 60 by default | 31 minutes |
+| Refund | By hand, in the portal | Full by itself. Part refunds by hand | Full and part |
+| Fee known | No | Yes | Yes |
+| Paid means | `COMPLETE` | `Completed` | `payment_status` is `paid` |
 
-| | eSewa ePay v2 | Khalti KPG-2 |
-|---|---|---|
-| Start | Signed form post | `POST /epayment/initiate/` |
-| Confirm | Status endpoint | `POST /epayment/lookup/` |
-| Amount | Rupees, by the examples | **Paisa**, minimum Rs 10 |
-| Security | HMAC-SHA256 | Secret key header; no request signature |
-| Webhook | None documented | None documented |
-| Session | 5 minutes after login | 60 minutes by default |
-| Refund API | None found; treat as manual | Full and partial |
-| Success value | `COMPLETE` | `Completed` only |
+### Where the facts come from
 
-Details to get right:
+| Company | Evidence |
+|---|---|
+| Khalti | [Payment](https://docs.khalti.com/khalti-epayment/) and [refund](https://docs.khalti.com/api/refund/) pages, read on 24 December 2026 |
+| Stripe | Official documentation, read on 24 December 2026 |
+| eSewa | **Its developer site refused our connections.** Built from several public integrations that agree. The signature was checked against a published real answer, and the live status address answered as expected |
+| ConnectIPS | Not built. [Its documentation](https://doc.connectips.com/docs/category/3-connectips-gateway) blocked us, and it needs a merchant ID and certificate from NCHL |
 
-- The rupee and paisa difference is a 100-times error if missed. Each adapter converts from one internal unit and has a test for it.
-- eSewa returns amounts such as `"1,000.0"`, with a comma.
-- Khalti returns HTTP 400 when looking up an expired or cancelled payment. That is an answer, not an outage.
-- Khalti's refund page says paisa but shows `50.00`. Confirm in the sandbox before using it.
+### To confirm in the sandboxes
 
-Sources: [eSewa](https://developer.esewa.com.np/pages/Epay), [Khalti payments](https://docs.khalti.com/khalti-epayment/), [Khalti refunds](https://docs.khalti.com/api/refund/)
+- **eSewa:** the form is accepted; a price with paisa works; what the status says after a customer cancels.
+- **Khalti:** whether a part refund is in paisa or rupees. Its page says paisa and shows `50.00`. Until this is known, Finance sends part refunds by hand. A payment made through a bank may need the payer's Khalti number to refund.
+- **Stripe:** whether the account may charge in NPR. We could not read its currency table. **Nepal is not on [Stripe's country list](https://stripe.com/global),** so it needs a company in a listed country. Leave it off until then.
 
 ## Rules
 
 1. **The browser never confirms a payment.** A redirect only prompts the server to ask the gateway.
-2. **Neither launch gateway documents a webhook.** If a customer pays and closes the page, nothing tells us. A worker therefore checks every open payment on a schedule until it is final.
+2. **Khalti and eSewa document no webhook.** If a customer pays and closes the page, nothing tells us. A worker therefore checks every open payment on a schedule until it is final, and twice more after that (2 and 24 hours), in case someone paid late.
 3. Status, amount and currency must all match. A mismatch goes to staff review and is never fulfilled.
 4. Confirming payment and queuing fulfilment happen in one database transaction.
 5. A customer who pays twice gets one eSIM. The second payment is flagged for refund.
@@ -89,4 +82,13 @@ A customer refund and a supplier refund are **separate records**. Airalo may ref
 
 ## Daily reconciliation
 
-Compare gateway settlements with our payments, and our supplier orders with Airalo's. Report four cases: paid but no eSIM, eSIM but no payment, amount mismatch, and unknown transaction.
+Under **Compare statements** in Operations, Finance chooses the company's CSV statement and the days. The page names each payment that:
+
+- has a different amount;
+- is on the statement, but we never recorded the money;
+- is on the statement, but is not ours;
+- is ours, but not on the statement;
+- was paid, but has no eSIM yet;
+- has an eSIM, but no payment.
+
+It changes nothing, and each run is in the audit log. No company's statement format has been seen yet, so staff choose the columns. Comparing supplier orders with Airalo's is not built.

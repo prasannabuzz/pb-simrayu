@@ -36,7 +36,7 @@ export class MockController {
     const p = await this.db.payment.findUnique({ where: { merchantReference: reference } });
     if (!p) throw notFound('Payment');
     const links = CHOICES.map(([label, query]) => `<li><a href="${reference}/choose?${query}">${label}</a></li>`).join('');
-    return html('Test payment', `<p><strong>Test payment. No money moves.</strong></p><h1>${p.currency} ${(p.amountMinor / 100).toLocaleString('en-IN')}</h1><p>Reference ${p.merchantReference}. A real wallet or bank page opens here later. Choose what should happen:</p><ul>${links}</ul>`);
+    return html('Test payment', `<p><strong>Test payment. No money moves.</strong></p><h1>${p.currency} ${(p.amountMinor / 100).toLocaleString('en-IN')}</h1><p>Reference ${p.merchantReference}. Choose what should happen:</p><ul>${links}</ul>`);
   }
   // Links, not a form: this page is on another address than the website, so a form would be refused like any other site's.
   @ApiOperation({ summary: 'The links on the pretend payment page' })

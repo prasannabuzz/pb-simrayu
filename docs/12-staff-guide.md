@@ -41,7 +41,8 @@ You see only the pages your role needs. If something is missing, ask an administ
 - **Two people** are needed for every refund, and for any bank transfer that staff typed in. The system refuses if you try to approve your own.
 - **A receipt picture is not proof.** Approve a transfer only when the money is on the bank statement.
 - **Refunds:** within 30 days and before any data is used, unless we failed to deliver. The page shows these facts for you.
-- **"To be sent by hand":** send the money first, then enter its reference.
+- **"To be sent by hand":** send the money first, then enter its reference. All eSewa refunds and part refunds for Khalti are sent this way.
+- **Compare statements:** download the payment company's statement as CSV and compare it, best once a day. It lists what doesn't match and changes nothing.
 - **Credit from the supplier** is separate from refunding the customer. Suppliers answer by email; record the answer under **Refunds**.
 
 ## Plans, prices and discounts
@@ -96,6 +97,7 @@ Phase 6 is finished when staff get through this without a developer:
 - [ ] Two people sign in and set up two-factor sign-in
 - [ ] Place a test order on the website and find it in Operations
 - [ ] Approve a bank transfer
+- [ ] Compare a statement
 - [ ] Request a refund as one person, approve it as another
 - [ ] Place an order with "Paid, plan is sold out" on the test payment page, then resolve it
 - [ ] Send a message from the contact form, answer it, and reply to the answer

@@ -21,7 +21,13 @@ export function useMethods() {
 export async function startPayment(number: string, method: string): Promise<'left' | 'bank'> {
   const { action } = await api<Started>(`/orders/${number}/payments`, { body: { method }, token: tokenFor(number) });
   if (action.kind === 'bank_transfer') return 'bank';
-  location.assign(action.url);
+  if (action.kind === 'form') {
+    // eSewa takes a signed form instead of a link.
+    const form = Object.assign(document.createElement('form'), { method: 'POST', action: action.url, hidden: true });
+    for (const [name, value] of Object.entries(action.fields)) form.append(Object.assign(document.createElement('input'), { type: 'hidden', name, value }));
+    document.body.append(form);
+    form.submit();
+  } else location.assign(action.url);
   return 'left';
 }
 
