@@ -4,7 +4,7 @@ const LOCAL_KEY = Buffer.from('simrayu-local-development-only!!').toString('base
 const origin = z.url().transform((u) => new URL(u).origin);
 const AIRALO = 'https://partners-api.airalo.com';
 const KHALTI = { sandbox: 'https://dev.khalti.com', production: 'https://khalti.com' };
-const ESEWA = { sandbox: { formBase: 'https://rc-epay.esewa.com.np', statusBase: 'https://rc.esewa.com.np' }, production: { formBase: 'https://epay.esewa.com.np', statusBase: 'https://epay.esewa.com.np' } };
+const ESEWA = { sandbox: { formBase: 'https://rc-epay.esewa.com.np', statusBase: 'https://rc-epay.esewa.com.np' }, production: { formBase: 'https://epay.esewa.com.np', statusBase: 'https://epay.esewa.com.np' } };
 const STRIPE = 'https://api.stripe.com';
 const label = z.enum(['sandbox', 'production']).optional();
 const schema = z.object({
