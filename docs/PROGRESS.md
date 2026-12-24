@@ -70,7 +70,7 @@ Details in documents [5](05-suppliers-and-airalo.md) and [11](11-backend.md).
 - [x] A purchase and top-up work end to end against a pretend Airalo (117 backend tests)
 - [ ] Sandbox credentials received, and `npm run airalo -w @simrayu/api -- check` passes
 - [ ] **A purchase in Airalo's real sandbox works end to end**
-- [ ] Email provider chosen, and a real email received
+- [x] Email provider chosen (Mailjet), and a real email received
 - [ ] Approval from the business
 
 ## Phase 6: Operations and CMS
@@ -127,7 +127,7 @@ Details in documents [6](06-payments.md) and [11](11-backend.md#payments).
 | ConnectIPS, Fonepay, bank cards | Specification needed |
 | Link, PayPal | Not available to a Nepal merchant, as far as we found |
 | Nepal Rastra Bank rates | Integrated and tested. Local work uses a fixed rate |
-| Email | Built for any SMTP provider. Provider not chosen. Not connected |
+| Email | Mailjet connected on the development computer, and a test email received. The domain records (SPF, DKIM) are needed before launch |
 | WhatsApp | Not started |
 
 ## Deliverables (specification section 15)
