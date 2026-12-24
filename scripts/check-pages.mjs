@@ -68,7 +68,15 @@ async function worker() {
     try {
       await page.setViewport({ width: j.w, height: j.w < 500 ? 812 : 900 });
       await page.goto(urls[j.app] + (j.r === '/' ? '' : j.r), { waitUntil: 'networkidle0', timeout: 20000 });
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      // Order numbers are random, and some are wider than others. Measure with the widest one, then put the real ones back.
+      const over = await page.evaluate(() => {
+        const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), was = [];
+        while (texts.nextNode()) { const n = texts.currentNode; if (/SR-[A-Z0-9]{8}/.test(n.data) && !/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) was.push([n, n.data]); }
+        for (const [n, text] of was) n.data = text.replace(/SR-[A-Z0-9]{8}/g, 'SR-WWWWWWWW');
+        const wide = document.documentElement.scrollWidth - innerWidth;
+        for (const [n, text] of was) n.data = text;
+        return wide;
+      });
       if (over > 0) found.push(`scrolls sideways by ${over}px`);
       if (j.app === 'web' && await page.evaluate(() => [...document.querySelectorAll('main > *, main > * > *')].some((e) => e.getBoundingClientRect().right > innerWidth))) found.push('something is wider than the page');
       (await page.$$eval('a[href^="/"]', (a) => a.map((x) => x.getAttribute('href')))).forEach((h) => links.add(new URL(h, urls[j.app]).href));
