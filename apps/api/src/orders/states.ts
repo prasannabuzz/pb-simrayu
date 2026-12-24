@@ -1,5 +1,5 @@
 import { conflict } from '../common/errors.ts';
-import type { Tx } from '../db/db.service.ts';
+import { lockOrder, type Tx } from '../db/db.service.ts';
 import type { DeliveryStatus, FulfilmentStatus, PaymentStatus } from '../generated/prisma/client.ts';
 
 // The three state diagrams in docs/08-user-flows.md. Each entry lists where a status may go next.
@@ -57,9 +57,12 @@ async function change<D extends keyof Status>(tx: Tx, dimension: D, orderId: str
 }
 export const changePayment = (tx: Tx, id: string, to: PaymentStatus, actor: string, detail?: string) => change(tx, 'payment', id, to, actor, detail);
 export const changeFulfilment = (tx: Tx, id: string, to: FulfilmentStatus, actor: string, detail?: string) => change(tx, 'fulfilment', id, to, actor, detail);
-/** Delivery news can arrive late, for example "sent" after the customer already opened the order. Late news is ignored. */
+/**
+ * Delivery news can arrive late, for example "sent" after the customer already opened the order. Late news is ignored.
+ * The order is held first: the customer may open it just as the email is recorded as sent, and an error there would send the email again.
+ */
 export async function changeDelivery(tx: Tx, id: string, to: DeliveryStatus, actor: string, detail?: string): Promise<boolean> {
-  const { deliveryStatus } = await tx.customerOrder.findUniqueOrThrow({ where: { id } });
+  const { deliveryStatus } = await lockOrder(tx, id);
   return DELIVERY[deliveryStatus].includes(to) ? change(tx, 'delivery', id, to, actor, detail) : false;
 }
 
