@@ -6,7 +6,7 @@ import { createFirstAdministrator } from '../identity/first-administrator.ts';
 import { DEFAULT_ROLES, PERMISSIONS } from '../identity/permissions.ts';
 import { testKit } from './kit.ts';
 
-const kit = testKit(10);
+const kit = testKit(13);
 const person = (email: string) => ({ email, name: 'First Person', password: 'a-long-password' });
 /** A new system: nobody can sign in and no roles exist. */
 const empty = async () => { await kit.db.staffUser.deleteMany(); await kit.db.role.deleteMany(); };
