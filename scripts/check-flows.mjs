@@ -1,19 +1,22 @@
 // Clicks through the main journeys like a person would.
 import assert from 'node:assert/strict';
 import { start, watch } from './check-lib.mjs';
+import { siteFlows } from './site-flows.mjs';
 // Name a part to run only that one: site (the website), a to j (the designs in the preview folder), portals (Operations and CMS), or before (their earlier designs). Each part has its own ports, so several can run at the same time.
 const parts = { site: ['web'], a: ['concept-a'], b: ['concept-b'], c: ['concept-c'], d: ['concept-d'], e: ['concept-e'], f: ['concept-f'], g: ['concept-g'], h: ['concept-h'], i: ['concept-i'], j: ['concept-j'], portals: ['ops', 'cms'], before: ['preview-ops', 'preview-cms'] };
 const ports = { 'concept-a': 4201, web: 4213, 'concept-b': 4202, ops: 4203, cms: 4204, 'concept-c': 4205, 'concept-d': 4206, 'concept-e': 4207, 'concept-f': 4208, 'concept-g': 4209, 'concept-h': 4210, 'concept-i': 4211, 'concept-j': 4212, 'preview-ops': 4214, 'preview-cms': 4215 };
 const only = process.argv[2];
 if (only && !parts[only]) throw new Error(`Choose one of: ${Object.keys(parts).join(', ')}`);
 const apps = only ? parts[only] : Object.keys(ports);
-const { urls, browser, stop } = await start(Object.fromEntries(apps.map((a) => [a, ports[a]])));
+const { urls, browser, stop, api } = await start(Object.fromEntries(apps.map((a) => [a, ports[a]])));
 const results = [];
 async function flow(name, app, fn, width = 1280) {
-  const ctx = await browser.createBrowserContext(), page = await ctx.newPage(), errs = [];
-  watch(page, errs); page.setDefaultTimeout(8000);
+  const ctx = await browser.createBrowserContext(), page = await ctx.newPage(), errs = [], allowed = new Set();
+  watch(page, errs, allowed); page.setDefaultTimeout(8000);
   await page.setViewport({ width, height: 900 });
   const t = {
+    /** An error answer this journey causes on purpose. */
+    expect: (status) => allowed.add(status),
     page, go: (p) => page.goto(urls[app] + (p === '/' ? '' : p), { waitUntil: 'networkidle0' }),
     click: async (text, tag = 'button') => { const h = await page.waitForFunction((x, g) => [...document.querySelectorAll(g)].find((e) => (e.textContent.trim() === x || e.getAttribute('aria-label') === x) && e.offsetParent !== null && !e.disabled), {}, text, tag); await h.asElement().evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await h.asElement().click(); },
     fill: async (label, v) => { const h = await page.waitForFunction((l) => [...document.querySelectorAll('label')].find((x) => x.offsetParent !== null && x.querySelector('span')?.textContent === l)?.querySelector('input,textarea,select'), {}, label); await h.asElement().click({ count: 3 }); await h.asElement().type(v); },
@@ -265,8 +268,9 @@ const flowsI = [
   ...usual('J', 'concept-j', checkoutB).filter(([name]) => !name.includes('phone menu') && !name.includes('phone check')), // the phone menu is a tab bar here
 ];
 flows.push(...flowsB, ...flowsC, ...flowsD, ...flowsE, ...flowsF, ...flowsG, ...flowsH, ...flowsI);
-// The website started as a copy of Concept J, so it takes the same journeys. Give it its own list when the two part ways.
-flows.push(...flows.filter((f) => f[1] === 'concept-j').map(([name, , ...rest]) => [name.replace(/^J: /, 'Website: '), 'web', ...rest]));
+// The website looks like Concept J, so it takes the journeys that only look around. Those that buy or sign in use the real API and have their own list.
+const looking = ['search opens the place', 'the trip follows', 'a link to one plan', 'reasons for travel', 'tabs, name filter', 'an answered step', 'phone tab bar', 'menu button appears', 'phone check gives', 'phone check on the front', 'dropdowns work', 'maker, model'];
+if (api) flows.push(...flows.filter((f) => f[1] === 'concept-j' && looking.some((l) => f[0].startsWith(`J: ${l}`))).map(([name, , ...rest]) => [name.replace(/^J: /, 'Website: '), 'web', ...rest]), ...siteFlows(api, { pickJ, webUrl: urls.web }));
 // The earlier portals do the same jobs. What only the new design has is tested after this.
 flows.push(...flows.filter((f) => ['ops', 'cms'].includes(f[1])).map(([name, app, ...rest]) => [`Before, ${name}`, `preview-${app}`, ...rest]));
 flows.push(
@@ -277,7 +281,7 @@ flows.push(
   ['CMS: questions and policies are the website’s own', 'cms', async (t) => { await t.go('/faqs'); assert.equal((await t.page.$$('main ol > li')).length, 6); await t.page.waitForFunction(() => [...document.querySelectorAll('main input')].some((i) => i.value === 'Can I keep my Nepali number?')); await t.page.type('header [role=combobox]', 'cookie'); await t.page.keyboard.press('Enter'); await t.sees('Publishing is switched off'); }],
 );
 flows.splice(0, Infinity, ...flows.filter((f) => apps.includes(f[1])));
-try { const q = [...flows]; await Promise.all(Array.from({ length: 5 }, async () => { for (let f; (f = q.shift()); ) await flow(...f); })); } finally { await stop(); }
+try { const q = [...flows]; await Promise.all(Array.from({ length: 8 }, async () => { for (let f; (f = q.shift()); ) await flow(...f); })); } finally { await stop(); }
 for (const [ok, n] of results) console.log(ok ? 'pass' : 'FAIL', n);
 const bad = results.filter((r) => !r[0]).length;
 console.log(`\n${results.length - bad} of ${flows.length} journeys pass`);

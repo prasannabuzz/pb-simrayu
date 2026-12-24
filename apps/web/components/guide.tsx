@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { destinationBySlug, lengths, planTitle, plansFor, suggest, uses, type Plan, type UseId } from '@simrayu/mock-data';
+import { lengths, longest, planTitle, suggest, uses, type Plan, type UseId } from '@/lib/plans';
 import { Word, usePlaceOptions } from './dropdown';
 import { ButtonLink, Leaf, cx } from './kit';
 import { useStore } from '@/lib/store';
@@ -9,7 +9,8 @@ interface Trip { slug: string; days: number; use: UseId }
 const Ctx = createContext<{ trip: Trip; setTrip: (t: Partial<Trip>) => void } | null>(null);
 /** Remembers the trip while the customer moves between pages. */
 export function TripProvider({ children }: { children: ReactNode }) {
-  const [trip, set] = useState<Trip>({ slug: 'thailand', days: 7, use: 'light' });
+  const { first } = useStore();
+  const [trip, set] = useState<Trip>({ slug: first, days: 7, use: 'light' });
   return <Ctx.Provider value={{ trip, setTrip: (t) => set((x) => ({ ...x, ...t })) }}>{children}</Ctx.Provider>;
 }
 export const useTrip = () => { const v = useContext(Ctx); if (!v) throw new Error('TripProvider is missing'); return v; };
@@ -25,9 +26,9 @@ export function PlaceWord() {
 }
 
 /** The logo's rising bars as the size picker: taller means more data. */
-export function SizeBars({ slug, value, onPick, suggested }: { slug: string; value: string; onPick: (id: string) => void; suggested: string }) {
+export function SizeBars({ slug, plans: all, value, onPick, suggested }: { slug: string; plans: Plan[]; value: string; onPick: (id: string) => void; suggested: string }) {
   const { money, currency } = useStore();
-  const all = plansFor(slug), bars = all.filter((p) => p.voiceMin === null), calls = all.find((p) => p.voiceMin !== null);
+  const bars = all.filter((p) => p.voiceMin === null), calls = all.find((p) => p.voiceMin !== null);
   const say = (p: Plan) => `${planTitle(p)} for ${p.days} days${p.voiceMin ? ' with calls' : ''}, ${money(p.price)}${p.id === suggested ? ', our pick' : ''}`;
   return (
     <fieldset className="min-w-0">
@@ -50,44 +51,45 @@ export function SizeBars({ slug, value, onPick, suggested }: { slug: string; val
         })}
       </div>
       <p className="mt-3 text-sm text-muted lg:hidden">Prices in {currency}. <span className="sm:hidden">∞ means unlimited.</span></p>
-      {calls && <label className={cx('mt-5 flex cursor-pointer items-center gap-3 rounded-card p-3.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-emerald', calls.id === value ? 'bg-mint' : 'bg-mist hover:bg-mint')}><input type="radio" name={`size-${slug}`} className="size-5 shrink-0 accent-forest" checked={calls.id === value} onChange={() => onPick(calls.id)} aria-label={say(calls)} /><span aria-hidden className="flex flex-1 flex-wrap justify-between gap-x-4"><span>Need calls too? {planTitle(calls)}, {calls.days} days, {calls.voiceMin} minutes and {calls.sms} texts</span><strong className="tnum text-pine">{money(calls.price)}</strong></span></label>}
+      {calls && <label className={cx('mt-5 flex cursor-pointer items-center gap-3 rounded-card p-3.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-emerald', calls.id === value ? 'bg-mint' : 'bg-mist hover:bg-mint')}><input type="radio" name={`size-${slug}`} className="size-5 shrink-0 accent-forest" checked={calls.id === value} onChange={() => onPick(calls.id)} aria-label={say(calls)} /><span aria-hidden className="flex flex-1 flex-wrap justify-between gap-x-4"><span>Need calls too? {planTitle(calls)}, {calls.days} days, {calls.voiceMin} minutes{calls.sms ? ` and ${calls.sms} texts` : ''}</span><strong className="tnum text-pine">{money(calls.price)}</strong></span></label>}
     </fieldset>
   );
 }
 
 /** Says plainly how the chosen plan compares with the trip. */
-export function verdict(p: Plan, trip: Trip, needGb: number, short: 'data' | 'days' | null) {
+export function verdict(p: Plan, plans: Plan[], trip: Trip, needGb: number, short: 'data' | 'days' | null) {
   const what = uses.find((u) => u.id === trip.use)!.label, span = trip.days > 30 ? 'A month' : lengthText(trip.days).replace(/^./, (c) => c.toUpperCase());
   const est = `${span} of ${what} takes about ${needGb} GB, by our estimate.`;
-  const longest = Math.max(...plansFor(p.destination).map((x) => x.days));
-  if (p.days < Math.min(trip.days, longest)) return `This plan ends after ${p.days} days, before your trip does.`;
-  if (trip.days > longest) return `${est} Plans last up to ${longest} days, so you’d need another one after that.`;
+  const max = longest(plans);
+  if (p.days < Math.min(trip.days, max)) return `This plan ends after ${p.days} days, before your trip does.`;
+  if (trip.days > max) return `${est} Plans last up to ${max} days, so you’d need another one after that.`;
   if (p.dataGb !== null && p.dataGb < needGb) return short === 'data' ? `${est} No plan this long is that big, so save video for Wi-Fi.` : `${est} This plan is smaller than that.`;
   return p.dataGb === null ? `${est} This plan has no data limit, but speed can drop after heavy use.` : `${est} This plan covers it.`;
 }
-export function useSuggestion(slug: string) {
+/** Needs at least one plan. */
+export function useSuggestion(slug: string, plans: Plan[]) {
   const { trip } = useTrip();
-  const s = suggest(slug, trip.days, trip.use);
+  const s = suggest(plans, trip.days, trip.use);
   const key = `${slug}/${trip.days}/${trip.use}`;
   const [picked, setPicked] = useState<{ key: string; id: string } | null>(null);
   // A change to the trip brings back our suggestion.
   const id = picked?.key === key ? picked.id : s.plan.id;
-  const plan = plansFor(slug).find((p) => p.id === id)!;
-  return { plan, suggested: s.plan.id, pick: (x: string) => setPicked({ key, id: x }), why: verdict(plan, { ...trip, slug }, s.needGb, s.short), isPick: id === s.plan.id };
+  const plan = plans.find((p) => p.id === id) ?? s.plan;
+  return { plan, suggested: s.plan.id, pick: (x: string) => setPicked({ key, id: x }), why: verdict(plan, plans, { ...trip, slug }, s.needGb, s.short), isPick: plan.id === s.plan.id };
 }
 /** The trip planner: bars on one side, the chosen plan on the other. On a phone the price and Buy button stay in view while you compare sizes. */
-export function Planner({ slug, plan, why, suggested, onPick }: { slug: string; plan: Plan; why: string; suggested: string; onPick: (id: string) => void }) {
+export function Planner({ slug, plans, plan, why, suggested, onPick }: { slug: string; plans: Plan[]; plan: Plan; why: string; suggested: string; onPick: (id: string) => void }) {
   const { money, currency } = useStore();
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[1.35fr_1fr] xl:gap-10">
-      <SizeBars slug={slug} value={plan.id} suggested={suggested} onPick={onPick} />
+      <SizeBars slug={slug} plans={plans} value={plan.id} suggested={suggested} onPick={onPick} />
       <div className="contents xl:flex xl:flex-col">
         <div aria-live="polite" className="on-dark mt-8 flex-1 rounded-t-card bg-pine p-4 pt-5 text-white sm:p-8 sm:pb-5 xl:mt-0">
           <p className="font-semibold text-lime">{plan.id === suggested ? 'Our pick for this trip' : 'Your choice'}</p>
           <h2 className="mt-2 text-4xl leading-none sm:text-5xl">{planTitle(plan)}{plan.voiceMin && ' + calls'}</h2>
-          <p className="mt-2 text-xl text-mint">for {plan.days} days in {destinationBySlug(slug)!.name}</p>
+          <p className="mt-2 text-xl text-mint">for {plan.days} days in {plan.place.name}</p>
           <p className="mt-5 max-w-md">{why}</p>
-          <p className="mt-4 text-sm text-mint">Tax and fees included.{currency === 'USD' && ' Khalti, eSewa and bank transfer charge in NPR.'}</p>
+          <p className="mt-4 text-sm text-mint">Tax and fees included.{currency === 'USD' && ' You pay in NPR.'}</p>
         </div>
         <div className="on-dark sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-3 rounded-b-card bg-pine px-4 pt-3 pb-4 text-white sm:px-8 md:bottom-0 xl:static xl:pb-8">
           <p className="min-w-0 leading-tight"><span className="block truncate text-[13px] text-mint max-sm:tracking-tight sm:text-sm xl:hidden">{planTitle(plan)}, {plan.days} days</span><strong className="tnum font-display text-xl font-extrabold whitespace-nowrap sm:text-4xl">{money(plan.price)}</strong></p>

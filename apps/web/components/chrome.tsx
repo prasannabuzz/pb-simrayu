@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { CircleHelp, MapPin, Menu, Smartphone, Sparkles, X } from 'lucide-react';
-import type { Destination } from '@simrayu/mock-data';
+import type { Place } from '@/lib/plans';
 import { PlaceSearch } from './bits';
-import { Button, ButtonLink, Logo, Mark, cx } from './kit';
+import { Button, ButtonLink, Logo, Mark, cx, useToast } from './kit';
 import { Shapes } from './scene';
 import { policies } from '@/lib/content';
+import { messageOf } from '@/lib/api';
 import { useStore } from '@/lib/store';
 
 export const wrap = 'mx-auto max-w-[1200px] px-4 sm:px-8';
@@ -16,26 +17,26 @@ export function Currency({ className }: { className?: string }) {
   return <div role="group" aria-label="Currency" className={cx('flex rounded-full bg-mint p-1', className)}>{(['NPR', 'USD'] as const).map((c) => <button key={c} type="button" aria-pressed={currency === c} onClick={() => setCurrency(c)} className={cx('min-h-9 rounded-full px-3 text-sm font-semibold', currency === c ? 'bg-pine text-white' : 'text-pine hover:bg-white')}>{c}</button>)}</div>;
 }
 function useNav() {
-  const path = usePathname(), { signedIn } = useStore();
+  const path = usePathname(), signedIn = !!useStore().customer;
   return { signedIn, at: (...starts: string[]) => starts.some((s) => path === s || (s !== '/' && path.startsWith(s + '/'))) };
 }
 /** Logo, search and account stay in view. Once the menu links scroll away, a Menu button joins them and opens the same links in a side panel.
  *  On a phone the search row stays, with the leaf and the Menu button beside it. Tablets have no link row, so they always show the button. So do phones under 360 px, where "Sign in" or "Sign out" only fits inside the panel. */
 export function Header() {
-  const router = useRouter(), { signedIn, at } = useNav(), { ready, setSignedIn } = useStore();
+  const router = useRouter(), { signedIn, at } = useNav(), { ready, signOut: endSession, testInbox } = useStore(), toast = useToast();
   const menu = useRef<HTMLDialogElement>(null), [away, setAway] = useState(false), close = () => menu.current?.close();
   useEffect(() => { const f = () => setAway(scrollY > 84); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
-  const signOut = () => { close(); setSignedIn(false); router.push('/'); };
+  const signOut = async () => { close(); try { await endSession(); router.push('/'); } catch (e) { toast(messageOf(e)); } };
   const links = [['/', 'Find a plan'], ['/destinations', 'Destinations'], ['/devices', 'Phone check'], ['/help', 'Help'], signedIn ? ['/account', 'My eSIMs'] : ['/track', 'Find my order']];
   const isOn = (h: string) => (h === '/destinations' ? at('/destinations', '/plans', '/compare') : at(h));
   const menuButton = (cls?: string) => <button type="button" aria-haspopup="dialog" aria-label="Open the menu" onClick={() => menu.current?.showModal()} className={cx('flex min-h-11 shrink-0 items-center gap-2 rounded-full px-2.5 font-semibold text-pine hover:bg-mint', cls)}><span className="max-sm:sr-only">Menu</span><Menu aria-hidden /></button>;
   return (
     <>
-      <aside aria-label="Prototype notice" className="flex min-h-10 items-center justify-center bg-lime px-4 py-1 text-center text-[13px] font-semibold text-pine">Prototype with sample data. Nothing is sold.</aside>
+      <aside aria-label="Test notice" className="flex flex-wrap gap-x-3 min-h-10 items-center justify-center bg-lime px-4 py-1 text-center text-[13px] font-semibold text-pine">Test version. Nothing is sold and no money moves.{testInbox && <a href={testInbox} target="_blank" rel="noreferrer" className="underline underline-offset-2">Test inbox</a>}</aside>
       <header className="sticky -top-14 z-40 bg-mist max-lg:shadow-soft lg:top-0 lg:border-b lg:border-pine/15">
         <div className={cx(wrap, 'flex flex-wrap items-center gap-x-3 pb-2.5 lg:h-19 lg:flex-nowrap lg:gap-x-4 lg:pb-0', signedIn && 'max-sm:gap-x-2')}>
           <div className="mr-auto flex h-16 shrink-0 items-center"><Link href="/" aria-label="SIMrayu home"><Logo width={140} /></Link></div>
-          <div className="flex w-full items-center gap-2 max-lg:order-last lg:mx-4 lg:max-w-[480px]">{away && <Link href="/" aria-label="SIMrayu, back to the front page" className="grid size-11 shrink-0 place-items-center lg:hidden"><Mark size={34} /></Link>}<div className="min-w-0 flex-1"><PlaceSearch compact onPick={(d: Destination) => router.push(`/destinations/${d.slug}`)} /></div>{menuButton(cx('-mr-1.5 lg:hidden', !away && 'min-[360px]:max-md:hidden'))}</div>
+          <div className="flex w-full items-center gap-2 max-lg:order-last lg:mx-4 lg:max-w-[480px]">{away && <Link href="/" aria-label="SIMrayu, back to the front page" className="grid size-11 shrink-0 place-items-center lg:hidden"><Mark size={34} /></Link>}<div className="min-w-0 flex-1"><PlaceSearch compact onPick={(d: Place) => router.push(`/destinations/${d.slug}`)} /></div>{menuButton(cx('-mr-1.5 lg:hidden', !away && 'min-[360px]:max-md:hidden'))}</div>
           <Currency className={cx('max-[374px]:[&>button]:px-2.5 lg:ml-auto', away && 'lg:max-xl:hidden')} />
           {ready && (signedIn ? <><button type="button" onClick={signOut} className="inline-flex min-h-11 items-center font-semibold whitespace-nowrap text-forest underline-offset-4 hover:underline max-[359px]:hidden sm:px-1">Sign out</button><ButtonLink href="/account" className="whitespace-nowrap max-lg:hidden">My eSIMs</ButtonLink></> : <><Link href="/sign-in" className="inline-flex min-h-11 items-center px-1 max-[359px]:hidden font-semibold whitespace-nowrap text-forest underline-offset-4 hover:underline">Sign in</Link><ButtonLink href="/sign-in?new=1" className="whitespace-nowrap max-lg:hidden">Sign up</ButtonLink></>)}
           {away && menuButton('-mr-2.5 max-lg:hidden')}
@@ -66,7 +67,7 @@ export function TabBar() {
 }
 export const Backdrop = ({ children }: { children: React.ReactNode }) => <div className="relative isolate"><Shapes />{children}</div>;
 export function Footer() {
-  const { signedIn } = useStore();
+  const signedIn = !!useStore().customer;
   const groups: [string, [string, string][]][] = [['Shop', [['/destinations', 'All destinations'], ['/compare', 'All sizes'], ['/devices', 'Phone check']]], ['Help', [['/help', 'Help centre'], ['/help/install', 'Install guide'], ['/track', 'Find my order'], ['/contact', 'Contact us']]], ['SIMrayu', [['/about', 'About'], ['/blog', 'Travel notes'], [signedIn ? '/account' : '/sign-in', signedIn ? 'My eSIMs' : 'Sign in']]], ['Policies', Object.entries(policies).map(([k, p]) => [`/policies/${k}`, p.title])]];
   return (
     <footer className="on-dark mt-20 rounded-t-[36px] bg-pine text-white sm:mt-24 sm:rounded-t-[56px]"><div className={cx(wrap, 'pt-14 pb-24 md:pb-10')}>

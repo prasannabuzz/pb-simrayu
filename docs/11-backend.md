@@ -15,7 +15,8 @@ npm run dev:api      # API and worker, http://localhost:4000
 
 - API documentation: http://localhost:4000/docs (local only). The same description is saved in `apps/api/openapi.json`; refresh it with `npm run docs -w @simrayu/api`.
 - Demo staff accounts and their password are in `apps/api/src/seed-data.ts`. They are created only when `APP_ENV` is `local` or `test`.
-- Emails are not sent. Read them at `/v1/mock/mail`.
+- To use the website with it, also run `npm run dev:web` and open http://localhost:3000.
+- Emails are not sent. Read them in the test inbox: http://localhost:4000/v1/mock/inbox, also linked at the top of the website.
 - Settings are listed in `apps/api/.env.example`. Local work needs none of them.
 
 ## Test it
@@ -42,6 +43,26 @@ This takes about 15 seconds. It uses its own `simrayu_test_*` databases, never t
 
 Also tested: timeouts where the eSIM was or was not made, a worker that stops half way, paying twice, wrong amounts, late money, access to other people's orders, staff roles, and shutdown while a job is running.
 
+## The website
+
+`apps/web` takes places, plans, prices, phones, orders and accounts from this API. It holds no sample data.
+
+- **Pages load their plans on the server** and keep them for a minute. Quotes, orders and sign-in go from the browser straight to the API.
+- **The price charged always comes from a quote.** The website never works out a price.
+- **Guests:** the browser that placed an order can open it for a day. After that they use "Find my order": an emailed link shows progress, and a 6-digit code shows the QR code for 30 minutes.
+- **Paying:** the only ways to pay are a test payment and a test bank transfer. Khalti and eSewa appear by themselves once their connections exist.
+- **If the API is down,** help and policy pages still open.
+- **Settings:** `apps/web/.env.example`. The website must run on the address in the API's `WEB_ORIGIN`.
+
+Check it in a browser, after `npm run build`:
+
+```bash
+npm run check:flows -- site
+npm run check:pages -- web
+```
+
+Each check starts its own API and worker with its own `simrayu_check_*` database, and removes it afterwards.
+
 ## Rules to keep
 
 1. **An order that might exist at the supplier is never sent again.** After a timeout the worker only searches. Ordering again needs a person to confirm that no order exists.
@@ -55,7 +76,9 @@ Also tested: timeouts where the eSIM was or was not made, a worker that stops ha
 
 | Missing | Planned |
 |---|---|
-| The website, Operations and CMS still show sample data. They do not call this API yet | Phase 6 for Operations and CMS; the website has no date in the roadmap |
+| Operations and CMS still show sample data. They do not call this API yet | Phase 6 |
+| The website's help, blog and policy text is in the code (`packages/storefront/src/content.ts`), not the CMS | Phase 6 |
+| The website's contact form. It sends nothing, and says so | With support tickets |
 | Airalo | Phase 4 |
 | Real email | Phase 4. Provider not chosen |
 | Khalti and eSewa | Phase 5 |

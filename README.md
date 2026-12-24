@@ -2,7 +2,7 @@
 
 A multi-supplier eSIM marketplace from Nepal: customer website, Operations portal and CMS on one backend.
 
-**Status:** Phase 1 (architecture) is approved. The Phase 2 prototype is built with sample data. The Phase 3 backend is built and tested with a mock supplier and mock payments; the three sites do not use it yet. The website is built from design Concept J: run `npm run dev:web` and open http://localhost:3000. Operations and the CMS share its look. All ten designs, and the earlier Operations and CMS, are in the `preview` folder: run `npm run preview` and open http://localhost:3003. To run the backend, see [document 11](docs/11-backend.md). No real supplier or payment is connected.
+**Status:** Phase 1 (architecture) is approved. The Phase 2 prototype is built with sample data. The Phase 3 backend is built and tested with a mock supplier and mock payments, and the website uses it. Operations and the CMS still show sample data. The website is built from design Concept J and needs the backend running: see [document 11](docs/11-backend.md), then run `npm run dev:web` and open http://localhost:3000. Operations and the CMS share its look. All ten designs, and the earlier Operations and CMS, are in the `preview` folder: run `npm run preview` and open http://localhost:3003. No real supplier or payment is connected.
 
 | Document | Contents |
 |---|---|

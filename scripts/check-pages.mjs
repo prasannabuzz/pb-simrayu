@@ -15,25 +15,35 @@ const routes = {
   'concept-a': site,
   ...Object.fromEntries([...'bcdefghi'].map((c) => [`concept-${c}`, [...site, ...extra]])),
   'concept-j': [...site, ...extra, ...forms],
-  web: [...site, ...extra, ...forms],
+  web: [...site, ...extra, ...forms].filter((r) => !/SR-DEMO|expired/.test(r)), // Real orders are added below.
   ops, cms, 'preview-ops': ops, 'preview-cms': cms,
 };
 mkdirSync(new URL('../.checks', import.meta.url), { recursive: true });
 const only = process.argv.slice(2), web = ['web', 'ops', 'cms'];
 // Named apps start alone, so parts can run at the same time. The apps in the preview folder link to each other, so they start together.
 const need = only.some((a) => !web.includes(a)) ? [...only, ...Object.keys(all).filter((a) => !web.includes(a))] : only;
-const { urls, browser, stop } = await start(only.length ? Object.fromEntries(Object.entries(all).filter(([a]) => need.includes(a))) : all);
+const { urls, browser, stop, api } = await start(only.length ? Object.fromEntries(Object.entries(all).filter(([a]) => need.includes(a))) : all);
 const jobs = Object.entries(routes).filter(([app]) => !only.length || only.includes(app)).flatMap(([app, list]) => list.flatMap((r) => [375, 1440].map((w) => ({ app, r, w }))));
+let keys = {};
+if (api && (!only.length || only.includes('web'))) {
+  const o = await api.buy('india-5gb-30d', 'someone.with.a.very.long.address.indeed@example.com'), { packages } = await api.send('/destinations/india'), q = { packageSlug: packages[0].slug };
+  const quote = await api.send('/quotes', { body: q }), open = await api.send('/orders', { key: crypto.randomUUID(), body: { quoteId: quote.id, name: 'Test Person', email: 'test@example.com', phone: '9800000000', phoneSupportsEsim: true, acceptsTerms: true } });
+  const esim = (await api.send(`/orders/${o.number}`, { token: o.token })).esims[0].id, [top] = await api.send(`/orders/${o.number}/esims/${esim}/top-ups`, { token: o.token });
+  keys = { [o.number]: o.token, [open.number]: open.accessToken };
+  for (const r of [`/orders/${o.number}`, `/orders/${o.number}/top-up`, `/checkout/${top.slug}?topup=${o.number}`, `/orders/${open.number}`, `/pay/${open.number}`]) jobs.push(...[375, 1440].map((w) => ({ app: 'web', r, w })));
+}
 const total = jobs.length, problems = [], links = new Set();
 async function worker() {
   for (let j; (j = jobs.shift()); ) {
     const page = await browser.newPage(), found = [];
-    watch(page, found);
+    watch(page, found, new Set(j.app === 'web' && j.r === '/pay/none' ? [404] : []));
+    if (j.app === 'web') await page.evaluateOnNewDocument((k) => localStorage.setItem('simrayu-orders', k), JSON.stringify(keys));
     try {
       await page.setViewport({ width: j.w, height: j.w < 500 ? 812 : 900 });
       await page.goto(urls[j.app] + (j.r === '/' ? '' : j.r), { waitUntil: 'networkidle0', timeout: 20000 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0) found.push(`scrolls sideways by ${over}px`);
+      if (j.app === 'web' && await page.evaluate(() => [...document.querySelectorAll('main > *, main > * > *')].some((e) => e.getBoundingClientRect().right > innerWidth))) found.push('something is wider than the page');
       (await page.$$eval('a[href^="/"]', (a) => a.map((x) => x.getAttribute('href')))).forEach((h) => links.add(new URL(h, urls[j.app]).href));
       await page.evaluate(axe);
       const bad = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => `${n.target} ${n.any[0]?.message ?? ''}`).join(' | ')} (${v.nodes.length})`));
