@@ -37,6 +37,9 @@ export interface Settings { pricing: { minMarginPercent: string; fxBufferPercent
 export interface Preview { checked: number; changed: number; lifted: number; items: { id: string; title: string; days: number; nowMinor: number; nprMinor: number; usdMinor: number; marginPercent: number; lifted: boolean }[] }
 export interface Coupon { id: string; code: string; percent: string; active: boolean; startsAt: string; endsAt: string; maxUses: number | null; perEmail: number; destinations: string[]; _count: { redemptions: number } }
 export interface FriendSettings { on: boolean; friendPercent: number; rewardPercent: number; holdDays: number; maxPerYear: number; validDays: number }
+type Named = { id: string; number: string; name: string };
+interface Found { order: Named; number: string; status: string; oursMinor: number | null; currency: string; at: string }
+export interface Comparison { matched: number; matchedMinor: number; skipped: number; problems: number; amounts: (Found & { theirsMinor: number })[]; unrecorded: (Found & { theirsMinor: number })[]; unknown: { number: string; amountMinor: number }[]; missing: Found[]; paidNoEsim: Named[]; esimNoPayment: Named[] }
 export interface Friends { settings: FriendSettings; codes: number; friends: number; given: number; used: number; discounts: { currency: string; amountMinor: number }[] }
 export interface FriendCode { id: string; code: string; active: boolean; since: string; name: string; email?: string; friends: number; rewards: number }
 export interface GroupRules { minOrders?: number; maxOrders?: number; places?: string[]; boughtWithinDays?: number; quietForDays?: number; joinedWithinDays?: number }
@@ -58,7 +61,7 @@ const TONE: Record<string, Tone> = {
   review: 'bad', unknown: 'warn', failed: 'bad', send_failed: 'bad', held: 'bad', refund_pending: 'warn', duplicate: 'warn', declined: 'bad', refused: 'bad', rejected: 'bad', not_found: 'neutral',
 };
 export const tone = (s: string): Tone => TONE[s] ?? 'neutral';
-const METHODS: Record<string, string> = { mock: 'Test payment', bank_transfer: 'Bank transfer', khalti: 'Khalti', esewa: 'eSewa' };
+const METHODS: Record<string, string> = { mock: 'Test payment', bank_transfer: 'Bank transfer', khalti: 'Khalti', esewa: 'eSewa', stripe: 'Card (Stripe)' };
 export const method = (code: string | null) => (code ? METHODS[code] ?? code : 'None yet');
 export const methodOptions = Object.entries(METHODS).map(([value, label]) => ({ value, label }));
 export const options = (list: readonly string[], say: (s: string) => string) => list.map((value) => ({ value, label: say(value) }));

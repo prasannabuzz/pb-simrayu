@@ -5,6 +5,8 @@ import type { OutboxJob, Prisma } from '../generated/prisma/client.ts';
 
 export interface JobTypes {
   'payment.check': { paymentId: string };
+  'payment.late': { paymentId: string };
+  'payment.webhook': { eventId: string };
   'order.expire': { orderId: string };
   'fulfil': { itemId: string; tries: number };
   'supplier.search': { supplierOrderId: string };

@@ -11,6 +11,7 @@ import { Fulfilment } from '../fulfilment/fulfilment.service.ts';
 import { Orders } from '../orders/orders.service.ts';
 import { orderLabel } from '../orders/states.ts';
 import { Payments } from '../payments/payments.service.ts';
+import { Reconciliation } from '../payments/reconciliation.service.ts';
 import { Refunds } from '../payments/refunds.service.ts';
 import { SupplierAccounts } from '../suppliers/accounts.service.ts';
 import { REFUND_REASONS } from '../suppliers/adapter.ts';
@@ -27,6 +28,8 @@ const decideTransfer = z.discriminatedUnion('approve', [
   z.object({ approve: z.literal(false), reason: text(500, 'Give a reason') }),
 ]);
 const review = z.object({ decision: z.enum(['accept', 'refund', 'close']), note: text(500, 'Give a reason') });
+const isoDay = z.iso.date('Choose a date');
+const statement = z.object({ method: text(40), from: isoDay, to: isoDay, rows: z.array(z.tuple([z.string().trim().min(1).max(120), z.string().trim().max(30)])).max(2000, 'Use a shorter time, with at most 2,000 rows').describe('For each payment: the number, then the amount in rupees or dollars, as the statement shows them') }).refine((b) => b.from <= b.to, { path: ['to'], message: 'The end is before the start' });
 const askRefund = z.object({ amountMinor: z.number().int().positive().optional().describe('Leave out for the whole amount'), reason: text(500, 'Give a reason') });
 const decideRefund = z.object({ approve: z.boolean(), note: text(500, 'Give a reason') });
 const sent = z.object({ reference: text(100, 'Enter the reference of the refund you sent') });
@@ -43,7 +46,7 @@ const attention: Prisma.CustomerOrderWhereInput = { OR: [{ paymentStatus: 'revie
 @ApiTags('Operations: orders and money')
 @Controller('ops')
 export class OpsOrdersController {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Fulfilment) private readonly fulfilment: Fulfilment, @Inject(Payments) private readonly payments: Payments, @Inject(Refunds) private readonly refunds: Refunds, @Inject(Audit) private readonly audit: Audit, @Inject(Orders) private readonly orders: Orders, @Inject(SupplierAccounts) private readonly accounts: SupplierAccounts) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Fulfilment) private readonly fulfilment: Fulfilment, @Inject(Payments) private readonly payments: Payments, @Inject(Refunds) private readonly refunds: Refunds, @Inject(Audit) private readonly audit: Audit, @Inject(Orders) private readonly orders: Orders, @Inject(SupplierAccounts) private readonly accounts: SupplierAccounts, @Inject(Reconciliation) private readonly reconciliation: Reconciliation) {}
 
   @Staff('orders.view') @Get('orders')
   async list(@ZQuery(list) q: z.infer<typeof list>) {
@@ -99,6 +102,8 @@ export class OpsOrdersController {
   @ApiOperation({ summary: 'Approve or reject a transfer after checking the bank statement' })
   @Staff('finance.edit') @HttpCode(204) @Post('payments/:id/bank-transfer') async decideTransfer(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(decideTransfer) b: z.infer<typeof decideTransfer>) { await this.payments.decideTransfer(by, id, b); }
   @Staff('finance.edit') @HttpCode(204) @Post('payments/:id/review') async review(@Id() id: string, @CurrentStaff() by: StaffMember, @ZBody(review) b: z.infer<typeof review>) { await this.payments.decideReview(by, id, b); }
+  @ApiOperation({ summary: 'Compare a payment company’s statement with our payments. Dates are in Nepal time. Changes nothing' })
+  @Staff('finance.view') @HttpCode(200) @Post('reconciliation') reconcile(@CurrentStaff() by: StaffMember, @ZBody(statement) b: z.infer<typeof statement>) { return this.reconciliation.compare(by, b); }
 
   // ── Refunds ──
   @Staff('refunds.view') @Get('refunds')

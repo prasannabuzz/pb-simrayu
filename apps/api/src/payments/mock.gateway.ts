@@ -19,7 +19,6 @@ export class MockGateway implements PaymentGateway {
     await this.write(p.merchantReference, { status: { state: 'pending' } });
     return { action: { kind: 'redirect' as const, url: `${this.payPage}/${p.merchantReference}` }, gatewayReference: `MOCKPAY-${p.merchantReference}`, expiresAt: new Date(Date.now() + 60 * 60_000) };
   }
-  identify(query: Record<string, string>) { return query.reference ?? null; }
   async verify(p: PaymentRef): Promise<GatewayStatus> {
     const s = (await this.read(p.merchantReference))?.status ?? { state: 'failed' };
     if (s.state === 'down') throw new Error('The mock gateway is down');

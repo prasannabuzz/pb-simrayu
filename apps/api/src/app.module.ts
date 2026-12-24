@@ -31,7 +31,10 @@ import { OrdersController } from './orders/orders.controller.ts';
 import { Orders } from './orders/orders.service.ts';
 import { Quotes } from './orders/quotes.service.ts';
 import { GATEWAYS } from './payments/gateway.ts';
+import { connected } from './payments/connected.ts';
 import { MockGateway } from './payments/mock.gateway.ts';
+import { Reconciliation } from './payments/reconciliation.service.ts';
+import { PaymentWebhooksController } from './payments/webhooks.controller.ts';
 import { Payments } from './payments/payments.service.ts';
 import { Refunds } from './payments/refunds.service.ts';
 import { Settings } from './platform-settings.ts';
@@ -45,18 +48,18 @@ import { WebhooksController } from './suppliers/webhooks.controller.ts';
 
 @Module({})
 export class AppModule {
-  /** Pretend suppliers, gateways and controls are only created in local development. Airalo and real email join when their settings exist. Phase 5 adds the real gateways. */
+  /** Pretend suppliers, gateways and controls are only created in local development. Airalo, real email and each payment company join when their settings exist. */
   static with(config: Config): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, CatalogueController, CustomersController, OrdersController, ContentController, StaffController, OpsOrdersController, OpsCatalogueController, ReportsController, OpsMarketingController, FriendsController, OpsSupportController, SupportController, CmsController, WebhooksController, ...(config.local ? [MockController] : [])],
+      controllers: [HealthController, CatalogueController, CustomersController, OrdersController, ContentController, StaffController, OpsOrdersController, OpsCatalogueController, ReportsController, OpsMarketingController, FriendsController, OpsSupportController, SupportController, CmsController, WebhooksController, PaymentWebhooksController, ...(config.local ? [MockController] : [])],
       providers: [
         { provide: CONFIG, useValue: config }, Db, Settings, RateLimiter, Sessions, Tokens, Audit, Jobs, JobRunner, Notify, MockMailer,
         { provide: Mailer, inject: [MockMailer], useFactory: (inbox: MockMailer) => (config.email ? new SmtpMailer(config.email, inbox) : inbox) },
         { provide: ADAPTERS, inject: [Db, RateLimiter], useFactory: (db: Db, limiter: RateLimiter) => [...(config.local ? [new MockSupplier(db)] : []), ...(config.airalo ? [new AiraloSupplier(config.airalo, new SharedToken(limiter, config.encryptionKey, config.airalo))] : [])] }, Suppliers,
         { provide: MOCK_GATEWAY, inject: [Db], useFactory: (db: Db) => new MockGateway(db, `http://localhost:${config.port}/v1/mock/pay`) },
-        { provide: GATEWAYS, inject: [MOCK_GATEWAY], useFactory: (g: MockGateway) => (config.local ? [g] : []) },
-        Catalogue, CatalogueSync, Pricing, Quotes, OrderAccessService, Orders, Referrals, Payments, Refunds, Fulfilment, SupplierAccounts,
+        { provide: GATEWAYS, inject: [MOCK_GATEWAY], useFactory: (g: MockGateway) => [...(config.local ? [g] : []), ...connected(config)] },
+        Catalogue, CatalogueSync, Pricing, Quotes, OrderAccessService, Orders, Referrals, Payments, Refunds, Reconciliation, Fulfilment, SupplierAccounts,
         { provide: APP_FILTER, useClass: ErrorFilter }, { provide: APP_GUARD, useClass: RateLimitGuard }, { provide: APP_GUARD, useClass: AuthGuard },
       ],
     };

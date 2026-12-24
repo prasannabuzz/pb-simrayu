@@ -69,6 +69,27 @@ Any provider that offers SMTP works. Set these in `apps/api/.env` or the secrets
 
 Locally, email to anyone else stays in the test inbox. On staging it fails and staff are told. The wording is in `src/notify/templates.ts`: each message has a text and a designed version. QR codes are never put in an email.
 
+## Payments
+
+A company appears in Operations, **Settings**, once its values are in `apps/api/.env` or the secrets manager. It stays off until staff switch it on.
+
+| Setting | Meaning |
+|---|---|
+| `KHALTI_SECRET_KEY`, `KHALTI_ENVIRONMENT` | The key from Khalti's merchant page, and `sandbox` or `production` |
+| `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_ENVIRONMENT` | eSewa's public test account is in `.env.example` |
+| `STRIPE_SECRET_KEY` | The key itself says if it is a test key |
+| `STRIPE_WEBHOOK_SECRET` | From Stripe, for the address `/v1/webhooks/payments/stripe`. Send `checkout.session.*` and `refund.failed` |
+
+Local work and staging refuse production accounts. Then try the sandbox:
+
+```bash
+npm run payments -w @simrayu/api -- check
+```
+
+Add `--wait` to pay on the page it prints and compare the amount, or `--refund` to also refund it. Add `khalti`, `esewa` or `stripe` to try only one.
+
+To try the whole shop with a sandbox, start it as usual and switch the company on in Settings. For Stripe, news cannot reach your computer, but the worker still finds the payment. What to confirm is in [document 6](06-payments.md#to-confirm-in-the-sandboxes).
+
 ## The website
 
 `apps/web` takes places, plans, prices, phones, orders and accounts from this API. It holds no sample data. Its blog, questions, policies, About page, install fixes and homepage come from the CMS.
@@ -76,7 +97,7 @@ Locally, email to anyone else stays in the test inbox. On staging it fails and s
 - **Pages load their plans on the server** and keep them for a minute. Quotes, orders and sign-in go from the browser straight to the API.
 - **The price charged always comes from a quote.** The website never works out a price.
 - **Guests:** the browser that placed an order can open it for a day. After that they use "Find my order": an emailed link shows progress, and a 6-digit code shows the QR code for 30 minutes.
-- **Paying:** the only ways to pay are a test payment and a test bank transfer. Khalti and eSewa appear by themselves once their connections exist.
+- **Paying:** at first, the only ways to pay are a test payment and a test bank transfer. Others appear when [set up](#payments) and switched on. Payment companies send people back to `/pay/<order>/back/<method>/<reference>`.
 - **If the API is down,** help, blog and about pages show the words built into the website (`lib/content.ts`). Policy pages open and say the policy can't be loaded, so a draft never stands in for approved text.
 - **Settings:** `apps/web/.env.example`. The website must run on the address in the API's `WEB_ORIGIN`.
 
@@ -137,10 +158,10 @@ The code is in `src/marketing`.
 | Airalo with a real account | When the sandbox credentials arrive |
 | Email through a real provider | When a provider is chosen |
 | Airalo's own list of compatible phones | Later. The website uses our list |
-| Khalti and eSewa | Phase 5 |
+| Khalti, eSewa and Stripe with real accounts | When their sandbox accounts exist |
+| ConnectIPS and Fonepay | When their specifications and accounts arrive |
 | Upload of bank-transfer proofs, and the media library | Needs object storage |
 | Sending campaigns to a customer group | After an email provider is chosen. Groups can be downloaded |
-| Settlement reports from payment companies | Phase 5 |
 | Testimonials | When there are real reviews. The CMS has no page for them |
 | A way to create the first administrator outside local development | Before staging |
 | Hosting, deployment and automatic test runs | Phase 7 |

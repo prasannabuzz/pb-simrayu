@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { log } from '../common/context.ts';
+import { hmac, safeEqual } from '../common/crypto.ts';
 import { AppError, badRequest, conflict, notFound } from '../common/errors.ts';
 import { CONFIG, type Config, environmentAllowed } from '../config.ts';
 import { Db, lockOrder, type Tx } from '../db/db.service.ts';
@@ -31,15 +32,16 @@ export class Payments {
     for (const g of list) if (!environmentAllowed(config.env, g.environment)) throw new Error(`Payment gateway "${g.code}" is ${g.environment}, which is not allowed when APP_ENV is ${config.env}`);
     this.gateways = new Map(list.map((g) => [g.code, g]));
     jobs.on('payment.check', (p) => this.checkAgain(p.paymentId));
+    jobs.on('payment.late', async (p) => { await this.settle(p.paymentId); });
   }
   gateway(code: string) { const g = this.gateways.get(code); if (!g) throw badRequest('bad_method', 'That way to pay is not available'); return g; }
 
-  /** Only methods that are connected, turned on and able to charge this currency. */
   /** Everything this server is connected to, switched on or not. */
   async allMethods() {
     const [on, bank] = await Promise.all([this.settings.get('payment_methods'), this.settings.get('bank_account')]);
     return [...[...this.gateways.values()].map((g) => ({ code: g.code, name: g.name, environment: g.environment as string, on: !!on[g.code], ready: true })), { code: BANK, name: 'Bank transfer', environment: this.config.local ? 'mock' : 'production', on: !!on[BANK], ready: !!bank }];
   }
+  /** Only methods that are connected, turned on and able to charge this currency. */
   async methods(currency: 'NPR' | 'USD') {
     const [on, bank] = await Promise.all([this.settings.get('payment_methods'), this.settings.get('bank_account')]);
     return [
@@ -55,6 +57,8 @@ export class Payments {
       const order = await lockOrder(tx, orderId);
       if (!['pending', 'processing', 'failed', 'cancelled'].includes(order.paymentStatus)) throw conflict('not_payable', 'This order cannot be paid now');
       if (!(await this.methods(order.currency)).some((m) => m.code === method)) throw badRequest('bad_method', 'That way to pay is not available');
+      const least = bank ? undefined : this.gateway(method).minimum?.[order.currency];
+      if (least && order.totalMinor < least) throw badRequest('too_small', `${this.gateway(method).name} only takes ${money(least, order.currency)} or more. Choose another way to pay.`);
       if (await tx.payment.count({ where: { orderId, status: 'submitted' } })) throw conflict('being_checked', 'We are already checking your bank transfer. Please do not pay again.');
       if (bank) {
         // Reloading the page shows the same transfer again. The customer may already have used its reference at the bank.
@@ -80,7 +84,9 @@ export class Payments {
     const reference = payment.merchantReference;
     if (bank) return { reference, action: { kind: BANK, account: (await this.settings.get('bank_account'))!, reference }, expiresAt: payment.expiresAt! };
     try {
-      const s = await this.gateway(method).start({ ...payment, orderNumber: order.number, returnUrl: `${this.config.origins.web}/pay/${order.number}` });
+      // In the path, not the query: eSewa adds its own "?data=" to whatever address it is given.
+      const returnUrl = `${this.config.origins.web}/pay/${order.number}/back/${method}/${reference}`;
+      const s = await this.gateway(method).start({ ...payment, orderNumber: order.number, returnUrl, cancelUrl: `${returnUrl}/${this.cancelKey(payment.id)}` });
       await this.db.payment.update({ where: { id: payment.id }, data: { gatewayReference: s.gatewayReference, expiresAt: s.expiresAt } });
       return { reference, action: s.action, expiresAt: s.expiresAt };
     } catch (err) {
@@ -90,27 +96,33 @@ export class Payments {
     }
   }
 
+  /** Only the browser that was sent away has this, so nobody can cancel someone else's payment by guessing its reference. */
+  private cancelKey(paymentId: string) { return hmac(this.config.sessionSecret, `cancel:${paymentId}`).slice(0, 32); }
+
   /** The browser came back from the gateway. This only tells us to go and ask. */
   async returned(method: string, query: Record<string, string>) {
-    const reference = this.gateway(method).identify(query);
-    const p = reference ? await this.db.payment.findFirst({ where: { merchantReference: reference, gateway: method } }) : null;
+    this.gateway(method);
+    const p = query.reference ? await this.db.payment.findFirst({ where: { merchantReference: query.reference, gateway: method } }) : null;
     if (!p) throw notFound('Payment');
-    try { await this.settle(p.id); } catch (err) { log.warn({ err }, 'gateway did not answer, the worker will ask again'); }
+    const cancelled = !!query.cancel && safeEqual(query.cancel, this.cancelKey(p.id));
+    try { await this.settle(p.id, cancelled); } catch (err) { log.warn({ err }, 'gateway did not answer, the worker will ask again'); }
     const now = await this.db.payment.findUniqueOrThrow({ where: { id: p.id }, include: { order: true } });
     return { order: now.order.number, payment: now.order.paymentStatus, attempt: now.status };
   }
 
   /** Asks the gateway what happened and records it. Safe to call any number of times. Returns false while there is no final answer. */
-  async settle(paymentId: string): Promise<boolean> {
+  async settle(paymentId: string, cancelled = false): Promise<boolean> {
     const p = await this.db.payment.findUniqueOrThrow({ where: { id: paymentId } });
     if (['paid', 'review', 'duplicate'].includes(p.status)) return true;
-    const s = await this.gateway(p.gateway).verify(p);
+    const gateway = this.gateway(p.gateway), s = cancelled && p.status === 'open' && gateway.cancel ? await gateway.cancel(p) : await gateway.verify(p);
     if (s.state === 'pending') return p.status !== 'open';
-    const end = s.state === 'complete' ? null : s.state;
     await this.db.$transaction(async (tx) => {
       const order = await lockOrder(tx, p.orderId);
       if (s.state === 'complete') await this.received(tx, order, paymentId, s, 'system');
-      else await this.ended(tx, paymentId, end!);
+      else if (s.state === 'check') {
+        const now = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
+        if (!['paid', 'review', 'duplicate'].includes(now.status)) await this.review(tx, order, now, s.reason);
+      } else await this.ended(tx, paymentId, s.state);
     });
     return true;
   }
@@ -130,6 +142,8 @@ export class Payments {
     const { count } = await tx.payment.updateMany({ where: { id: paymentId, status: { in: ['open', 'submitted'] } }, data: { status: state } });
     if (!count) return;
     const p = await tx.payment.findUniqueOrThrow({ where: { id: paymentId }, include: { order: true } });
+    // Someone can still pay on a page we gave up on, and then close it. Ask twice more, so that money is found.
+    if (p.gateway !== BANK) for (const h of [2, 24]) await this.jobs.add(tx, 'payment.late', { paymentId }, { delayMs: h * HOUR, dedupeKey: `late:${paymentId}:${h}` });
     const others = await tx.payment.count({ where: { orderId: p.orderId, status: { in: ['open', 'submitted'] } } });
     if (!others && p.order.paymentStatus === 'processing') await changePayment(tx, p.orderId, state === 'cancelled' ? 'cancelled' : 'failed', 'system', state === 'expired' ? 'The payment page ran out of time' : undefined);
   }

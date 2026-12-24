@@ -64,7 +64,7 @@ export class Refunds {
     let result: RefundResult;
     try { result = await gateway.refund({ refundId, transactionId: r.payment.gatewayTransactionId!, amountMinor: r.amountMinor, currency: r.currency, full }); } catch { result = { state: 'unknown' }; }
     if (result.state === 'done') await this.complete(refundId, result.gatewayRefundId);
-    else await this.byHand(refundId, result.state === 'refused' ? result.reason : 'The gateway did not answer. Check its portal before sending anything.');
+    else await this.byHand(refundId, result.reason ?? 'The gateway did not answer. Check its portal before sending anything.');
   }
   private async byHand(refundId: string, why: string) {
     await this.db.$transaction(async (tx) => {

@@ -37,9 +37,10 @@ Counsel should confirm: VAT treatment (standard rate 13%), E-Commerce Act 2081 r
 |---|---|---|
 | Airalo **sandbox** credentials | Finishing Phase 4. The code is ready ([document 5](05-suppliers-and-airalo.md#connect-the-sandbox)) | Business |
 | Separate, permanent sandbox account | Before production switch | Business |
-| Khalti and eSewa merchant accounts | Phase 5 | Business |
+| Khalti and eSewa **sandbox** accounts, then merchant accounts | Finishing Phase 5. The code is ready ([document 11](11-backend.md#payments)) | Business |
+| A company in a country Stripe supports | Cards through Stripe. The code is ready | Business |
 | Bank card gateway (NIC Asia, Himalayan) | International cards | Business |
-| ConnectIPS and Fonepay specifications | Phase 5 | Bank or provider |
+| ConnectIPS merchant ID, certificate and guide; Fonepay specification | Phase 5 | Bank or provider |
 | simrayu.com registration | Staging and email | Business |
 | Trademark check for SIMrayu | Launch | Counsel |
 | Email provider (any with SMTP) and a verified domain | Finishing Phase 4. The code is ready ([document 11](11-backend.md#email)) | Business |
