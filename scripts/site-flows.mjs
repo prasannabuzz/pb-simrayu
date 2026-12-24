@@ -6,7 +6,9 @@ const PLAN = 'thailand-5gb-30d', PASSWORD = 'made-up-password', someone = () => 
 export const siteFlows = (api, { pickJ, webUrl }) => {
   const details = async (t, email = someone()) => { await t.fill('Name', 'Test Person'); await t.fill('Email', email); await t.fill('Phone', '9800000000'); await t.click('Continue'); return email; };
   const radio = async (t, label) => (await t.page.waitForFunction((m) => [...document.querySelectorAll('input[type=radio]')].find((r) => r.parentElement.innerText.startsWith(m)), {}, label)).asElement().click();
-  const agree = async (t) => { await t.sees('Ready to go?'); await t.page.waitForSelector('main input[type=checkbox]'); for (const c of await t.page.$$('main input[type=checkbox]')) if (!(await c.evaluate((e) => e.checked))) await c.click(); };
+  // The page may still be scrolling to this step, and a click can then land beside the box. So look, and try again if it did.
+  const tick = async (c) => { for (let i = 0; i < 3 && !(await c.evaluate((e) => e.checked)); i++) { await c.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await c.click(); } assert.ok(await c.evaluate((e) => e.checked), 'the box could not be ticked'); };
+  const agree = async (t) => { await t.sees('Ready to go?'); await t.page.waitForSelector('main input[type=checkbox]'); for (const c of await t.page.$$('main input[type=checkbox]')) await tick(c); };
   const PAY = { 'Test payment': 'Pay with a test payment', 'Bank transfer': 'Get bank details', Khalti: 'Pay with Khalti', eSewa: 'Pay with eSewa', Card: 'Pay by card' };
   const buy = async (t, { plan = PLAN, method = 'Test payment', email } = {}) => { await t.go(`/checkout/${plan}`); const to = await details(t, email); await radio(t, method); await t.click('Continue'); await agree(t); await t.click(PAY[method]); return to; };
   const number = async (t) => (await t.page.waitForFunction(() => location.pathname.match(/^\/orders\/(SR-[A-Z0-9]+)$/)?.[1])).jsonValue();

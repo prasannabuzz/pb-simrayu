@@ -38,7 +38,7 @@ export class Browser {
 }
 
 export class Kit {
-  app!: NestExpressApplication; db!: Db; jobs!: Jobs; base!: string;
+  app!: NestExpressApplication; db!: Db; jobs!: Jobs; base!: string; database!: string;
   private readonly signedIn = new Map<string, Browser>();
   browser() { return new Browser(this.base, 'http://localhost:3000'); }
 
@@ -103,7 +103,7 @@ export function testKit(redisDb: number, env: () => Record<string, string> = () 
   before(async () => {
     assert.equal(process.env.APP_ENV, 'test', 'Run the tests with: npm run test:api');
     await admin(`CREATE DATABASE ${name} TEMPLATE simrayu_test_template`);
-    kit.app = await createApi(loadConfig({ ...process.env, ...env(), DATABASE_URL: at(name), REDIS_URL: `${process.env.REDIS_URL ?? 'redis://127.0.0.1:6380'}/${redisDb}` }));
+    kit.app = await createApi(loadConfig({ ...process.env, ...env(), DATABASE_URL: (kit.database = at(name)), REDIS_URL: `${process.env.REDIS_URL ?? 'redis://127.0.0.1:6380'}/${redisDb}` }));
     await kit.app.listen(0, '127.0.0.1');
     kit.base = `${(await kit.app.getUrl()).replace('[::1]', '127.0.0.1')}/v1`;
     const { redis } = kit.app.get(RateLimiter);

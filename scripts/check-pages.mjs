@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { busyDay, sharer } from './busy-day.mjs';
-import { all, start, watch } from './check-lib.mjs';
+import { all, atOnce, start, watch } from './check-lib.mjs';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const site = ['/', '/destinations', '/destinations?type=region', '/destinations?type=global', '/destinations/thailand', '/destinations/asia', '/destinations/global', '/plans/thailand-5gb-30d', '/plans/india-unlimited-7d', '/plans/india-5gb-30d-calls', '/compare', '/devices', '/checkout/thailand-5gb-30d', '/checkout/india-3gb-15d?topup=SR-DEMO', '/pay/none', '/orders/SR-DEMO', '/orders/SR-DEMO/top-up', '/track', '/sign-in', '/account', '/help', '/help/install', '/contact', '/about', '/blog', '/blog/how-much-data', '/policies/terms', '/policies/privacy', '/policies/refunds', '/policies/cookies', '/policies/payments', '/policies/usage'];
@@ -75,7 +75,7 @@ async function worker() {
   }
 }
 try {
-  await Promise.all(Array.from({ length: 8 }, worker));
+  await Promise.all(Array.from({ length: atOnce }, worker));
   const list = [...links];
   await Promise.all(Array.from({ length: 10 }, async () => { for (let l; (l = list.pop()); ) { const r = await fetch(l); if (r.status !== 200) problems.push(`broken link ${r.status} ${l}`); } }));
 } finally { await stop(); }

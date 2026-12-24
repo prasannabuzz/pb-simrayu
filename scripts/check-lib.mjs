@@ -2,10 +2,13 @@ import { createServer, request } from 'node:http';
 // Starts the built apps on spare ports and opens Chrome. Used by the two check scripts.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { startApi } from './check-api.mjs';
 
+/** Pages open at the same time. Fewer on a small computer, where pages would otherwise be too slow and fail for no reason. */
+export const atOnce = Math.min(8, availableParallelism());
 const root = fileURLToPath(new URL('..', import.meta.url));
 const letters = [...'abcdefghij'], concept = (c) => `concept-${c}`;
 /** Ports for checking everything. The designs share one address, as they do in the preview: a small proxy stands in for the index's own forwarding, so checks can run while the preview is open. */

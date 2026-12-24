@@ -112,6 +112,9 @@ Details in documents [6](06-payments.md) and [11](11-backend.md#payments).
 ## Later phases
 
 - [ ] Phase 7: quality and staging
+  - [x] A safe way to create the first administrator on a new server ([document 11](11-backend.md#the-first-administrator))
+  - [x] Automatic test runs written for GitHub
+  - [ ] First run on GitHub passes
 - [ ] Phase 8: launch
 
 ## Integration status
