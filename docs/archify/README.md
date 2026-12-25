@@ -30,6 +30,7 @@ These show the [specification](../13-mobile-architecture.md). The app is not bui
 | [Buying in the app](mobile/buying-journey.html) | From choosing a plan to the install guide, including problems |
 | [Paying](mobile/payment-sequence.html) | Payment sheet, return to the app and server check |
 | [Signing in](mobile/sign-in-sequence.html) | Token, secure storage and renewal |
+| [Guest orders](mobile/guest-orders.html) | Opening an order without an account, and joining one later |
 | [Installing an eSIM](mobile/install-journey.html) | Three ways to install, and help |
 | [eSIM status](mobile/esim-states.html) | Every status the app shows, and who decides it |
 | [Data left and top-up](mobile/top-up-sequence.html) | Checking data and adding more |

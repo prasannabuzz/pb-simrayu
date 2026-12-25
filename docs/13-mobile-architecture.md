@@ -41,6 +41,8 @@ Found by reading the code. Each is an addition to `apps/api`, with tests and API
 | 13 | No receipt | Asked for in the order screen | A receipt from the order's saved price and rate. A tax invoice waits for the VAT decision ([document 9](09-blockers-and-roadmap.md)) | M5 |
 | 14 | Limits count by internet address (300 requests a minute, 30 sign-ins in 15 minutes) | Mobile networks put many customers behind one address | Count signed-in customers by account, and review the rest | M3 |
 | 15 | No way to turn off an old app version | An old app may stay on phones for years | `GET /app-config`: oldest supported version, notices | M3 |
+| 16 | A guest's order disappears from the phone after a day | The key from checkout lasts 24 hours, but people often buy days before they travel | When the app orders, also give it a 90-day key that shows progress only. The QR code still needs an emailed code | M3 |
+| 17 | A guest order does not join an account that already exists | Orders join only when the account is created. A customer who buys while signed out never sees that order in the list | Join them at sign-in too. The email address is already proved | M3 |
 
 **Two rules for the app that come from existing behaviour**
 
@@ -197,6 +199,27 @@ sequenceDiagram
 - **Fingerprint or face** only unlocks a session already on the phone. It is not a new way to sign in.
 - **Sign out** ends the session on the server and removes this phone from push messages.
 - **Apple and Google sign-in** come after launch. The database needs a password for every customer today, and joining accounts by email needs care. Apple also asks for a comparable private option when Google is offered.
+
+## Guest orders
+
+Buying needs no account. Dotted lines are additions 16 and 17, agreed on 26 December 2026 and not built yet. The rest works today.
+
+```mermaid
+flowchart LR
+  P["Order as a guest<br/>key saved"] --> D{Within a day?}
+  D -->|yes| F["Everything opens<br/>QR code, data, top-up"]
+  D -.->|"no: proposed 90-day key"| O["Order progress<br/>no private codes"]
+  L["Find an order<br/>number and email"] --> M["Emailed link<br/>works 90 days"] --> O
+  O -->|to install| C["Emailed code<br/>works 10 minutes"]
+  C -->|for 30 minutes| F
+  N[Create account] --> E["Prove the email<br/>emailed code"] --> J["Orders join<br/>same email only"]
+  S["Sign in<br/>account exists"] -.->|proposed| J
+  J --> F
+```
+
+- **A link alone never shows a QR code,** because emails get forwarded.
+- **"Find an order" always gives the same answer,** so nobody can test which orders exist.
+- The emailed link opens the website until `simrayu.com` is set up to open the app.
 
 ## Paying
 
@@ -421,7 +444,7 @@ The letter M keeps them apart from the platform's own phases.
 |---|---|---|
 | **M1. Architecture** | Documents 13 and 14 | You approve them |
 | **M2. Screens** | All screens with labelled sample data, on both systems | You approve the look on a phone |
-| **M3. Backend** | Additions 1 to 7, 12, 14, 15; real data and accounts | An order made on the website appears in the app, and the other way round |
+| **M3. Backend** | Additions 1 to 7, 12, 14 to 17; real data and accounts | An order made on the website appears in the app, and the other way round |
 | **M4. Payments** | Additions 8 and 9 | Test payments pass every failure test. Real sandboxes when the accounts exist |
 | **M5. eSIMs** | Installing, data left, top-up, receipt | Works with the mock supplier. An eSIM installs on real phones once Airalo's sandbox is connected |
 | **M6. Messages and help** | Additions 10 and 11 | Push arrives on real phones |

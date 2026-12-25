@@ -49,6 +49,10 @@
         {
           "href": "sign-in-sequence.html",
           "label": "Signing in"
+        },
+        {
+          "href": "guest-orders.html",
+          "label": "Guest orders"
         }
       ]
     },

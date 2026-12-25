@@ -69,7 +69,7 @@ flowchart TB
 
 - Tabs use the system's own tab bar. Each tab remembers where you were.
 - Help and messages are two icons at the top of Home. Help is also on every order and eSIM.
-- Buying needs no account. My eSIMs and Orders offer "Sign in" and "Find an order" to guests. Orders placed on this phone appear while their key works.
+- Buying needs no account. My eSIMs and Orders offer "Sign in" and "Find an order" to guests. Orders placed on this phone appear while their key works ([guest orders](13-mobile-architecture.md#guest-orders)).
 - Checkout and installing cover the tabs, so nobody leaves by accident. Leaving asks nothing if nothing is lost.
 
 ## Buying

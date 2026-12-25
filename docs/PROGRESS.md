@@ -123,8 +123,8 @@ Details in documents [13](13-mobile-architecture.md) and [14](14-mobile-design.m
 
 - [x] M1: brand guide, website, API and database studied; missing API parts listed
 - [x] M1: architecture, screen flows and design system written
-- [x] M1: eleven app diagrams, interactive and as images ([list](archify/README.md#mobile-app))
-- [ ] M1: approval from the business
+- [x] M1: twelve app diagrams, interactive and as images ([list](archify/README.md#mobile-app))
+- [x] M1: approved on 26 December 2026
 - [ ] M2: screens with sample data
 - [ ] M3: connected to the backend
 - [ ] M4: payments

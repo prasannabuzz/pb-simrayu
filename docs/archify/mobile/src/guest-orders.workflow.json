@@ -1,0 +1,225 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Guest orders in the app",
+    "locale": "en",
+    "output": "docs/archify/mobile/guest-orders.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Screen"
+        },
+        "external": {
+          "label": "Decision"
+        },
+        "messagebus": {
+          "label": "Email"
+        },
+        "security": {
+          "label": "Email check"
+        },
+        "backend": {
+          "label": "Server work"
+        },
+        "cloud": {
+          "label": "Full access"
+        }
+      }
+    },
+    "parentHref": "app-architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "same",
+      "label": "On the phone that ordered"
+    },
+    {
+      "id": "find",
+      "label": "On any phone"
+    },
+    {
+      "id": "acct",
+      "label": "With an account"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "placed",
+      "lane": "same",
+      "col": 0,
+      "type": "frontend",
+      "label": "Order as a guest",
+      "sublabel": "key saved"
+    },
+    {
+      "id": "day",
+      "lane": "same",
+      "col": 1,
+      "type": "external",
+      "label": "Within a day?"
+    },
+    {
+      "id": "full",
+      "lane": "same",
+      "col": 4,
+      "type": "cloud",
+      "label": "Everything opens",
+      "sublabel": "QR, data, top-up"
+    },
+    {
+      "id": "lookup",
+      "lane": "find",
+      "col": 0,
+      "type": "frontend",
+      "label": "Find an order",
+      "sublabel": "number and email"
+    },
+    {
+      "id": "mail",
+      "lane": "find",
+      "col": 1,
+      "type": "messagebus",
+      "label": "Emailed link",
+      "sublabel": "works 90 days"
+    },
+    {
+      "id": "progress",
+      "lane": "find",
+      "col": 2,
+      "type": "frontend",
+      "label": "Order progress",
+      "sublabel": "no private codes"
+    },
+    {
+      "id": "code",
+      "lane": "find",
+      "col": 3,
+      "type": "security",
+      "label": "Emailed code",
+      "sublabel": "works 10 minutes"
+    },
+    {
+      "id": "signup",
+      "lane": "acct",
+      "col": 0,
+      "type": "frontend",
+      "label": "Create account"
+    },
+    {
+      "id": "prove",
+      "lane": "acct",
+      "col": 1,
+      "type": "security",
+      "label": "Prove the email",
+      "sublabel": "emailed code"
+    },
+    {
+      "id": "signin",
+      "lane": "acct",
+      "col": 2,
+      "type": "frontend",
+      "label": "Sign in",
+      "sublabel": "account exists"
+    },
+    {
+      "id": "join",
+      "lane": "acct",
+      "col": 4,
+      "type": "backend",
+      "label": "Orders join",
+      "sublabel": "same email only"
+    }
+  ],
+  "edges": [
+    {
+      "id": "placed-day",
+      "from": "placed",
+      "to": "day"
+    },
+    {
+      "id": "day-full",
+      "from": "day",
+      "to": "full",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "day-progress",
+      "from": "day",
+      "to": "progress",
+      "label": "no: proposed",
+      "variant": "dashed"
+    },
+    {
+      "id": "lookup-mail",
+      "from": "lookup",
+      "to": "mail"
+    },
+    {
+      "id": "mail-progress",
+      "from": "mail",
+      "to": "progress"
+    },
+    {
+      "id": "progress-code",
+      "from": "progress",
+      "to": "code",
+      "label": "to install"
+    },
+    {
+      "id": "code-full",
+      "from": "code",
+      "to": "full",
+      "label": "30 minutes"
+    },
+    {
+      "id": "signup-prove",
+      "from": "signup",
+      "to": "prove"
+    },
+    {
+      "id": "prove-join",
+      "from": "prove",
+      "to": "join"
+    },
+    {
+      "id": "signin-join",
+      "from": "signin",
+      "to": "join",
+      "label": "proposed",
+      "variant": "dashed"
+    },
+    {
+      "id": "join-full",
+      "from": "join",
+      "to": "full",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Works today",
+      "items": [
+        "Guest orders join an account when it is created and the email address is proved."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Two proposed changes",
+      "items": [
+        "Keep a progress key on the phone for 90 days, not one day.",
+        "Let guest orders join when an existing customer signs in."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "A link alone is not enough",
+      "items": [
+        "Emails get forwarded, so a link shows progress only. Opening the emailed link inside the app needs the domain."
+      ]
+    }
+  ]
+}
