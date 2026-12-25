@@ -4,7 +4,7 @@
   "meta": {
     "title": "Supplier fulfilment status",
     "locale": "en",
-    "output": "docs/archify/fulfilment-states.html",
+    "output": "docs/archify/web/fulfilment-states.html",
     "quality_profile": "showcase",
     "parentHref": "system-architecture.html"
   },

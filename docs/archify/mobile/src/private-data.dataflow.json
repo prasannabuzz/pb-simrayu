@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Where the app keeps data",
+    "locale": "en",
+    "output": "docs/archify/mobile/private-data.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "security": {
+          "label": "private"
+        },
+        "default": {
+          "label": "no codes"
+        },
+        "dashed": {
+          "label": "by age"
+        }
+      }
+    },
+    "parentHref": "app-architecture.html"
+  },
+  "stages": [
+    {
+      "label": "From the API"
+    },
+    {
+      "label": "In use"
+    },
+    {
+      "label": "On the phone"
+    },
+    {
+      "label": "Removed"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "token",
+      "type": "security",
+      "label": "Session",
+      "sublabel": "and order keys",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "codes",
+      "type": "security",
+      "label": "eSIM codes",
+      "sublabel": "QR, activation",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "orders",
+      "type": "backend",
+      "label": "Summaries",
+      "sublabel": "orders and eSIMs",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "public",
+      "type": "backend",
+      "label": "Public data",
+      "sublabel": "plans and help",
+      "stage": 0,
+      "row": 3
+    },
+    {
+      "id": "guide",
+      "type": "frontend",
+      "label": "Install screen",
+      "sublabel": "forgets on leaving",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "lists",
+      "type": "frontend",
+      "label": "App screens",
+      "sublabel": "no codes",
+      "stage": 1,
+      "row": 2
+    },
+    {
+      "id": "secure",
+      "type": "database",
+      "label": "Secure storage",
+      "sublabel": "this device only",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "locked",
+      "type": "database",
+      "label": "Offline codes",
+      "sublabel": "face or finger",
+      "stage": 2,
+      "row": 1
+    },
+    {
+      "id": "plain",
+      "type": "database",
+      "label": "App storage",
+      "sublabel": "offline reading",
+      "stage": 2,
+      "row": 2
+    },
+    {
+      "id": "signout",
+      "type": "external",
+      "label": "Sign out",
+      "sublabel": "deletes private data",
+      "stage": 3,
+      "row": 1
+    },
+    {
+      "id": "age",
+      "type": "external",
+      "label": "Too old",
+      "sublabel": "fetched again",
+      "stage": 3,
+      "row": 3
+    }
+  ],
+  "flows": [
+    {
+      "id": "token-secure",
+      "from": "token",
+      "to": "secure",
+      "label": "keys",
+      "variant": "security"
+    },
+    {
+      "id": "codes-guide",
+      "from": "codes",
+      "to": "guide",
+      "label": "when opened",
+      "variant": "security"
+    },
+    {
+      "id": "guide-locked",
+      "from": "guide",
+      "to": "locked",
+      "label": "only if asked",
+      "variant": "security"
+    },
+    {
+      "id": "orders-lists",
+      "from": "orders",
+      "to": "lists",
+      "label": "without codes"
+    },
+    {
+      "id": "public-lists",
+      "from": "public",
+      "to": "lists",
+      "label": "prices, help"
+    },
+    {
+      "id": "lists-plain",
+      "from": "lists",
+      "to": "plain",
+      "label": "saved copy"
+    },
+    {
+      "id": "secure-signout",
+      "from": "secure",
+      "to": "signout",
+      "label": "deleted",
+      "variant": "security"
+    },
+    {
+      "id": "locked-signout",
+      "from": "locked",
+      "to": "signout",
+      "label": "deleted",
+      "variant": "security"
+    },
+    {
+      "id": "plain-signout",
+      "from": "plain",
+      "to": "signout",
+      "label": "private part",
+      "variant": "security"
+    },
+    {
+      "id": "plain-age",
+      "from": "plain",
+      "to": "age",
+      "label": "public part",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Codes never travel",
+      "items": [
+        "The install screen holds them in memory only, and forgets them when it closes.",
+        "Not in logs, analytics, crash reports, push messages or addresses."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Offline codes are a choice",
+      "items": [
+        "They are kept only if the customer asks, behind face or fingerprint."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Screenshots",
+      "items": [
+        "Android blocks them on the code screen. iPhone cannot, so the app hides the code in the app switcher."
+      ]
+    }
+  ]
+}

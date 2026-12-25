@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Push messages",
+    "locale": "en",
+    "output": "docs/archify/mobile/push-sequence.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "dashed": {
+          "label": "delivered by the phone system"
+        },
+        "security": {
+          "label": "remove access"
+        }
+      }
+    },
+    "parentHref": "app-architecture.html"
+  },
+  "participants": [
+    {
+      "id": "customer",
+      "type": "external",
+      "label": "Customer",
+      "sublabel": "on the phone"
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "App",
+      "sublabel": "Expo"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "NestJS"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Database",
+      "sublabel": "PostgreSQL"
+    },
+    {
+      "id": "worker",
+      "type": "messagebus",
+      "label": "Worker",
+      "sublabel": "background jobs"
+    },
+    {
+      "id": "push",
+      "type": "cloud",
+      "label": "Push services",
+      "sublabel": "Apple and Google"
+    }
+  ],
+  "segments": [
+    {
+      "from": 149,
+      "to": 349,
+      "label": "Turn on"
+    },
+    {
+      "from": 387,
+      "to": 519,
+      "label": "Send"
+    },
+    {
+      "from": 557,
+      "to": 655,
+      "label": "Open"
+    },
+    {
+      "from": 693,
+      "to": 757,
+      "label": "Sign out"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1-app-customer",
+      "from": "app",
+      "to": "customer",
+      "y": 165,
+      "label": "allow messages?",
+      "variant": "default"
+    },
+    {
+      "id": "m2-customer-app",
+      "from": "customer",
+      "to": "app",
+      "y": 199,
+      "label": "yes",
+      "variant": "default"
+    },
+    {
+      "id": "m3-app-push",
+      "from": "app",
+      "to": "push",
+      "y": 233,
+      "label": "get device address",
+      "variant": "default"
+    },
+    {
+      "id": "m4-push-app",
+      "from": "push",
+      "to": "app",
+      "y": 267,
+      "label": "device address",
+      "variant": "return"
+    },
+    {
+      "id": "m5-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 301,
+      "label": "add this phone",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m6-api-db",
+      "from": "api",
+      "to": "db",
+      "y": 335,
+      "label": "save device",
+      "variant": "default"
+    },
+    {
+      "id": "m7-worker-db",
+      "from": "worker",
+      "to": "db",
+      "y": 403,
+      "label": "read choices",
+      "variant": "default"
+    },
+    {
+      "id": "m8-worker-db",
+      "from": "worker",
+      "to": "db",
+      "y": 437,
+      "label": "save message",
+      "variant": "default"
+    },
+    {
+      "id": "m9-worker-push",
+      "from": "worker",
+      "to": "push",
+      "y": 471,
+      "label": "short text",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m10-push-app",
+      "from": "push",
+      "to": "app",
+      "y": 505,
+      "label": "message",
+      "variant": "dashed"
+    },
+    {
+      "id": "m11-customer-app",
+      "from": "customer",
+      "to": "app",
+      "y": 573,
+      "label": "tap",
+      "variant": "default"
+    },
+    {
+      "id": "m12-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 607,
+      "label": "read the order",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m13-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 641,
+      "label": "current status",
+      "variant": "return"
+    },
+    {
+      "id": "m14-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 709,
+      "label": "remove phone",
+      "variant": "security"
+    },
+    {
+      "id": "m15-api-db",
+      "from": "api",
+      "to": "db",
+      "y": 743,
+      "label": "delete device",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Nothing private in a message",
+      "items": [
+        "No QR code, activation code or payment detail is ever sent."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Proposed for M6",
+      "items": [
+        "Email stays as it is. Push needs real phones, and a development build."
+      ]
+    }
+  ]
+}

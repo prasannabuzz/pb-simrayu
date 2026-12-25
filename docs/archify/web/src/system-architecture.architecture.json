@@ -4,7 +4,7 @@
   "meta": {
     "title": "SIMrayu system architecture",
     "locale": "en",
-    "output": "docs/archify/system-architecture.html",
+    "output": "docs/archify/web/system-architecture.html",
     "quality_profile": "showcase"
   },
   "layout": {

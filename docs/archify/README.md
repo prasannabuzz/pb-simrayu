@@ -1,20 +1,42 @@
 # Interactive diagrams (Archify)
 
-Open any file in a browser; they work offline. **Start with the system architecture:** its boxes open the detailed diagrams.
+Open any file in a browser; they work offline. In each set, start with the architecture: its boxes open the detailed diagrams.
+
+## Web and platform
 
 | Diagram | Shows |
 |---|---|
-| [System architecture](system-architecture.html) | All applications, data stores and outside services |
-| [Customer purchase journey](purchase-journey.html) | What the customer sees, including problems |
-| [What happens behind a purchase](purchase-sequence.html) | Messages between systems, in order |
-| [Ordering from Airalo without duplicates](airalo-order-safety.html) | Handling timeouts and rejections |
-| [Payment status](payment-states.html) | Every payment state and change |
-| [Supplier fulfilment status](fulfilment-states.html) | From paid to eSIM received |
-| [Customer delivery status](delivery-states.html) | Email and order-page delivery |
-| [Content publishing](publishing-states.html) | CMS workflow |
-| [Catalogue and pricing schema](erd-catalogue.html) | Suppliers, packages, prices |
-| [Orders, payments and eSIMs schema](erd-orders.html) | Orders through to eSIMs |
-| [Staff, content and platform schema](erd-platform.html) | Access, CMS, jobs |
-| [Marketing, finance and messages schema](erd-marketing-finance.html) | Campaigns, settlements, notifications |
+| [System architecture](web/system-architecture.html) | All applications, data stores and outside services |
+| [Customer purchase journey](web/purchase-journey.html) | What the customer sees, including problems |
+| [What happens behind a purchase](web/purchase-sequence.html) | Messages between systems, in order |
+| [Ordering from Airalo without duplicates](web/airalo-order-safety.html) | Handling timeouts and rejections |
+| [Payment status](web/payment-states.html) | Every payment state and change |
+| [Supplier fulfilment status](web/fulfilment-states.html) | From paid to eSIM received |
+| [Customer delivery status](web/delivery-states.html) | Email and order-page delivery |
+| [Content publishing](web/publishing-states.html) | CMS workflow |
+| [Catalogue and pricing schema](web/erd-catalogue.html) | Suppliers, packages, prices |
+| [Orders, payments and eSIMs schema](web/erd-orders.html) | Orders through to eSIMs |
+| [Staff, content and platform schema](web/erd-platform.html) | Access, CMS, jobs |
+| [Marketing, finance and messages schema](web/erd-marketing-finance.html) | Campaigns, settlements, notifications |
 
-The editable sources are in [src](src). The written design is in the [documents](../../README.md); if a diagram and a document disagree, the document wins.
+## Mobile app
+
+These show the [specification](../13-mobile-architecture.md). The app is not built yet.
+
+| Diagram | Shows |
+|---|---|
+| [App architecture](mobile/app-architecture.html) | The app, the existing backend and outside services |
+| [Screens](mobile/screen-map.html) | Five tabs and how screens connect |
+| [Buying in the app](mobile/buying-journey.html) | From choosing a plan to the install guide, including problems |
+| [Paying](mobile/payment-sequence.html) | Payment sheet, return to the app and server check |
+| [Signing in](mobile/sign-in-sequence.html) | Token, secure storage and renewal |
+| [Installing an eSIM](mobile/install-journey.html) | Three ways to install, and help |
+| [eSIM status](mobile/esim-states.html) | Every status the app shows, and who decides it |
+| [Data left and top-up](mobile/top-up-sequence.html) | Checking data and adding more |
+| [Push messages](mobile/push-sequence.html) | Turning on, sending, opening, signing out |
+| [Where the app keeps data](mobile/private-data.html) | Private and public data, and when each is removed |
+| [Proposed database additions](mobile/erd-app-additions.html) | New tables and columns, marked |
+
+## Sources
+
+The editable sources are in [web/src](web/src) and [mobile/src](mobile/src). Simple image copies are in [diagrams/web](../diagrams/web) and [diagrams/mobile](../diagrams/mobile). The written design is in the [documents](../../README.md); if a diagram and a document disagree, the document wins.

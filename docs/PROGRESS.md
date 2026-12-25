@@ -1,6 +1,6 @@
 # Progress checklist
 
-Updated 24 December 2026.
+Updated 26 December 2026.
 
 ## Phase 1: discovery and architecture
 
@@ -116,6 +116,22 @@ Details in documents [6](06-payments.md) and [11](11-backend.md#payments).
   - [x] Automatic test runs written for GitHub
   - [ ] First run on GitHub passes
 - [ ] Phase 8: launch
+
+## Mobile app
+
+Details in documents [13](13-mobile-architecture.md) and [14](14-mobile-design.md). The phases are numbered M1 to M8.
+
+- [x] M1: brand guide, website, API and database studied; missing API parts listed
+- [x] M1: architecture, screen flows and design system written
+- [x] M1: eleven app diagrams, interactive and as images ([list](archify/README.md#mobile-app))
+- [ ] M1: approval from the business
+- [ ] M2: screens with sample data
+- [ ] M3: connected to the backend
+- [ ] M4: payments
+- [ ] M5: installing and managing eSIMs
+- [ ] M6: push messages and support
+- [ ] M7: quality
+- [ ] M8: stores
 
 ## Integration status
 

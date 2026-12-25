@@ -4,7 +4,7 @@
   "meta": {
     "title": "Customer delivery status",
     "locale": "en",
-    "output": "docs/archify/delivery-states.html",
+    "output": "docs/archify/web/delivery-states.html",
     "quality_profile": "showcase",
     "parentHref": "system-architecture.html"
   },

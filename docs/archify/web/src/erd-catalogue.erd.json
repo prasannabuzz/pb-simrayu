@@ -4,7 +4,7 @@
   "meta": {
     "title": "Catalogue and pricing schema",
     "locale": "en",
-    "output": "docs/archify/erd-catalogue.html",
+    "output": "docs/archify/web/erd-catalogue.html",
     "quality_profile": "standard"
   },
   "layout": {

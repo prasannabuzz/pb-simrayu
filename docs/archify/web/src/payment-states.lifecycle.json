@@ -4,7 +4,7 @@
   "meta": {
     "title": "Payment status",
     "locale": "en",
-    "output": "docs/archify/payment-states.html",
+    "output": "docs/archify/web/payment-states.html",
     "quality_profile": "showcase",
     "parentHref": "system-architecture.html"
   },

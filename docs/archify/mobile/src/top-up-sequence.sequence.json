@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Data left and top-up",
+    "locale": "en",
+    "output": "docs/archify/mobile/top-up-sequence.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "dashed": {
+          "label": "supplier or background"
+        }
+      }
+    },
+    "parentHref": "app-architecture.html"
+  },
+  "participants": [
+    {
+      "id": "customer",
+      "type": "external",
+      "label": "Customer",
+      "sublabel": "on the phone"
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "App",
+      "sublabel": "Expo"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "NestJS"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Database",
+      "sublabel": "PostgreSQL"
+    },
+    {
+      "id": "worker",
+      "type": "messagebus",
+      "label": "Worker",
+      "sublabel": "background jobs"
+    },
+    {
+      "id": "airalo",
+      "type": "cloud",
+      "label": "Airalo",
+      "sublabel": "supplier"
+    }
+  ],
+  "segments": [
+    {
+      "from": 149,
+      "to": 383,
+      "label": "Data left"
+    },
+    {
+      "from": 421,
+      "to": 757,
+      "label": "Top-up"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1-customer-app",
+      "from": "customer",
+      "to": "app",
+      "y": 165,
+      "label": "open an eSIM",
+      "variant": "default"
+    },
+    {
+      "id": "m2-app-customer",
+      "from": "app",
+      "to": "customer",
+      "y": 199,
+      "label": "last figure",
+      "variant": "return"
+    },
+    {
+      "id": "m3-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 233,
+      "label": "ask for data left",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m4-api-db",
+      "from": "api",
+      "to": "db",
+      "y": 267,
+      "label": "under 20 min?",
+      "variant": "default"
+    },
+    {
+      "id": "m5-api-airalo",
+      "from": "api",
+      "to": "airalo",
+      "y": 301,
+      "label": "if not, ask supplier",
+      "variant": "dashed"
+    },
+    {
+      "id": "m6-airalo-api",
+      "from": "airalo",
+      "to": "api",
+      "y": 335,
+      "label": "data and expiry",
+      "variant": "return"
+    },
+    {
+      "id": "m7-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 369,
+      "label": "data and time",
+      "variant": "return"
+    },
+    {
+      "id": "m8-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 437,
+      "label": "top-ups?",
+      "variant": "default"
+    },
+    {
+      "id": "m9-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 471,
+      "label": "plans that fit",
+      "variant": "return"
+    },
+    {
+      "id": "m10-customer-app",
+      "from": "customer",
+      "to": "app",
+      "y": 505,
+      "label": "choose one",
+      "variant": "default"
+    },
+    {
+      "id": "m11-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 539,
+      "label": "order and pay",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m12-api-db",
+      "from": "api",
+      "to": "db",
+      "y": 573,
+      "label": "paid + job",
+      "variant": "default"
+    },
+    {
+      "id": "m13-worker-db",
+      "from": "worker",
+      "to": "db",
+      "y": 607,
+      "label": "pick up job",
+      "variant": "dashed"
+    },
+    {
+      "id": "m14-worker-airalo",
+      "from": "worker",
+      "to": "airalo",
+      "y": 641,
+      "label": "add data",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m15-airalo-worker",
+      "from": "airalo",
+      "to": "worker",
+      "y": 675,
+      "label": "done",
+      "variant": "return"
+    },
+    {
+      "id": "m16-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 709,
+      "label": "check order",
+      "variant": "default"
+    },
+    {
+      "id": "m17-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 743,
+      "label": "added",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Data left",
+      "items": [
+        "The supplier is asked only when the saved figure is older than 20 minutes."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "No new installation",
+      "items": [
+        "A top-up is added to the eSIM already on the phone."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not every eSIM can be topped up",
+      "items": [
+        "The button is hidden when the API returns no plans."
+      ]
+    }
+  ]
+}

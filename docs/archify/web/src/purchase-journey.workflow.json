@@ -4,7 +4,7 @@
   "meta": {
     "title": "Customer purchase journey",
     "locale": "en",
-    "output": "docs/archify/purchase-journey.html",
+    "output": "docs/archify/web/purchase-journey.html",
     "quality_profile": "showcase",
     "legend": {
       "entries": {

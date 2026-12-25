@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SIMrayu mobile app architecture",
+    "locale": "en",
+    "output": "docs/archify/mobile/app-architecture.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "customer",
+      "type": "external",
+      "label": "Customer"
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "Mobile app",
+      "sublabel": "Expo, React Native",
+      "drilldowns": [
+        {
+          "href": "screen-map.html",
+          "label": "Screens"
+        },
+        {
+          "href": "buying-journey.html",
+          "label": "Buying"
+        },
+        {
+          "href": "install-journey.html",
+          "label": "Installing"
+        }
+      ]
+    },
+    {
+      "id": "secure",
+      "type": "security",
+      "label": "Secure storage",
+      "sublabel": "session, order keys",
+      "drilldowns": [
+        {
+          "href": "private-data.html",
+          "label": "Private data"
+        },
+        {
+          "href": "sign-in-sequence.html",
+          "label": "Signing in"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "type": "database",
+      "label": "App storage",
+      "sublabel": "plans, help, summaries"
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Website",
+      "sublabel": "simrayu.com"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API process",
+      "sublabel": "same /v1 for both",
+      "drilldowns": [
+        {
+          "href": "payment-sequence.html",
+          "label": "Paying"
+        },
+        {
+          "href": "top-up-sequence.html",
+          "label": "Data left and top-up"
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker process",
+      "sublabel": "jobs and schedules"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "one database",
+      "drilldowns": [
+        {
+          "href": "erd-app-additions.html",
+          "label": "Proposed tables"
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "type": "security",
+      "label": "Payment companies",
+      "sublabel": "shown in a sheet"
+    },
+    {
+      "id": "airalo",
+      "type": "cloud",
+      "label": "Airalo",
+      "sublabel": "server only",
+      "drilldowns": [
+        {
+          "href": "esim-states.html",
+          "label": "eSIM status"
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "type": "external",
+      "label": "Push services",
+      "sublabel": "Apple and Google",
+      "drilldowns": [
+        {
+          "href": "push-sequence.html",
+          "label": "Push messages"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Customer's phone",
+      "wraps": [
+        "app",
+        "secure",
+        "saved"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Existing backend",
+      "wraps": [
+        "api",
+        "worker"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "customer-app",
+      "from": "customer",
+      "to": "app"
+    },
+    {
+      "id": "app-secure",
+      "from": "app",
+      "to": "secure",
+      "label": "keep keys",
+      "variant": "security"
+    },
+    {
+      "id": "app-saved",
+      "from": "app",
+      "to": "saved",
+      "label": "save"
+    },
+    {
+      "id": "app-api",
+      "from": "app",
+      "to": "api",
+      "label": "REST",
+      "variant": "emphasis"
+    },
+    {
+      "id": "web-api",
+      "from": "web",
+      "to": "api",
+      "label": "REST"
+    },
+    {
+      "id": "api-pg",
+      "from": "api",
+      "to": "pg",
+      "label": "SQL"
+    },
+    {
+      "id": "worker-pg",
+      "from": "worker",
+      "to": "pg",
+      "label": "jobs, SQL"
+    },
+    {
+      "id": "api-pay",
+      "from": "api",
+      "to": "pay",
+      "label": "start, verify",
+      "variant": "security"
+    },
+    {
+      "id": "app-pay",
+      "from": "app",
+      "to": "pay",
+      "label": "pay page",
+      "variant": "dashed"
+    },
+    {
+      "id": "api-airalo",
+      "from": "api",
+      "to": "airalo",
+      "label": "data left"
+    },
+    {
+      "id": "worker-airalo",
+      "from": "worker",
+      "to": "airalo",
+      "label": "orders",
+      "variant": "emphasis"
+    },
+    {
+      "id": "worker-push",
+      "from": "worker",
+      "to": "push",
+      "label": "eSIM ready"
+    },
+    {
+      "id": "push-app",
+      "from": "push",
+      "to": "app",
+      "label": "message",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One backend",
+      "items": [
+        "The app and the website use the same API, prices, orders and database.",
+        "The app never talks to Airalo and holds no supplier key."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Go deeper",
+      "items": [
+        "Select the app, secure storage, API, PostgreSQL, Airalo or push to open its diagrams."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Status",
+      "items": [
+        "Specification only. Push messages and the proposed tables are not built yet."
+      ]
+    }
+  ]
+}
