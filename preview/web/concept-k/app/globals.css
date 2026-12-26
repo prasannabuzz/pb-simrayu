@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "@simrayu/ui/theme.css";
+@source "../../../../packages/ui/src";
+@source "../../../../packages/storefront/src";
+
+/* Concept K: Concept J in the colours of Brand guidelines v3.0 (Rhododendron, December 2026).
+   To try another palette, change the values in the first block only. */
+@theme {
+  --color-rhododendron: #c21f4b; /* actions, links, the chosen size */
+  --color-charcoal: #1e2126;     /* headings, dark sections, button hover */
+  --color-cream: #faf6f0;        /* page */
+  --color-blush: #f6dce2;        /* tinted panels, hover */
+  --color-rose: #f29bb0;         /* accent text on Charcoal */
+  --color-sand: #ede6dc;         /* quiet text on Charcoal */
+  --color-stone: #5f646b;        /* secondary text */
+  --color-emerald: #01924f;      /* green means connected, done or data left */
+  --color-leaf: #005f35;         /* the guide's Forest: green text and panels */
+  --color-ink: #25282d;
+
+  /* The shared package still uses the v1 names. */
+  --color-forest: var(--color-rhododendron);
+  --color-pine: var(--color-charcoal);
+  --color-mist: var(--color-cream);
+  --color-mint: var(--color-blush);
+  --color-lime: var(--color-rose);
+  --color-muted: var(--color-stone);
+
+  --radius-card: 20px;
+  --shadow-soft: 0 4px 14px rgb(30 33 38 / 0.08);
+}
+@layer base {
+  body { background: var(--color-cream); }
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; }
+  h1 { letter-spacing: -0.025em; }
+  :focus-visible { outline-color: var(--color-charcoal); }
+  .on-dark :focus-visible { outline-color: var(--color-rose); }
+}
+@keyframes dropdown-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+.dropdown-in { animation: dropdown-in 0.14s ease-out; }
+.sheet-in { animation: sheet-in 0.22s ease-out; }
+/* The shared form boxes have a tinted border. In Rhododendron it would look like a mistake, so it is grey until there is one. */
+.border-forest\/35:not(.border-danger) { border-color: color-mix(in srgb, var(--color-charcoal) 45%, transparent); }

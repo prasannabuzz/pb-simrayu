@@ -7,6 +7,7 @@ next-env.d.ts
 .DS_Store
 apps/*/public/brand
 preview/*/public/brand
+preview/web/*/public/brand
 .checks
 apps/api/dist
 apps/api/src/generated

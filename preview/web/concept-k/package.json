@@ -1,0 +1,13 @@
+{
+  "name": "@simrayu/concept-k",
+  "private": true,
+  "scripts": {
+    "predev": "npm run brand --prefix ../../..",
+    "prebuild": "npm run brand --prefix ../../..",
+    "dev": "next dev -p 3213",
+    "build": "next build",
+    "start": "next start -p 3213",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "@simrayu/ui": "*", "@simrayu/storefront": "*", "@simrayu/mock-data": "*" }
+}

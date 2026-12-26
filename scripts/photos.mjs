@@ -1,8 +1,8 @@
 // Makes the two sizes of each Concept D photo. Usage: node scripts/photos.mjs <folder with <code>.jpg files>
 import { mkdirSync, statSync } from 'node:fs';
 import sharp from 'sharp';
-import { photos } from '../preview/concept-d/lib/photos.ts';
-const from = process.argv[2], out = new URL('../preview/concept-d/public/photos/', import.meta.url).pathname.replaceAll('%20', ' ');
+import { photos } from '../preview/web/concept-d/lib/photos.ts';
+const from = process.argv[2], out = new URL('../preview/web/concept-d/public/photos/', import.meta.url).pathname.replaceAll('%20', ' ');
 if (!from) throw new Error('Give the folder that holds the original photos.');
 mkdirSync(out, { recursive: true });
 let kb = 0;

@@ -4,6 +4,7 @@
   "workspaces": [
     "apps/*",
     "preview/*",
+    "preview/web/*",
     "packages/*"
   ],
   "scripts": {

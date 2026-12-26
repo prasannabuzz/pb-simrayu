@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@simrayu/ui/theme.css";
+@source "../../../../packages/ui/src";
+@source "../../../../packages/storefront/src";
+
+/* Concept R: Concept Q without its pale yellows. Cool white and light grey carry the page, the logo's greens mark
+   actions, and sky and a little sun yellow add life. */
+@theme {
+  --color-forest: #005f35;   /* the logo's bars: buttons, links, the chosen size */
+  --color-emerald: #01924f;  /* the logo's leaf: connected, done, data left */
+  --color-sun: #f6b93b;      /* the sun in the drawings: the Buy button and accents */
+  --color-charcoal: #1d211f; /* headings, dark sections, chosen options */
+  --color-paper: #fafbfb;    /* page */
+  --color-cloud: #e9edee;    /* small things that can be pressed or that show a state, hover */
+  --color-sky: #e1eef5;      /* large quiet panels, background shapes */
+  --color-sprout: #d9efdc;   /* background shapes only */
+  --color-fog: #d9dbd6;      /* quiet text on dark */
+  --color-grey: #5c625f;     /* secondary text */
+  --color-ink: #2a2e2c;      /* body text */
+
+  /* The shared package's names for these colours. */
+  --color-pine: var(--color-charcoal);
+  --color-mist: var(--color-paper);
+  --color-mint: var(--color-cloud);
+  --color-muted: var(--color-grey);
+  --color-lime: var(--color-sun);
+
+  --radius-card: 20px;
+  --shadow-soft: 0 4px 14px rgb(29 33 31 / 0.08);
+}
+@layer base {
+  body { background: var(--color-paper); }
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; }
+  h1 { letter-spacing: -0.025em; }
+  :focus-visible { outline-color: var(--color-charcoal); }
+  .on-dark :focus-visible { outline-color: var(--color-sun); }
+}
+@keyframes dropdown-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+.dropdown-in { animation: dropdown-in 0.14s ease-out; }
+.sheet-in { animation: sheet-in 0.22s ease-out; }
+/* The shared form boxes have a tinted border. Grey keeps the form quiet, and leaves colour for the chosen field and for mistakes. */
+.border-forest\/35:not(.border-danger) { border-color: color-mix(in srgb, var(--color-charcoal) 45%, transparent); }
+/* The prototype bar is not part of the design, so it stays out of the way. */
+aside[aria-label="Prototype notice"] { background: var(--color-cloud); }
