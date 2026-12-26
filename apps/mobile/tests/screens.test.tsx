@@ -47,9 +47,9 @@ test('signing out leaves nothing private on the phone', async () => {
 test('the lists open without a connection, from what was saved', async () => {
   const { stage, package: p, ...rest } = order(); await signIn();
   await AsyncStorage.setItem('simrayu-saved-orders', JSON.stringify({ at: Date.now() - 60_000, data: [{ ...rest, stage, package: p }] })); world.offline = true;
-  await open('/orders'); await see(/SR-WEB1/); await waitFor(() => screen.getByText('Showing what we had last'), { timeout: 12_000 });
-}, 20_000);
+  await open('/orders'); await see(/SR-WEB1/); await see('Showing what we had last');
+});
 test('no connection says so and can be tried again', async () => {
-  world.offline = true; await open(PLAN); await waitFor(() => screen.getByText('Try again'), { timeout: 12_000 });
+  world.offline = true; await open(PLAN); await see('Try again');
   world.offline = false; await press('Try again'); await see('You will be charged');
-}, 20_000);
+});
