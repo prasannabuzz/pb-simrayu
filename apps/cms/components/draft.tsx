@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Badge, Button, Card, ConfirmButton, Input, Load, Notice, Textarea, api, day, dayTime, isoDay, useAct, useApi, useStaff } from '@simrayu/kit/portal';
 import { address, statusName, statusTone, typeName, type Entry, type Revision, type Words } from '@/lib/types';
 
-const FIELDS = ['title', 'summary', 'body', 'seoTitle', 'seoText'] as const;
+const FIELDS = ['title', 'summary', 'body', 'seoTitle', 'seoText', 'picture', 'link'] as const;
 const wordsOf = (r: Words) => Object.fromEntries(FIELDS.map((k) => [k, r[k]])) as unknown as Words;
 const same = (a: Words, b: Words) => FIELDS.every((k) => a[k] === b[k]);
 
@@ -41,23 +41,23 @@ export function SearchWords({ d, fallback = 'The title' }: { d: Draft; fallback?
   return <Card className="space-y-4 p-5 sm:p-7"><h2 className="text-2xl">How it looks in search</h2><Input label="Search title" maxLength={200} hint={`${d.f.seoTitle.length} characters. Aim for 50 or fewer, as “| SIMrayu” is added. ${fallback} is used if this is empty.`} value={d.f.seoTitle} onChange={(e) => d.up({ seoTitle: e.target.value })} /><Textarea label="Search description" rows={2} maxLength={400} hint={`${d.f.seoText.length} characters. Aim for 155 or fewer. The summary is used if this is empty.`} value={d.f.seoText} onChange={(e) => d.up({ seoText: e.target.value })} /></Card>;
 }
 
-/** Save, review, publish and schedule. `check` gives a message when something is missing. */
-export function Workflow({ d, check }: { d: Draft; check: (sharing: boolean) => boolean }) {
+/** Save, review, publish and schedule. `check` gives a message when something is missing, and `wrong` is true while something typed can’t be saved. */
+export function Workflow({ d, check, wrong = false }: { d: Draft; check: (sharing: boolean) => boolean; wrong?: boolean }) {
   const { can } = useStaff(), { act, busy } = useAct(), [when, setWhen] = useState(`${isoDay(1)}T09:00`), [lawyer, setLawyer] = useState('');
   const { entry, now, dirty, live } = d, policy = entry.type === 'policy', publish = can('content.publish'), done = now.status === 'published' && !dirty;
   const post = (path: string, body: object = {}) => api(`/cms/${path}`, body), approved = policy ? { approvedBy: lawyer.trim() } : {}, ok = !policy || lawyer.trim().length >= 3;
   const at = `${when}:00+05:45`, later = !!when && Date.parse(at) > Date.now();
   // The question opens only when there is something to publish.
-  const complete = !!d.f.title.trim() && (!!d.f.body.trim() || entry.type === 'banner');
+  const complete = !wrong && !!d.f.title.trim() && (!!d.f.body.trim() || entry.type === 'banner');
   const signed = policy && <Input className="mt-4" label="Which lawyer approved this exact text?" hint="Kept with this version and in the audit log." value={lawyer} onChange={(e) => setLawyer(e.target.value)} />;
   if (!can('content.edit')) return <Notice>Your role can read this but not change it.</Notice>;
   return <Card className="p-5 sm:p-7"><h2 className="text-2xl">Share it</h2>
     <div className="mt-3 flex flex-wrap items-end gap-2">
-      <Button variant="secondary" disabled={busy || !dirty} onClick={() => check(false) && act(() => d.save(), 'Draft saved')}>Save draft</Button>
-      {now.status !== 'in_review' || dirty ? <Button variant="secondary" disabled={busy || done || now.status === 'scheduled'} onClick={() => check(true) && act(async () => post(`revisions/${await d.ready()}/submit`), 'Sent for review')}>Send for review</Button>
+      <Button variant="secondary" disabled={busy || !dirty || wrong} onClick={() => check(false) && act(() => d.save(), 'Draft saved')}>Save draft</Button>
+      {now.status !== 'in_review' || dirty ? <Button variant="secondary" disabled={busy || done || wrong || now.status === 'scheduled'} onClick={() => check(true) && act(async () => post(`revisions/${await d.ready()}/submit`), 'Sent for review')}>Send for review</Button>
         : <Button variant="secondary" disabled={busy} onClick={() => act(() => post(`revisions/${now.id}/return`), 'Back to draft')}>Back to draft</Button>}
-      {publish && <ConfirmButton label="Publish" title="Publish this?" confirm="Publish" disabled={busy || done || !complete} ready={ok} onConfirm={async () => { await post(`revisions/${await d.ready()}/publish`, approved); }}>It appears on the website within a minute.{signed}</ConfirmButton>}
-      {publish && live && !['banner', 'page', 'guide'].includes(entry.type) && <ConfirmButton variant="danger" label="Take down" title="Take this off the website?" confirm="Take down" onConfirm={() => post(`entries/${entry.id}/unpublish`)}>{policy ? 'The website goes back to the draft with its warning.' : 'Visitors can’t open it any more. You can publish it again later.'}</ConfirmButton>}
+      {publish && <ConfirmButton label="Publish" title="Publish this?" confirm="Publish" disabled={busy || done || !complete} ready={ok} onConfirm={async () => { await post(`revisions/${await d.ready()}/publish`, approved); }}>{entry.type === 'banner' && entry.slug !== 'home' ? 'It appears on the Home screen of the app within a few minutes.' : 'It appears on the website within a minute.'}{signed}</ConfirmButton>}
+      {publish && live && !['page', 'guide'].includes(entry.type) && entry.slug !== 'home' && <ConfirmButton variant="danger" label="Take down" title="Take this off the website?" confirm="Take down" onConfirm={() => post(`entries/${entry.id}/unpublish`)}>{policy ? 'The website goes back to the draft with its warning.' : entry.type === 'banner' ? 'The app stops showing it within a few minutes. You can publish it again later.' : 'Visitors can’t open it any more. You can publish it again later.'}</ConfirmButton>}
     </div>
     {publish ? <div className="mt-5 flex flex-wrap items-end gap-2 border-t border-mint pt-5"><Input label="Publish later (Nepal time)" type="datetime-local" value={when} error={later ? undefined : 'Choose a time in the future'} onChange={(e) => setWhen(e.target.value)} />
       <ConfirmButton variant="secondary" label="Schedule" title="Publish this later?" confirm="Schedule" disabled={busy || done || !later || !complete} ready={ok} onConfirm={async () => { await post(`revisions/${await d.ready()}/schedule`, { publishAt: at, ...approved }); }}>It goes live by itself on {later ? dayTime(at) : 'that day'}, Nepal time.{signed}</ConfirmButton>

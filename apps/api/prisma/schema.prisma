@@ -15,18 +15,19 @@ datasource db {
 // ───────────── Identity ─────────────
 
 model Customer {
-  id              String            @id @default(uuid(7)) @db.Uuid
-  email           String            @unique // always stored in lower case
-  name            String
-  phone           String?
-  passwordHash    String
-  status          CustomerStatus    @default(active)
-  createdAt       DateTime          @default(now()) @db.Timestamptz
-  marketing       Boolean           @default(false) // agreed to offers by email
-  sessions        CustomerSession[]
-  orders          CustomerOrder[]
-  consents        MarketingConsent[]
-  coupons         Coupon[]
+  id           String             @id @default(uuid(7)) @db.Uuid
+  email        String             @unique // always stored in lower case
+  name         String
+  phone        String?
+  passwordHash String
+  status       CustomerStatus     @default(active)
+  createdAt    DateTime           @default(now()) @db.Timestamptz
+  marketing    Boolean            @default(false) // agreed to offers by email
+  currency     Currency? // what prices are shown in. Empty until they choose
+  sessions     CustomerSession[]
+  orders       CustomerOrder[]
+  consents     MarketingConsent[]
+  coupons      Coupon[]
 
   @@map("customer")
 }
@@ -62,12 +63,13 @@ model CustomerSegment {
 }
 
 model CustomerSession {
-  id         String   @id @default(uuid(7)) @db.Uuid
-  tokenHash  String   @unique
-  customerId String   @db.Uuid
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now()) @db.Timestamptz
-  expiresAt  DateTime @db.Timestamptz
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tokenHash  String    @unique
+  customerId String    @db.Uuid
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now()) @db.Timestamptz
+  expiresAt  DateTime  @db.Timestamptz
+  replaces   String?   @db.Uuid // the session this one was swapped for. That one ends soon after this one is first used
 
   @@index([customerId])
   @@map("customer_session")
@@ -155,20 +157,20 @@ enum Environment {
 }
 
 model Supplier {
-  id             String             @id @default(uuid(7)) @db.Uuid
-  code           String             @unique
-  name           String
-  environment    Environment
-  enabled        Boolean            @default(true)
-  orderingPaused Boolean            @default(false)
-  pausedReason   String?
-  creditBalance   Decimal?  @db.Decimal(14, 4) // prepaid credit, as last reported
+  id              String             @id @default(uuid(7)) @db.Uuid
+  code            String             @unique
+  name            String
+  environment     Environment
+  enabled         Boolean            @default(true)
+  orderingPaused  Boolean            @default(false)
+  pausedReason    String?
+  creditBalance   Decimal?           @db.Decimal(14, 4) // prepaid credit, as last reported
   creditCurrency  String?
-  creditCheckedAt DateTime? @db.Timestamptz
-  syncRuns       SupplierSyncRun[]
-  packages       SupplierPackage[]
-  locations      SupplierLocation[]
-  orders         SupplierOrder[]
+  creditCheckedAt DateTime?          @db.Timestamptz
+  syncRuns        SupplierSyncRun[]
+  packages        SupplierPackage[]
+  locations       SupplierLocation[]
+  orders          SupplierOrder[]
 
   @@map("supplier")
 }
@@ -824,6 +826,8 @@ model ContentRevision {
   body        String         @default("")
   seoTitle    String         @default("")
   seoText     String         @default("")
+  picture     String         @default("") // banners: the address of a picture
+  link        String         @default("") // banners: the page it opens, such as /destinations/japan
   note        String         @default("")
   author      String
   staffId     String?        @db.Uuid

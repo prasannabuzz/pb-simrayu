@@ -57,6 +57,10 @@ export class Catalogue {
     if (!d) throw notFound('Destination');
     return { slug: d.slug, name: d.name, kind: d.kind, iso2: d.iso2, note: d.note, seoTitle: d.seoTitle || null, seoText: d.seoText || null, tags: d.tags, covers: d.covers, alsoCoveredBy: d.coveredBy, packages: d.packages.map(packageView) };
   }
+  async packages(featured?: boolean) {
+    const list = await this.db.package.findMany({ where: { ...onSale, kind: 'sim', featured }, include: withPrices });
+    return list.map(packageView).sort((a, b) => a.price.NPR - b.price.NPR).slice(0, 100);
+  }
   async package(slug: string) {
     const p = await this.db.package.findFirst({ where: { slug, ...onSale, kind: 'sim' }, include: withPrices });
     if (!p) throw notFound('Plan');

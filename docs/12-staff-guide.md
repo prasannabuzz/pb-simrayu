@@ -21,7 +21,7 @@ You see only the pages your role needs. If something is missing, ask an administ
 
 ## Every morning in Operations
 
-1. **Dashboard:** read the alerts, then work through "Needs a person". Press "Mark as done" on an alert once it is handled.
+1. **Dashboard:** read the alerts, then work through "Needs a person". Press "Mark as done" on an alert once it is handled. An alert that a payment company **is not answering** needs nothing from you: we keep asking, and it closes by itself.
 2. **Bank transfers:** check each one against the bank statement.
 3. **Refunds:** approve or decline requests.
 4. **Support:** answer "To answer".
@@ -85,6 +85,16 @@ Messages come from the website's contact form. If the order number doesn't belon
 - **Policies** can be published only with the name of the lawyer who approved that exact text. Until then the website shows a draft with a warning.
 - **Homepage:** change the opening words, and hide or move sections.
 - **Questions** and **Destination pages:** the order of questions and the words on a destination page change on the website at once, without review.
+
+## The phone app
+
+**Banners** (CMS). Press **New app banner**. Give it a title and a short text. You can add the address of a picture we may use, and a page it opens, such as `/destinations/japan`. It appears on the app's Home screen after you publish it. **Take down** removes it.
+
+**Featured plans** (Operations, Catalogue). A plan marked as featured also appears on the app's Home screen under "Picked by our team".
+
+**Notice and oldest version** (Operations, Settings, Phone app). A notice shows at the top of Home until the customer closes it. **Raise the oldest version only when the newer one is in the store.** Customers on older versions can't open their eSIMs until they update.
+
+**Deleted customers.** Customers can delete their account in the app or on the website. Their orders then say "Deleted customer", and their support messages are gone. This can't be undone.
 
 ## Who can do what
 

@@ -1,11 +1,13 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { AppConfigController } from './app-config.controller.ts';
 import { CatalogueController } from './catalogue/catalogue.controller.ts';
 import { Catalogue } from './catalogue/catalogue.service.ts';
 import { CatalogueSync } from './catalogue/sync.service.ts';
 import { CmsController, ContentController } from './cms/cms.controller.ts';
 import { ErrorFilter } from './common/errors.ts';
-import { RateLimiter, RateLimitGuard } from './common/rate-limit.ts';
+import { AccountLimitGuard, RateLimiter, RateLimitGuard } from './common/rate-limit.ts';
+import { AnswerCheck } from './common/zod.ts';
 import { CONFIG, type Config } from './config.ts';
 import { Db } from './db/db.service.ts';
 import { Fulfilment } from './fulfilment/fulfilment.service.ts';
@@ -14,6 +16,7 @@ import { Audit } from './identity/audit.service.ts';
 import { AuthGuard, Sessions } from './identity/auth.ts';
 import { CustomersController } from './identity/customers.controller.ts';
 import { StaffController } from './identity/staff.controller.ts';
+import { AccountDeletion } from './identity/deletion.service.ts';
 import { Tokens } from './identity/tokens.service.ts';
 import { Jobs } from './jobs/jobs.service.ts';
 import { JobRunner } from './jobs/runner.ts';
@@ -52,15 +55,16 @@ export class AppModule {
   static with(config: Config): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, CatalogueController, CustomersController, OrdersController, ContentController, StaffController, OpsOrdersController, OpsCatalogueController, ReportsController, OpsMarketingController, FriendsController, OpsSupportController, SupportController, CmsController, WebhooksController, PaymentWebhooksController, ...(config.local ? [MockController] : [])],
+      controllers: [HealthController, AppConfigController, CatalogueController, CustomersController, OrdersController, ContentController, StaffController, OpsOrdersController, OpsCatalogueController, ReportsController, OpsMarketingController, FriendsController, OpsSupportController, SupportController, CmsController, WebhooksController, PaymentWebhooksController, ...(config.local ? [MockController] : [])],
       providers: [
-        { provide: CONFIG, useValue: config }, Db, Settings, RateLimiter, Sessions, Tokens, Audit, Jobs, JobRunner, Notify, MockMailer,
+        { provide: CONFIG, useValue: config }, Db, Settings, RateLimiter, Sessions, Tokens, AccountDeletion, Audit, Jobs, JobRunner, Notify, MockMailer,
         { provide: Mailer, inject: [MockMailer], useFactory: (inbox: MockMailer) => (config.email ? new SmtpMailer(config.email, inbox) : inbox) },
         { provide: ADAPTERS, inject: [Db, RateLimiter], useFactory: (db: Db, limiter: RateLimiter) => [...(config.local ? [new MockSupplier(db)] : []), ...(config.airalo ? [new AiraloSupplier(config.airalo, new SharedToken(limiter, config.encryptionKey, config.airalo))] : [])] }, Suppliers,
         { provide: MOCK_GATEWAY, inject: [Db], useFactory: (db: Db) => new MockGateway(db, `http://localhost:${config.port}/v1/mock/pay`) },
         { provide: GATEWAYS, inject: [MOCK_GATEWAY], useFactory: (g: MockGateway) => [...(config.local ? [g] : []), ...connected(config)] },
         Catalogue, CatalogueSync, Pricing, Quotes, OrderAccessService, Orders, Referrals, Payments, Refunds, Reconciliation, Fulfilment, SupplierAccounts,
-        { provide: APP_FILTER, useClass: ErrorFilter }, { provide: APP_GUARD, useClass: RateLimitGuard }, { provide: APP_GUARD, useClass: AuthGuard },
+        { provide: APP_FILTER, useClass: ErrorFilter }, { provide: APP_GUARD, useClass: RateLimitGuard }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_GUARD, useClass: AccountLimitGuard },
+        ...(config.env === 'test' ? [{ provide: APP_INTERCEPTOR, useClass: AnswerCheck }] : []),
       ],
     };
   }

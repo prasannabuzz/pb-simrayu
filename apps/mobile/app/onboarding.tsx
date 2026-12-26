@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { Bars } from '@/components/bars';
 import { Scene } from '@/components/scene';
+import { TestBar } from '@/components/screen';
 import { T } from '@/components/text';
 import { usePrefs } from '@/lib/prefs';
-import { SampleBar } from '@/sample/bar';
 import { color, shared, space } from '@/theme';
 
 const pages = [
@@ -21,7 +21,7 @@ export default function Onboarding() {
   const leave = (to: '/' | '/sign-in') => { seen(true); router.replace('/'); if (to !== '/') router.push(to); };
   return (
     <View style={[s.page, { paddingTop: safe.top, paddingBottom: safe.bottom + space.m }]}>
-      <SampleBar />
+      <TestBar />
       <View style={[shared.row, s.top]}><Image accessibilityLabel="SIMrayu" source={require('../assets/logo.png')} style={s.logo} resizeMode="contain" /><Button kind="quiet" onPress={() => leave('/')}>Skip</Button></View>
       <ScrollView ref={list as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={shared.fill} onMomentumScrollEnd={(e) => setAt(Math.round(e.nativeEvent.contentOffset.x / width))}>
         {pages.map(([place, title, text], i) => <ScrollView key={title} style={{ width }} contentContainerStyle={s.one} accessibilityElementsHidden={i !== at} importantForAccessibility={i === at ? 'auto' : 'no-hide-descendants'}><Scene place={place} height={Math.min(300, height * 0.34)} style={s.scene} /><T as="display" style={{ marginTop: space.xl }}>{title}</T><T style={{ fontSize: 18, lineHeight: 27 }} color={color.quiet}>{text}</T></ScrollView>)}

@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { decrypt, randomCode } from '../common/crypto.ts';
 import { AppError, badRequest, conflict, isUniqueViolation, notFound } from '../common/errors.ts';
+import { paged } from '../common/zod.ts';
 import { CONFIG, type Config } from '../config.ts';
-import { Db, lockOrder } from '../db/db.service.ts';
+import { Db, lockOrder, type Tx } from '../db/db.service.ts';
 import type { CustomerOrder, Prisma } from '../generated/prisma/client.ts';
 import { Audit } from '../identity/audit.service.ts';
 import type { SignedInCustomer, StaffMember } from '../identity/auth.ts';
@@ -23,8 +24,8 @@ export class Orders {
   }
 
   /** The same idempotency key always returns the same order, so a double click cannot buy twice. */
-  async place(b: PlaceOrder, idempotencyKey: string, customer?: SignedInCustomer): Promise<{ number: string; accessToken: string }> {
-    const again = await this.repeat(b, idempotencyKey);
+  async place(b: PlaceOrder, idempotencyKey: string, customer?: SignedInCustomer, app = false): Promise<{ number: string; accessToken: string; followToken?: string }> {
+    const again = await this.repeat(b, idempotencyKey, app);
     if (again) return again;
     const quote = await this.db.quote.findUnique({ where: { id: b.quoteId } });
     if (!quote) throw notFound('Quote');
@@ -42,20 +43,22 @@ export class Orders {
         });
         if (quote.couponId) await redeem(tx, quote.couponId, o);
         await this.jobs.add(tx, 'order.expire', { orderId: o.id }, { delayMs: 24 * HOUR });
-        return { number: o.number, accessToken: await this.access.grant(tx, o.id, 'checkout') };
+        return this.keys(tx, o, app);
       });
     } catch (e) {
       if (!isUniqueViolation(e)) throw e;
-      const twin = await this.repeat(b, idempotencyKey);
+      const twin = await this.repeat(b, idempotencyKey, app);
       if (twin) return twin;
       throw conflict('quote_used', 'This price was already used for another order');
     }
   }
-  private async repeat(b: PlaceOrder, idempotencyKey: string) {
+  /** Phones keep orders for a long time, so the app also gets a key that still shows progress after the first one ends. */
+  private async keys(tx: Tx, o: { id: string; number: string }, app: boolean) { return { number: o.number, accessToken: await this.access.grant(tx, o.id, 'checkout'), ...(app && { followToken: await this.access.grant(tx, o.id, 'link') }) }; }
+  private async repeat(b: PlaceOrder, idempotencyKey: string, app: boolean) {
     const o = await this.db.customerOrder.findUnique({ where: { idempotencyKey } });
     if (!o) return;
     if (o.quoteId !== b.quoteId || o.email !== b.email) throw conflict('key_reused', 'That idempotency key belongs to a different order');
-    return { number: o.number, accessToken: await this.access.grant(this.db, o.id, 'checkout') };
+    return this.keys(this.db, o, app);
   }
 
   /** Closes an order nobody paid for. One with money possibly on its way is left alone. */
@@ -101,9 +104,21 @@ export class Orders {
       refunds: refunds.map((r) => ({ status: r.status, amountMinor: r.amountMinor, currency: r.currency, createdAt: r.createdAt, completedAt: r.completedAt })),
     };
   }
-  async listFor(customerId: string) {
-    const list = await this.db.customerOrder.findMany({ where: { customerId }, include: { items: { include: { supplierOrders: { select: { esims: { select: { id: true } } } } } } }, orderBy: { createdAt: 'desc' }, take: 100 });
-    return list.map((o) => ({ number: o.number, createdAt: o.createdAt, stage: stage(o), kind: o.items[0]!.kind, package: o.items[0]!.packageSnapshot, quantity: o.items[0]!.quantity, totalMinor: o.totalMinor, currency: o.currency, esims: o.items[0]!.supplierOrders.flatMap((s) => s.esims) }));
+  async listFor(customerId: string, page: { page: number; size: number }) {
+    const list = await this.db.customerOrder.findMany({ where: { customerId }, include: { items: { include: { supplierOrders: { select: { esims: { select: { id: true } } } } } } }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], ...paged(page) });
+    return list.map((o) => ({ number: o.number, environment: o.environment, createdAt: o.createdAt, stage: stage(o), payment: o.paymentStatus, delivery: o.deliveryStatus, kind: o.items[0]!.kind, package: o.items[0]!.packageSnapshot, quantity: o.items[0]!.quantity, totalMinor: o.totalMinor, currency: o.currency, esims: o.items[0]!.supplierOrders.flatMap((s) => s.esims) }));
+  }
+
+  /** One line for each eSIM, and one for each order still being prepared. Asks no supplier and reads no code. */
+  async esimsFor(customerId: string, page: { page: number; size: number }) {
+    const list = await this.db.customerOrder.findMany({
+      where: { customerId, paymentStatus: { in: ['paid', 'refund_pending', 'partially_refunded', 'refunded'] }, fulfilmentStatus: { notIn: ['failed', 'cancelled'] }, items: { some: { kind: 'sim' } } },
+      include: { items: { include: { supplierOrders: { include: { esims: { select: { id: true, usage: { orderBy: { at: 'desc' }, take: 1 } }, orderBy: { iccid: 'asc' } } } } } } }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], ...paged(page),
+    });
+    return list.flatMap((o) => {
+      const line = { order: o.number, environment: o.environment, package: o.items[0]!.packageSnapshot, orderedAt: o.createdAt, stage: stage(o) }, esims = o.items[0]!.supplierOrders.flatMap((s) => s.esims);
+      return line.stage === 'preparing' || !esims.length ? [{ id: null as string | null, ...line, usage: null }] : esims.map((e) => ({ id: e.id as string | null, ...line, usage: e.usage[0] ? showUsage(e.usage[0]) : null }));
+    });
   }
 
   /** The QR codes. Opening them counts as delivery. */
@@ -122,14 +137,13 @@ export class Orders {
   /** Asks the supplier at most once every 20 minutes. If the supplier cannot answer, the last known figure is used. */
   async usage(o: CustomerOrder, esimId: string) {
     const e = await this.esim(o, esimId), last = await this.db.esimUsage.findFirst({ where: { esimId }, orderBy: { at: 'desc' } });
-    const show = (u: { status: string; unlimited: boolean; totalMb: number | null; remainingMb: number | null; expiresAt: Date | null; at: Date }) => ({ status: u.status, unlimited: u.unlimited, totalMb: u.totalMb, remainingMb: u.remainingMb, expiresAt: u.expiresAt, checkedAt: u.at });
-    if (last && Date.now() - last.at.getTime() < USAGE_CACHE_MS) return show(last);
+    if (last && Date.now() - last.at.getTime() < USAGE_CACHE_MS) return showUsage(last);
     let u: Usage | undefined;
     try { u = await this.suppliers.for(e.supplierOrder.supplier).getUsage?.(e.iccid); } catch { /* shown as the last known figure below */ }
     // Airalo's sandbox reports an unlimited plan as 0 of 0. The plan that was sold is the better source.
     if (u && (e.supplierOrder.item.packageSnapshot as { unlimited?: boolean }).unlimited) u = { ...u, unlimited: true, totalMb: null, remainingMb: null };
-    if (u) return show(await this.db.esimUsage.create({ data: { esimId, ...u } }));
-    if (last) return show(last);
+    if (u) return showUsage(await this.db.esimUsage.create({ data: { esimId, ...u } }));
+    if (last) return showUsage(last);
     throw new AppError(503, 'usage_unavailable', 'We cannot see the data left on this eSIM right now');
   }
 
@@ -148,6 +162,8 @@ export class Orders {
   /** The order an eSIM must be in before anything is added to it. */
   async checkTopUp(o: CustomerOrder) { if (['refund_pending', 'refunded'].includes(o.paymentStatus)) throw badRequest('refunded', 'This eSIM was refunded, so data cannot be added'); }
 }
+
+const showUsage = (u: { status: string; unlimited: boolean; totalMb: number | null; remainingMb: number | null; expiresAt: Date | null; at: Date }) => ({ status: u.status, unlimited: u.unlimited, totalMb: u.totalMb, remainingMb: u.remainingMb, expiresAt: u.expiresAt, checkedAt: u.at });
 
 /** One word for the customer's page. The website turns it into a sentence. */
 export function stage(o: Pick<Prisma.CustomerOrderGetPayload<object>, 'paymentStatus' | 'fulfilmentStatus' | 'deliveryStatus'>) {
