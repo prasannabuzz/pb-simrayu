@@ -25,7 +25,7 @@ export function StoreProvider({ apiUrl, places, children }: { apiUrl: string; pl
     getSession().then(signIn, () => {}).finally(() => setReady(true));
   }, [signIn]);
   const value = useMemo<Store>(() => ({
-    places, first: firstStop(places), testInbox: /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(apiUrl) ? `${apiUrl}/v1/mock/inbox` : null,
+    places, first: firstStop(places), testInbox: apiUrl.startsWith('http://') ? `${apiUrl}/v1/mock/inbox` : null,
     // The choice also goes with the account, so the phone app shows the same.
     currency, setCurrency: (c) => { set(c); write(CURRENCY, c); if (customer) api<{ customer: Customer }>('/auth/me', { method: 'PATCH', body: { currency: c } }).then((r) => setCustomer(r.customer), () => {}); }, money: (p) => formatMoney(p[currency], currency),
     ready, customer, signIn, update: setCustomer,
