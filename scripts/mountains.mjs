@@ -1,7 +1,7 @@
 // Draws Concept H's mountain picture from numbers: an imagined Himalayan ridge above the clouds, in the brand's greens. No photo is used.
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
-const W = 2400, H = 1500, seed = Number(process.argv[2] ?? 31), out = process.argv[3] ?? fileURLToPath(new URL('../preview/concept-h/public/mountains.webp', import.meta.url));
+const W = 2400, H = 1500, seed = Number(process.argv[2] ?? 31), out = process.argv[3] ?? fileURLToPath(new URL('../preview/web/concept-h/public/mountains.webp', import.meta.url));
 const hash = (x, y) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(seed, 144269); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * f * (f * (f * 6 - 15) + 10), v = g * g * g * (g * (g * 6 - 15) + 10), a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 const fbm = (x, y, n) => { let s = 0, a = 0.5; for (let k = 0; k < n; k++) { s += a * noise(x, y); x = x * 2.03 + 17; y = y * 2.03 + 9; a *= 0.5; } return s; };

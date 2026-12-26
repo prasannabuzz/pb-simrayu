@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "@simrayu/ui/theme.css";
+@source "../../../../packages/ui/src";
+@source "../../../../packages/storefront/src";
+
+/* Concept L: Concept J in the colours of Brand guidelines v4.0 (Indigo Dusk, December 2026).
+   To try another palette, change the values in the first block only. */
+@theme {
+  --color-indigo: #3f43b5;   /* actions, links, the chosen size */
+  --color-midnight: #1c1b3a; /* the guide's Ink: headings, dark sections, button hover */
+  --color-cloud: #f8f7fc;    /* page */
+  --color-lilac: #e8e7fa;    /* tinted panels, hover */
+  --color-apricot: #ffb07a;  /* accent, and the Buy button on dark panels */
+  --color-haze: #d9d8f5;     /* quiet text on dark */
+  --color-slate: #5e5f7a;    /* secondary text */
+  --color-emerald: #01924f;  /* green means connected, done or data left */
+  --color-leaf: #005f35;     /* the guide's Forest: green text and panels */
+  --color-ink: #25243f;      /* body text */
+
+  /* The shared package still uses the v1 names. */
+  --color-forest: var(--color-indigo);
+  --color-pine: var(--color-midnight);
+  --color-mist: var(--color-cloud);
+  --color-mint: var(--color-lilac);
+  --color-lime: var(--color-apricot);
+  --color-muted: var(--color-slate);
+
+  --radius-card: 20px;
+  --shadow-soft: 0 4px 14px rgb(28 27 58 / 0.08);
+}
+@layer base {
+  body { background: var(--color-cloud); }
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; }
+  h1 { letter-spacing: -0.025em; }
+  :focus-visible { outline-color: var(--color-midnight); }
+  .on-dark :focus-visible { outline-color: var(--color-apricot); }
+}
+@keyframes dropdown-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+.dropdown-in { animation: dropdown-in 0.14s ease-out; }
+.sheet-in { animation: sheet-in 0.22s ease-out; }
+/* The shared form boxes have a tinted border. Grey keeps the form quiet, and leaves colour for the chosen field and for mistakes. */
+.border-forest\/35:not(.border-danger) { border-color: color-mix(in srgb, var(--color-midnight) 45%, transparent); }

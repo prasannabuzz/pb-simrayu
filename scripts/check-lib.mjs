@@ -21,7 +21,7 @@ export async function start(ports = all) {
   const apps = Object.entries(ports).filter(([a]) => a !== 'front');
   const urls = { index: front, web: ports.web && at('web'), ops: ports.ops && at('ops'), cms: ports.cms && at('cms'), ...Object.fromEntries(letters.map((c) => [concept(c), `${front ?? at(concept(c))}/concept-${c}`])), ...Object.fromEntries(['ops', 'cms'].map((p) => [`preview-${p}`, `${front ?? at(`preview-${p}`)}/${p}`])) };
   const api = ['web', 'ops', 'cms'].some((a) => ports[a]) ? await startApi(Object.fromEntries(['web', 'ops', 'cms'].filter((a) => ports[a]).map((a) => [a, at(a)])), at(['web', 'ops', 'cms'].find((a) => ports[a]))) : null; // The designs in the preview folder have no API.
-  const servers = apps.map(([a, p]) => spawn(process.execPath, [`${root}node_modules/next/dist/bin/next`, 'start', '-p', String(p)], { cwd: `${root}${/^(index|concept-|preview-)/.test(a) ? 'preview' : 'apps'}/${a.replace('preview-', '')}`, stdio: 'ignore', env: { ...process.env, ...(api && { API_URL: api.url }) } }));
+  const servers = apps.map(([a, p]) => spawn(process.execPath, [`${root}node_modules/next/dist/bin/next`, 'start', '-p', String(p)], { cwd: `${root}${/^(index|concept-|preview-)/.test(a) ? 'preview' : 'apps'}/${a.startsWith('concept-') ? 'web/' : ''}${a.replace('preview-', '')}`, stdio: 'ignore', env: { ...process.env, ...(api && { API_URL: api.url }) } }));
   const chrome = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   if (!existsSync(chrome)) throw new Error('Set CHROME_PATH to a Chrome executable');
   let browser;
