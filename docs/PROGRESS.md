@@ -2,6 +2,58 @@
 
 Updated 26 December 2026.
 
+The website, Operations, CMS and backend are built and work together, but SIMrayu cannot sell a real eSIM yet. The supplier and payment connections have only been tested against pretend versions of Airalo, Khalti, eSewa and Stripe.
+
+- **Approved:** Phases 1 to 3, and mobile phases M1 to M3.
+- **Built, not finished:** Phases 4, 5 and 6.
+- **Not finished or not started:** Phase 7 has begun. Phase 8 and mobile phases M4 to M8 have not.
+
+## Blocked
+
+Reasons and proposals are in [document 9](09-blockers-and-roadmap.md).
+
+| Waiting for | What it holds up | Who can unblock it |
+|---|---|---|
+| Airalo sandbox credentials | Finishing Phase 4, and installing a real test eSIM from the app | Business, from Airalo |
+| Khalti sandbox key | Finishing Phase 5. Khalti's test server also timed out from the development computer on 26 December 2026 | Business, from Khalti |
+| eSewa test server | Finishing Phase 5. The public test account is set up, but the server timed out on 26 December 2026. Try another network, or ask eSewa | Business and developer |
+| ConnectIPS and Fonepay specifications and merchant accounts | Building both payment methods | Bank or provider |
+| A company in a country Stripe supports | Card payments through Stripe | Business |
+| A Nepali bank's card gateway | International cards without Stripe | Business and bank |
+| Hosting choice, and registering simrayu.com | Staging, links that open the app, and the final email domain | Business and developer |
+| File storage, chosen with the hosting | The CMS media library, and uploading bank-transfer proofs | Business and developer |
+| Apple Developer and Google Play accounts | iPhone push messages, test builds for others, and the store release | Business |
+| Real phones that support eSIM: one iPhone and two makes of Android | Testing eSIM installation. Simulators cannot do it | Business |
+| WhatsApp Business approval and number | WhatsApp support on the website and in the app | Business |
+
+Needed before taking real money:
+
+- [ ] The telecom authority's written answer on certificates for eSIMs, and on use inside Nepal
+- [ ] Enough margin on Airalo's real wholesale prices
+- [ ] A way to pay Airalo in US dollars, confirmed by the bank
+- [ ] VAT, e-commerce registration, refunds and privacy law checked by a lawyer and an accountant
+- [ ] The SIMrayu name checked as a trademark
+
+Decisions for the business:
+
+- [ ] Which company is the merchant
+- [ ] Default markup and minimum margin
+- [ ] Friend-code discounts and limits. The 10% and 10% in the sample data are placeholders
+- [ ] Prices with or without VAT
+- [ ] Exchange-rate buffer
+- [ ] Refund promise
+- [ ] Languages at launch
+- [ ] Colours for errors, warnings and information, which the brand guide does not define
+
+## Can be done now
+
+- [x] Pull request 19 merged into `develop`: plans load in the Android emulator
+- [ ] `develop` merged into `main`, which does not have the app's connection to the real API yet
+- [ ] Staff trial day, then Phase 6 approved
+- [ ] Website tested on real phones, in Safari and with a screen reader
+- [ ] App tried on a real iPhone and a real Android phone
+- [ ] Decided whether the GitHub repository and its GitHub Pages site stay public. Both are public today
+
 ## Phase 1: discovery and architecture
 
 - [x] Brand guidelines read; logos and tokens saved
@@ -71,6 +123,7 @@ Details in documents [5](05-suppliers-and-airalo.md) and [11](11-backend.md).
 - [ ] Sandbox credentials received, and `npm run airalo -w @simrayu/api -- check` passes
 - [ ] **A purchase in Airalo's real sandbox works end to end**
 - [x] Email provider chosen (Mailjet), and a real email received
+- [x] Customers no longer get the "eSIM is ready" email twice
 - [ ] Approval from the business
 
 ## Phase 6: Operations and CMS
@@ -91,7 +144,13 @@ Started before Phase 5. Details in documents [11](11-backend.md) and [12](12-sta
 - [ ] **Trial day: staff work without developers** (checklist in document 12)
 - [ ] Approval from the business
 
-Left out: sending campaigns (needs an email provider); testimonials (no real reviews yet); the media library (needs file storage).
+Planned, not built:
+
+- [ ] Sending email campaigns to customer groups. The groups can be downloaded today
+- [ ] Testimonials, once there are real reviews
+- [ ] The media library, once there is file storage
+- [ ] Comparing our supplier orders with Airalo's records
+- [ ] Airalo's own list of compatible phones. The website uses our list
 
 ## Phase 5: payments
 
@@ -102,6 +161,7 @@ Details in documents [6](06-payments.md) and [11](11-backend.md#payments).
 - [x] Refunds through Khalti (full) and Stripe. The rest go to Finance by hand
 - [x] Compare a company's statement with our payments
 - [x] Works end to end against pretend companies: 173 backend tests, 49 website journeys, 29 staff journeys
+- [x] Paid orders no longer stay on "confirming your payment" when a payment company cannot be reached
 - [ ] Khalti sandbox key received, and `npm run payments -w @simrayu/api -- check khalti --refund` passes
 - [ ] eSewa's test server reached, and `npm run payments -w @simrayu/api -- check esewa --wait` passes
 - [ ] **Sandbox payments reconcile exactly**
@@ -114,8 +174,17 @@ Details in documents [6](06-payments.md) and [11](11-backend.md#payments).
 - [ ] Phase 7: quality and staging
   - [x] A safe way to create the first administrator on a new server ([document 11](11-backend.md#the-first-administrator))
   - [x] Automatic test runs written for GitHub
-  - [ ] First run on GitHub passes
+  - [x] First run on GitHub passes (24 December 2026)
+  - [ ] Hosting, deployment and a staging copy
+  - [ ] Country notes, regions and the phone list filled in for a new server. Only sample data has them today
+  - [ ] Security, load and accessibility tests
+  - [ ] A backup proven to restore
 - [ ] Phase 8: launch
+  - [ ] Production accounts, including a separate permanent Airalo sandbox account
+  - [ ] Email domain records (SPF and DKIM) for Mailjet
+  - [ ] Policies approved by a lawyer
+  - [ ] Company registration, contact and social details on the website
+  - [ ] Production guide written, and staff trained
 
 ## Mobile app
 
@@ -138,18 +207,19 @@ Details in documents [13](13-mobile-architecture.md) and [14](14-mobile-design.m
 - [x] M3: tried by hand in the iPhone simulator: an order from the website appears in the app, and the other way round
 - [x] M3: the same tried in the Android emulator, also as a guest. The payment page was finished in a browser on the computer, because Chrome there had not been set up
 - [x] M3: approved on 26 December 2026
-- [ ] M4: payments
-- [ ] M5: installing and managing eSIMs
-- [ ] M6: push messages and support
-- [ ] M7: quality
-- [ ] M8: stores
+- [x] The app no longer signs people out when a reply is lost on a weak connection
+- [ ] M4: return to the app after paying, and eSewa in the app. On hold until the business says to start
+- [ ] M5: installing and managing eSIMs, top-ups and receipts
+- [ ] M6: push messages, message history and support messages
+- [ ] M7: security, speed, accessibility and weak networks, plus unlocking with face or finger
+- [ ] M8: store listings, signing and release. Both stores' payment rules checked first, because they are the largest risk
 
 ## Integration status
 
 | Integration | Status |
 |---|---|
 | Airalo | Built and tested against a pretend Airalo. No credentials yet. Not connected |
-| Khalti, eSewa | Built and tested against pretend ones. No sandbox payment yet. Not connected |
+| Khalti, eSewa | Built and tested against pretend ones. No sandbox payment yet: both test servers timed out on 26 December 2026. Not connected |
 | Stripe | Built and tested against a pretend one. Nepal is not on its country list |
 | ConnectIPS, Fonepay, bank cards | Specification needed |
 | Link, PayPal | Not available to a Nepal merchant, as far as we found |
@@ -164,9 +234,9 @@ Details in documents [13](13-mobile-architecture.md) and [14](14-mobile-design.m
 | Architecture diagrams, ERD | 1 | Done |
 | Customer site, Operations, CMS | 2, 3, 6 | Built, on the real backend |
 | Backend APIs, database, accounts, pricing, API docs | 3 | Built. Runs with a mock supplier and mock payments |
-| Airalo and supplier layer, delivery, email | 4 | Built. Not yet used with a real Airalo account or email provider |
+| Airalo and supplier layer, delivery, email | 4 | Built. Email works through Mailjet. Not yet used with a real Airalo account |
 | Payment framework | 5 | Built, with Khalti, eSewa, Stripe and bank transfer. Not yet used with a real sandbox |
 | Reporting, staff documentation | 6 | Built. Waiting for the trial day |
-| Automated tests | 3 to 7 | Prototype checks and backend tests written |
+| Automated tests | 3 to 7 | Prototype, backend and app tests written, and passing on GitHub |
 | Environment, deployment and staging | 3 to 7 | Not started |
 | Production guide | 8 | Not started |
