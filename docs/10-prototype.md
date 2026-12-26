@@ -9,9 +9,9 @@ The prototype was a customer website, an Operations portal and a CMS with sample
 | Website | `npm run dev:web` | http://localhost:3000 |
 | Operations | `npm run dev:ops` | http://localhost:3001 |
 | CMS | `npm run dev:cms` | http://localhost:3002 |
-| Design index, all ten designs, and the earlier Operations and CMS | `npm run preview` | http://localhost:3003 |
+| Design index, all eleven designs, and the earlier Operations and CMS | `npm run preview` | http://localhost:3003 |
 
-The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept J at `/concept-j`. The earlier Operations and CMS are at `/ops` and `/cms`. It also uses ports 3201 to 3212.
+The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept K at `/concept-k`. The earlier Operations and CMS are at `/ops` and `/cms`. It also uses ports 3201 to 3213.
 
 Run `npm install` once first. To check everything: `npm run build` and `npm run build:preview`, then `npm test`, `npm run check:pages` and `npm run check:flows` (the last two need Chrome).
 
@@ -65,6 +65,7 @@ Redesigned on 24 December 2026 to match the website. The earlier versions are ke
 - **Concept J has Sign out in the header**, where Sign in sits for guests, on every page. It is also in the menu panel. On phones under 360 px wide it is only in the panel. The other concepts keep it on the account page.
 - **Concept J has its own sign in, sign up and forgot password forms** (`preview/concept-j/components/field.tsx`). The password box works here, unlike in the other concepts, with a button to show what was typed. Nothing typed in it is checked, sent or saved. The 8-character minimum is a proposal for Phase 3. The link in the reset email opens `/reset-password`, where someone chooses a new password. An expired or used link has its own message (`/reset-password?expired=1`). In the prototype, both open from the "Check your email" screen. How long a link lasts is a Phase 3 decision. The Figma copy has all of these screens.
 - **Concept J has its own dropdowns** (`preview/concept-j/components/dropdown.tsx`), not the browser's. Places show a flag and lowest price. On a phone the list opens as a sheet from the bottom. The arrow keys, typing a name, Enter, Escape and Tab all work. The other concepts still use the browser's dropdowns.
+- **Concept K is Concept J in the colours and logo of brand guidelines v3.0 (Rhododendron)**, made to try another colour theme. It is not the website's theme. Layout, words and journeys are the same. All its colours are at the top of `preview/concept-k/app/globals.css`; the drawings have their own in `components/scene.tsx`. Its logo files are in `brand/logo-v3`. Green is kept for the logo, plants in the drawings, and things that are done, connected or left to use.
 - To refresh the pictures on the index: `npm run build:preview`, `npm run shots`, then `npm run build:preview` again.
 
 ## What is real and what is sample
@@ -101,7 +102,7 @@ This describes the designs in the `preview` folder.
 | `packages/kit` | The chosen design's parts, shared by the website, Operations and CMS |
 | `preview/ops`, `preview/cms` | Earlier Operations and CMS |
 | `preview/index` | Design index |
-| `preview/concept-a` to `preview/concept-j` | The ten designs |
+| `preview/concept-a` to `preview/concept-k` | The eleven designs |
 | `packages/storefront` | Page text shared by the website and all designs; orders and currency for the designs |
 | `packages/ui` | Shared brand theme and components |
 | `packages/mock-data` | Sample data, price calculation, order states, tests |
