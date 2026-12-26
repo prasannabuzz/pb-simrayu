@@ -59,7 +59,7 @@ Do not send credentials in chat or email. They go straight into the secrets mana
 | Exchange-rate buffer | 2% |
 | Refund promise | No wider than Airalo's: 30 days, no data used. Always refund if we fail to deliver |
 | Nepali language at launch | English first, structure ready for Nepali |
-| Testimonials | Real reviews only. The section stays hidden until they exist |
+| Testimonials | Real reviews only. The section stays hidden until three are published |
 | eYatra customers | Do not import without their consent |
 
 ## Roadmap

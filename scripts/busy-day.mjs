@@ -22,6 +22,12 @@ export async function sharer(api, marketing = false, name = 'Sample Sharer') {
   const mine = await (await fetch(`${api.url}/v1/referrals/mine`, { method: 'POST', headers: { origin: api.web, cookie, 'x-csrf-token': csrfToken } })).json();
   return { email, code: mine.code, cookie };
 }
+/** Enough approved testimonials for the homepage, and one that waits. */
+export async function testimonials(api) {
+  const said = [['Asha', 'It worked as soon as we landed.'], ['Bikash With-A-Rather-Long-Family-Name', 'I kept my Nepali number on for the bank and used this for data. Maps, calls home and the office chat all worked.\n\nI will use it again next year.'], ['A student from Pokhara', 'Paid in rupees, scanned the code at home, done.'], ['Waiting Person', 'This one is not approved yet.']];
+  const orders = await Promise.all(said.map((_, i) => make(api, 'delivered', i % 2 ? 'japan-5gb-30d' : 'india-5gb-30d')));
+  for (const [i, [name, text]] of said.entries()) { const { id } = await api.act('content', '/cms/testimonials', { orderNumber: orders[i].number, name, text, permission: 'Sample permission', agreed: true }); if (i < 3) await api.act('content', `/cms/testimonials/${id}/publish`, {}); }
+}
 export async function busyDay(api) {
   await sharer(api, true, 'Asha Sample'); await sharer(api, false, 'Bikash With-A-Rather-Long-Family-Name');
   for (const [name, rules] of [['Going to Japan or Qatar again', { minOrders: 2, places: ['japan', 'qatar'] }], ['New this month', { joinedWithinDays: 30 }]]) await api.act('marketing', '/ops/segments', { name, rules });

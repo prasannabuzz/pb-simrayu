@@ -1,5 +1,5 @@
 import type { Method, Order, Stage } from './api.ts';
-export type { AppConfig, BankAccount, Customer, Esim, EsimLine, Friends, Listed, Method, Order, OrderLine, PaymentStatus, Placed, Quote, Session, SignedIn, Snapshot, Stage, Started, Usage, Words } from './api.ts';
+export type { AppConfig, BankAccount, Customer, Esim, EsimLine, Friends, Listed, Method, Order, OrderLine, PaymentStatus, Placed, Quote, Session, SignedIn, Snapshot, Stage, Started, Testimonial, Usage, Words } from './api.ts';
 
 /** An answer the page can act on. `code` is stable; `message` can be shown as it is. */
 export class ApiError extends Error {

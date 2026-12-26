@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { busyDay, sharer } from './busy-day.mjs';
+import { busyDay, sharer, testimonials } from './busy-day.mjs';
 import { all, atOnce, start, watch } from './check-lib.mjs';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -11,7 +11,7 @@ const site = ['/', '/destinations', '/destinations?type=region', '/destinations?
 const extra = ['/compare?place=india', '/sign-in?new=1'], forms = ['/sign-in?reset=1', '/reset-password', '/reset-password?expired=1'];
 const ops = ['/', '/orders', '/orders/SR-26412', '/orders/SR-26411', '/orders/SR-26406', '/fulfilment', '/transfers', '/refunds', '/suppliers', '/catalogue', '/pricing', '/customers', '/payments', '/promotions', '/support', '/reports', '/staff', '/audit'];
 const opsNow = ['/', '/orders', '/fulfilment', '/transfers', '/refunds', '/support', '/catalogue', '/pricing', '/promotions', '/friend-codes', '/groups', '/suppliers', '/customers', '/payments', '/reconcile', '/reports', '/settings', '/staff', '/audit'];
-const cmsNow = ['/', '/homepage', '/faqs', '/destinations', '/destinations?open=japan', '/schedule', '/seo', '/content/new?type=blog', '/content/new?type=faq', '/content/new?type=banner'];
+const cmsNow = ['/', '/homepage', '/faqs', '/testimonials', '/destinations', '/destinations?open=japan', '/schedule', '/seo', '/content/new?type=blog', '/content/new?type=faq', '/content/new?type=banner'];
 const cms = ['/', '/content/how-much-data', '/content/refunds', '/homepage', '/destinations', '/faqs', '/testimonials', '/media', '/seo', '/schedule', '/revisions'];
 const routes = {
   index: ['/'],
@@ -28,6 +28,7 @@ const need = only.some((a) => !web.includes(a)) ? [...only, ...Object.keys(all).
 const { urls, launch, stop, api } = await start(only.length ? Object.fromEntries(Object.entries(all).filter(([a]) => need.includes(a))) : all);
 const jobs = Object.entries(routes).filter(([app]) => !only.length || only.includes(app)).flatMap(([app, list]) => list.flatMap((r) => [375, 1440].map((w) => ({ app, r, w }))));
 let keys = {};
+if (api && (!only.length || only.some((a) => ['web', 'cms'].includes(a)))) await testimonials(api);
 if (api && (!only.length || only.includes('web'))) {
   const o = await api.buy('india-5gb-30d', 'someone.with.a.very.long.address.indeed@example.com'), { packages } = await api.send('/destinations/india'), q = { packageSlug: packages[0].slug };
   const quote = await api.send('/quotes', { body: q }), open = await api.send('/orders', { key: crypto.randomUUID(), body: { quoteId: quote.id, name: 'Test Person', email: 'test@example.com', phone: '9800000000', phoneSupportsEsim: true, acceptsTerms: true } });
@@ -58,6 +59,10 @@ const open = async () => {
 /** Pictures are for people to look at. One that Chrome never finishes is a warning, because the checks of that page are already done. */
 const picture = (page, path) => { let t; return Promise.race([page.screenshot({ path, fullPage: true }).then(() => true, (e) => e.message), new Promise((r) => { t = setTimeout(r, 20_000, 'no answer in 20 seconds'); })]).finally(() => clearTimeout(t)); };
 const total = jobs.length, problems = [], links = new Set();
+// The website keeps answers for a minute, and it was opened before the testimonials existed. So the homepage goes last, and waits until it shows them.
+const isHome = (j) => j.app === 'web' && j.r === '/'; jobs.sort((a, b) => isHome(a) - isHome(b));
+let shown;
+const testimonialsShown = async () => { for (const end = Date.now() + 80_000; Date.now() < end; await new Promise((r) => setTimeout(r, 1000))) if ((await (await fetch(urls.web)).text()).includes('What travellers say')) return true; return false; };
 async function worker() {
   let browser = await open();
   for (let j; (j = jobs.shift()); ) {
@@ -66,6 +71,7 @@ async function worker() {
     watch(page, found, new Set(j.app === 'web' && j.r === '/pay/none' ? [404] : []));
     if (j.app === 'web') await page.evaluateOnNewDocument((k) => localStorage.setItem('simrayu-orders', k), JSON.stringify(keys));
     try {
+      if (api && isHome(j) && !(await (shown ??= testimonialsShown()))) found.push('the testimonials never appeared');
       await page.setViewport({ width: j.w, height: j.w < 500 ? 812 : 900 });
       await page.goto(urls[j.app] + (j.r === '/' ? '' : j.r), { waitUntil: 'networkidle0', timeout: 20000 });
       // Order numbers are random, and some are wider than others. Measure with the widest one, then put the real ones back.

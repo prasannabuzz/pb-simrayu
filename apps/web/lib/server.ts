@@ -1,6 +1,7 @@
 import 'server-only';
 import { connection } from 'next/server';
 import { builtIn, type Faq, type Listed, type Words } from './content';
+import type { Testimonial } from '@simrayu/shop';
 import { toPlace, toPlan, type ApiPlace, type ApiPlan, type Device, type Place, type Plan } from './plans';
 
 /** The address browsers use. Read when a page is asked for, so one build works in every environment. */
@@ -38,6 +39,8 @@ export async function getPolicy(slug: string): Promise<(Words & { state: 'approv
   if (live === undefined) return { ...draft, body: '', state: 'unknown' };
   return live ? { ...live, state: 'approved' } : { ...draft, state: 'draft' };
 }
+/** Empty until enough are published. Then the homepage leaves the section out. */
+export const getTestimonials = async () => (await tryRead<Testimonial[]>('/testimonials')) ?? [];
 export const getHome = async () => (await tryRead<Words>('/content/banner/home')) ?? builtIn.home;
 export const getAbout = async () => (await tryRead<Words>('/content/page/about')) ?? builtIn.about;
 export const getInstall = async () => (await tryRead<Words>('/content/guide/install')) ?? builtIn.install;

@@ -14,6 +14,7 @@ const looks: Record<HomePart, { dark?: boolean; mint?: boolean; art: ReactNode }
   steps: { mint: true, art: <span className="grid grid-cols-3 items-end gap-2">{['h-7', 'h-10', 'h-13'].map((h) => <span key={h} className={cx('rounded-[8px] bg-white', h)} />)}</span> },
   promises: { art: <span className="flex gap-3">{row(4, 'size-7 rounded-full bg-mint')}</span> },
   phone: { art: <span className="grid grid-cols-2 gap-2">{row(1, 'h-9 rounded-[8px] border border-pine/30')}{row(1, 'h-9 rounded-[8px] bg-mint')}</span> },
+  reviews: { art: <span className="grid grid-cols-3 gap-2">{row(3, 'h-11 rounded-[8px] border-l-4 border-emerald bg-mist')}</span> },
   questions: { art: <span className="grid grid-cols-2 gap-2">{row(4, 'h-5 rounded-[6px] bg-mist')}</span> },
 };
 const trip = <span className="flex h-16 items-end gap-1.5">{['h-5', 'h-7 bg-forest!', 'h-9', 'h-11', 'h-14', 'h-16'].map((h) => <span key={h} className={cx('flex-1 rounded-t-[5px] bg-mint', h)} />)}</span>;
@@ -40,7 +41,7 @@ function Form({ entry }: { entry: Entry }) {
             <p className="mt-7 font-display text-4xl leading-[1.04] font-extrabold tracking-tight text-pine [overflow-wrap:anywhere]">{f.title}</p><p className="mt-3 max-w-md text-pine">{f.summary}</p>
             <ol className="mt-6 space-y-3">{[{ name: TRIP, dark: false, mint: false, art: trip }, ...shown.map((p) => ({ name: HOME_PARTS[p], ...looks[p] }))].map((x) => <li key={x.name} className={cx('rounded-[14px] p-4', x.dark ? 'bg-ink text-white' : x.mint ? 'bg-mint text-pine' : 'bg-white text-pine shadow-soft')}><p className="mb-3 font-display text-lg font-bold">{x.name}</p><div aria-hidden>{x.art}</div></li>)}</ol>
           </div></div>
-          <Notice className="mt-4">Prices on the homepage come from the catalogue, so they can’t be typed in here.</Notice></section>
+          <Notice className="mt-4">Prices on the homepage come from the catalogue, so they can’t be typed in here.{shown.includes('reviews') && ` “${HOME_PARTS.reviews}” stays hidden until three testimonials are published.`}</Notice></section>
       </div></>
   );
 }

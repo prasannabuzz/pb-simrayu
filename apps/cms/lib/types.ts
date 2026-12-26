@@ -6,6 +6,8 @@ export interface Revision extends Words { id: string; number: number; status: St
 /** Newest version first. */
 export interface Entry { id: string; type: Type; slug: string; revisions: Revision[] }
 export interface Place { id: string; slug: string; name: string; kind: string; iso2: string | null; visible: boolean; note: string; seoTitle: string; seoText: string }
+/** `needed`: how many must be published before the homepage shows any. `onHomepage`: the section is switched on there. */
+export interface Testimonials { needed: number; shown: number; onHomepage: boolean; items: { id: string; order: string; place: string; text: string; name: string; permission: string; addedBy: string; createdAt: string; publishedBy: string | null; publishedAt: string | null }[] }
 
 export const typeName: Record<Type, string> = { blog: 'Blog post', page: 'Page', policy: 'Policy', guide: 'Guide', banner: 'Banner', faq: 'Question' };
 export const statusName: Record<Status, string> = { draft: 'Draft', in_review: 'In review', scheduled: 'Scheduled', published: 'Published', unpublished: 'Taken down', superseded: 'Replaced' };

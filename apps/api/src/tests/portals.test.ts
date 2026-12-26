@@ -155,3 +155,32 @@ test('a forgotten password: an administrator sets a new one, and the old one and
   const me = await admin.ok(admin.get('/staff/me'));
   assert.equal((await admin.post(`/staff/users/${me.id}/reset-password`, { password: second })).status, 400);
 });
+
+test('testimonials come from delivered orders, and stay hidden until three are approved', async () => {
+  const marketing = await kit.staff('Marketing Manager'), cms = await kit.staff('Content Manager'), b = kit.browser(), shown = async () => b.ok(b.get('/testimonials'));
+  const said = (orderNumber: string, more: object = {}) => ({ orderNumber, text: 'It worked as soon as we landed in Delhi.', name: 'Asha', permission: 'Support message 1', agreed: true, ...more });
+  const add = (n: string, more?: object) => marketing.post('/cms/testimonials', said(n, more)), waiting = await kit.order(), o = await kit.delivered();
+  assert.equal((await add('SR-NOTREAL')).body.error.code, 'no_order');
+  assert.equal((await add(waiting.number)).body.error.code, 'not_delivered');
+  assert.ok((await add(o.number, { agreed: false })).body.error.fields.agreed);
+  assert.equal((await (await kit.staff('Customer Support')).post('/cms/testimonials', said(o.number))).status, 403);
+  const ids = [(await marketing.ok(add(o.number.toLowerCase()))).id];
+  assert.equal((await add(o.number)).body.error.code, 'order_used');
+  for (let i = 0; i < 2; i++) ids.push((await marketing.ok(add((await kit.delivered()).number))).id);
+
+  assert.equal((await marketing.post(`/cms/testimonials/${ids[0]}/publish`)).status, 403);
+  for (const id of ids) { assert.deepEqual(await shown(), []); await cms.ok(cms.post(`/cms/testimonials/${id}/publish`)); }
+  const live = await shown();
+  assert.deepEqual(live.map((t: any) => t.id), [...ids].reverse(), 'newest first');
+  assert.deepEqual(live[2], { id: ids[0], text: 'It worked as soon as we landed in Delhi.', name: 'Asha', place: 'India' }, 'no order number and no permission note');
+  assert.equal((await cms.post(`/cms/testimonials/${ids[0]}/publish`)).body.error.code, 'wrong_state');
+  assert.equal((await cms.ok(cms.get('/cms/testimonials'))).onHomepage, true);
+
+  assert.equal((await marketing.send('DELETE', `/cms/testimonials/${ids[0]}`)).body.error.code, 'published');
+  await cms.ok(cms.post(`/cms/testimonials/${ids[0]}/unpublish`));
+  assert.deepEqual(await shown(), []);
+  await marketing.ok(marketing.send('DELETE', `/cms/testimonials/${ids[0]}`));
+  assert.equal(await kit.db.testimonial.count({ where: { id: ids[0] } }), 0);
+  const log = JSON.stringify(await kit.db.auditLog.findMany({ where: { entity: 'testimonial' } }));
+  assert.ok(!log.includes('Asha') && !log.includes('Delhi'), 'the log keeps neither the words nor the name');
+});

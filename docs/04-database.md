@@ -174,6 +174,7 @@ erDiagram
   CONTENT_ENTRY ||--|{ CONTENT_REVISION : versions
   STAFF_USER ||--o{ CONTENT_REVISION : edits
   CONTENT_ENTRY ||--o| SEO_META : has
+  CUSTOMER_ORDER ||--o| TESTIMONIAL : "allows"
   MEDIA_ASSET }o--o{ CONTENT_REVISION : "used in"
   WEBHOOK_EVENT |o--o{ OUTBOX_JOB : triggers
   DEVICE_BRAND ||--|{ DEVICE_MODEL : makes
@@ -197,6 +198,11 @@ erDiagram
   CONTENT_REVISION { uuid id PK
     string status "draft, scheduled, published or unpublished"
     timestamp publish_at }
+  TESTIMONIAL { uuid id PK
+    uuid order_id UK
+    string text "the customer's exact words"
+    string permission "where it is kept"
+    timestamp published_at "empty while waiting" }
 ```
 
 ## Marketing, finance and messages
