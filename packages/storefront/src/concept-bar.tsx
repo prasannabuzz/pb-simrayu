@@ -1,13 +1,13 @@
 'use client';
 import { usePathname } from 'next/navigation';
 
-const all = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'] as const;
+const all = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'] as const;
 type Concept = (typeof all)[number];
 
 /** Prototype notice plus the switch between design concepts. Only the designs in the preview folder use it.
  *  Plain links, because each concept is a separate app under its own path. */
 export function ConceptBar({ concept }: { concept: Concept }) {
-  const here = usePathname(), path = here === '/reset-password' ? '/sign-in' : here; // only Concepts J, K and L have a page for a new password
+  const here = usePathname(), path = here === '/reset-password' ? '/sign-in' : here; // only Concepts J to M have a page for a new password
   const to = (c: string) => `/concept-${c.toLowerCase()}${path === '/' ? '' : path}`;
   const link = 'inline-flex min-h-8 items-center underline underline-offset-4 hover:no-underline';
   return (
