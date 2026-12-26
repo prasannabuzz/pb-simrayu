@@ -17,7 +17,23 @@ npm run dev:api      # API and worker, http://localhost:4000
 - Demo staff accounts and their password are in `apps/api/src/seed-data.ts`. They are created only when `APP_ENV` is `local` or `test`.
 - To use the website with it, also run `npm run dev:web` and open http://localhost:3000.
 - Emails are not sent until an email provider is set up. Read them in the test inbox: http://localhost:4000/v1/mock/inbox, also linked at the top of the website.
+- To open the website on a real phone, see [Test on a real phone](#test-on-a-real-phone).
 - Settings are listed in `apps/api/.env.example`. Local work needs none of them.
+
+## Test on a real phone
+
+The local API answers only this computer, because it has staff accounts with known passwords and a test inbox with everyone's emails. `npm run phone` opens one address for phones on the same Wi-Fi. It passes on the website and what customers use, and refuses Operations, the CMS, the test inbox and webhooks.
+
+1. Start the API and the website as above.
+2. Run `npm run phone`. If macOS asks whether `node` may accept incoming connections, allow it.
+3. Open the address it shows on the phone, such as `http://192.168.1.3:3080`. For the app, see [document 13](13-mobile-architecture.md#on-a-real-phone).
+4. Press Ctrl+C when you finish.
+
+- **Use it on a Wi-Fi you trust.** Anyone on it can open the shop while this runs.
+- **Pay with the test payment.** Real sandboxes send the customer back to `localhost`, which a phone cannot open.
+- **Codes and links in emails:** read them in the test inbox on the computer. Links in them start with `http://localhost:3000`; on the phone, replace that part with the phone address.
+- **The page is not https,** so copying and sharing buttons do not work there.
+- A new part of the API stays closed to phones until its name is added in `scripts/phone.mjs`.
 
 ## Test it
 
