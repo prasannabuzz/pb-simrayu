@@ -5,7 +5,7 @@ import { start } from './check-lib.mjs';
 const out = new URL('../preview/index/public/shots/', import.meta.url);
 mkdirSync(out, { recursive: true });
 const pages = { home: '', places: '/destinations', plans: '/destinations/thailand', checkout: '/checkout/thailand-5gb-30d', order: '/orders/SR-DEMO', account: '/account' };
-const letters = [...'abcdefghijklmnopq'], named = letters.filter((c) => process.argv.includes(c)), portals = named.length ? [] : ['ops', 'cms'];
+const letters = [...'abcdefghijklmnopqr'], named = letters.filter((c) => process.argv.includes(c)), portals = named.length ? [] : ['ops', 'cms'];
 const designs = process.argv.includes('portals') ? [] : named.length ? named : letters;
 const { urls, browser, stop } = await start(Object.fromEntries(designs.map((c, i) => [`concept-${c}`, 4301 + i]).concat(portals.map((p, i) => [`preview-${p}`, 4321 + i]))));
 try {
