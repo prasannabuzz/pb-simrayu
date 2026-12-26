@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@simrayu/ui/theme.css";
 @import "@simrayu/kit/theme.css";
+@import "./themes.css";
 @source "../../../packages/ui/src";
 @source "../../../packages/kit/src";
 @source "../../../packages/storefront/src";

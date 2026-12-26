@@ -41,7 +41,7 @@ export function SizeBars({ slug, plans: all, value, onPick, suggested }: { slug:
               <input type="radio" name={`size-${slug}`} className="peer sr-only" checked={on} onChange={() => onPick(p.id)} aria-label={say(p)} />
               {p.id === suggested && <span aria-hidden className="mb-1.5 flex flex-col items-center gap-1 text-xs font-semibold whitespace-nowrap text-forest sm:text-sm"><Leaf className="h-8 sm:h-11" />Our pick</span>}
               <span aria-hidden className="tnum mb-1.5 text-[13px] font-semibold whitespace-nowrap text-pine sm:text-[15px]"><span className="max-lg:hidden">{currency} </span>{money(p.price).replace(/^\D+/, '')}</span>
-              <span aria-hidden style={{ '--n': i } as React.CSSProperties} className={cx('flex h-[calc(var(--n)*30px+70px)] w-full flex-col items-center justify-end rounded-[8px] pb-3 leading-none transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-emerald sm:h-[calc(var(--n)*42px+92px)] sm:rounded-[14px]', on ? 'bg-forest text-white' : 'bg-mint text-pine group-hover:bg-lime')}>
+              <span aria-hidden style={{ '--n': i } as React.CSSProperties} className={cx('flex h-[calc(var(--n)*30px+70px)] w-full flex-col items-center justify-end rounded-[8px] pb-3 leading-none transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus sm:h-[calc(var(--n)*42px+92px)] sm:rounded-[14px]', on ? 'bg-forest text-white' : 'bg-mint text-pine group-hover:bg-lime')}>
                 <span className={cx('font-display font-extrabold', p.dataGb === null ? 'text-2xl sm:text-sm lg:text-base' : 'text-2xl sm:text-4xl')}>{p.dataGb ?? <><span className="sm:hidden">∞</span><span className="max-sm:hidden">Unlimited</span></>}</span>
                 {p.dataGb !== null && <span className="mt-1 text-xs font-semibold sm:text-sm">GB</span>}
               </span>
@@ -51,7 +51,7 @@ export function SizeBars({ slug, plans: all, value, onPick, suggested }: { slug:
         })}
       </div>
       <p className="mt-3 text-sm text-muted lg:hidden">Prices in {currency}. <span className="sm:hidden">∞ means unlimited.</span></p>
-      {calls && <label className={cx('mt-5 flex cursor-pointer items-center gap-3 rounded-card p-3.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-emerald', calls.id === value ? 'bg-mint' : 'bg-mist hover:bg-mint')}><input type="radio" name={`size-${slug}`} className="size-5 shrink-0 accent-forest" checked={calls.id === value} onChange={() => onPick(calls.id)} aria-label={say(calls)} /><span aria-hidden className="flex flex-1 flex-wrap justify-between gap-x-4"><span>Need calls too? {planTitle(calls)}, {calls.days} days, {calls.voiceMin} minutes{calls.sms ? ` and ${calls.sms} texts` : ''}</span><strong className="tnum text-pine">{money(calls.price)}</strong></span></label>}
+      {calls && <label className={cx('mt-5 flex cursor-pointer items-center gap-3 rounded-card p-3.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-focus', calls.id === value ? 'bg-mint' : 'bg-mist hover:bg-mint')}><input type="radio" name={`size-${slug}`} className="size-5 shrink-0 accent-forest" checked={calls.id === value} onChange={() => onPick(calls.id)} aria-label={say(calls)} /><span aria-hidden className="flex flex-1 flex-wrap justify-between gap-x-4"><span>Need calls too? {planTitle(calls)}, {calls.days} days, {calls.voiceMin} minutes{calls.sms ? ` and ${calls.sms} texts` : ''}</span><strong className="tnum text-pine">{money(calls.price)}</strong></span></label>}
     </fieldset>
   );
 }
@@ -77,12 +77,12 @@ export function Planner({ slug, plans, plan, why, suggested, onPick }: { slug: s
         <div aria-live="polite" className="on-dark mt-8 flex-1 rounded-t-card bg-pine p-4 pt-5 text-white sm:p-8 sm:pb-5 xl:mt-0">
           <p className="font-semibold text-lime">{plan.id === suggested ? 'Our pick for this trip' : 'Your choice'}</p>
           <h2 className="mt-2 text-4xl leading-none sm:text-5xl">{planTitle(plan)}{plan.voiceMin && ' + calls'}</h2>
-          <p className="mt-2 text-xl text-mint">for {plan.days} days in {plan.place.name}</p>
+          <p className="mt-2 text-xl text-haze">for {plan.days} days in {plan.place.name}</p>
           <p className="mt-5 max-w-md">{why}</p>
-          <p className="mt-4 text-sm text-mint">Tax and fees included.{currency === 'USD' && ' You pay in NPR.'}</p>
+          <p className="mt-4 text-sm text-haze">Tax and fees included.{currency === 'USD' && ' You pay in NPR.'}</p>
         </div>
         <div className="on-dark sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-3 rounded-b-card bg-pine px-4 pt-3 pb-4 text-white sm:px-8 md:bottom-0 xl:static xl:pb-8">
-          <p className="min-w-0 leading-tight"><span className="block truncate text-[13px] text-mint max-sm:tracking-tight sm:text-sm xl:hidden">{planTitle(plan)}, {plan.days} days</span><strong className="tnum font-display text-xl font-extrabold whitespace-nowrap sm:text-4xl">{money(plan.price)}</strong></p>
+          <p className="min-w-0 leading-tight"><span className="block truncate text-[13px] text-haze max-sm:tracking-tight sm:text-sm xl:hidden">{planTitle(plan)}, {plan.days} days</span><strong className="tnum font-display text-xl font-extrabold whitespace-nowrap sm:text-4xl">{money(plan.price)}</strong></p>
           <ButtonLink href={`/checkout/${plan.id}`} variant="lime" size="lg" className="shrink-0 whitespace-nowrap max-sm:px-4! max-sm:text-base!">Buy this eSIM</ButtonLink>
         </div>
       </div>

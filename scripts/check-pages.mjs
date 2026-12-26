@@ -97,6 +97,14 @@ async function worker() {
       await page.evaluate(axe);
       const bad = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => `${n.target} ${n.any[0]?.message ?? ''}`).join(' | ')} (${v.nodes.length})`));
       found.push(...bad);
+      // The website's other colour themes change only colours, so reading contrast is what can go wrong.
+      if (j.app === 'web') found.push(...await page.evaluate(async () => {
+        const html = document.documentElement, used = html.dataset.theme, out = [], still = document.head.appendChild(document.createElement('style'));
+        still.textContent = '* { transition: none !important; }'; // or colours would be measured halfway
+        for (const t of 'jklmnopqr') if (t !== used) { html.dataset.theme = t; for (const v of (await window.axe.run(document, { runOnly: ['color-contrast'] })).violations) out.push(`theme ${t}, ${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target} ${n.any[0]?.message ?? ''}`).join(' | ')} (${v.nodes.length})`); }
+        html.dataset.theme = used; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); still.remove(); // the picture comes next, so the colours must be back
+        return out;
+      }));
       const taken = await picture(page, fileURLToPath(new URL(`../.checks/${j.app}${j.name ? `_${j.name}` : j.r.replace(/[^a-zA-Z0-9]+/g, '_')}-${j.w}.png`, import.meta.url)));
       if (taken !== true) { console.log(`Warning: no picture of ${j.app}${j.r} at ${j.w}: ${taken}`); browser.process()?.kill('SIGKILL'); browser = await open(); }
     } catch (e) { found.push(`could not check: ${e.message}`); }

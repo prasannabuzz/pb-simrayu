@@ -25,7 +25,7 @@ function PlacePlans({ d, plans, planId }: { d: Place; plans: Plan[]; planId?: st
     <div className="mx-auto max-w-[1200px] px-4 pt-5 sm:px-8 sm:pt-7">
       <Crumbs items={[['Destinations', d.code ? '/destinations?type=country' : '/destinations?type=region'], [d.name]]} />
       <div className="mt-3 rounded-[28px] bg-white shadow-soft">
-        <div className="overflow-hidden rounded-t-[28px] bg-mint md:grid md:grid-cols-[1.15fr_1fr]"><Scene place={d.code ?? d.slug} className="h-24 md:order-2 md:h-60" />
+        <div className="overflow-hidden rounded-t-[28px] bg-panel md:grid md:grid-cols-[1.15fr_1fr]"><Scene place={d.code ?? d.slug} className="h-24 md:order-2 md:h-60" />
           <div className="flex flex-col justify-center p-5 sm:p-9 lg:px-10"><h1 className="flex flex-wrap items-center gap-x-4 gap-y-2 text-4xl leading-none sm:text-6xl"><PlaceMark d={d} size={56} />{d.name}</h1><p className="mt-4 text-lg text-pine">{d.note}</p></div></div>
         <div className="p-5 sm:p-9 lg:p-10">
           <p className="mb-6 font-display text-[26px] sm:mb-9 leading-[1.3] font-extrabold tracking-[-0.015em] text-pine sm:text-4xl">I’m staying <LengthWord end="," /> mostly for <UseWord end="." /></p>

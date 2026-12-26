@@ -1,0 +1,60 @@
+/* The website's colour themes, one for each design in the preview folder that shares Concept J's layout (J to R).
+   theme.json names the one in use. "Apply Theme" in the preview changes it. Concept J is the brand theme in packages/ui
+   and packages/kit, so it only needs colours for the drawings here. Every other theme changes those same names. */
+
+/* Concept J */
+:root {
+  --scene-tree: #003522; --scene-trunk: #005f35; --scene-peak-far: #8fc9ab; --scene-peak: #01924f; --scene-peak-near: #005f35; --scene-peak-ground: #6dc863; --scene-city-far: #a9dcc2; --scene-tower: #005f35; --scene-tower-2: #01924f; --scene-window: #6dc863; --scene-pale: #cbecdc; --scene-front: #003522; --scene-dune-far: #c9e8b4; --scene-dune: #a2d98f; --scene-dune-light: #86cc78; --scene-dune-near: #6dc863; --scene-fort: #01924f; --scene-sea-far: #8fd3b4; --scene-islet: #01924f; --scene-sea: #5fc096; --scene-sea-near: #01924f; --scene-beach: #d9efc4; --scene-sail: #cbecdc; --scene-hill-far: #a9dcc2; --scene-crop: #6dc863; --scene-rows: #005f35; --scene-hill: #01924f; --scene-roof: #003522; --scene-field-front: #003522; --scene-sky: #bfe7d6; --scene-horizon: #f6fbf2; --scene-sun: #fff;
+}
+
+/* Concept K: Rhododendron. The Buy button is Rhododendron with white text. */
+[data-theme="k"] {
+  --color-forest: #c21f4b; --color-pine: #1e2126; --color-mist: #faf6f0; --color-mint: #f6dce2; --color-lime: #f29bb0; --color-haze: #ede6dc; --color-muted: #5f646b; --color-ink: #25282d; --color-buy: var(--color-forest); --color-on-buy: #fff;
+  --color-good: #005f35; --color-good-soft: color-mix(in oklab, #01924f 12%, transparent); --color-on-good-soft: var(--color-good); --color-focus: var(--color-pine);
+  --scene-tree: #005f35; --scene-trunk: #1e2126; --scene-peak-far: #ecc3cd; --scene-peak: #5f646b; --scene-peak-near: #1e2126; --scene-peak-ground: #f29bb0; --scene-city-far: #ecc3cd; --scene-tower: #1e2126; --scene-tower-2: #c21f4b; --scene-window: #f29bb0; --scene-pale: #f6dce2; --scene-front: #1e2126; --scene-dune-far: #e3d8cb; --scene-dune: #ecc3cd; --scene-dune-light: #f6dce2; --scene-dune-near: #f29bb0; --scene-fort: #c21f4b; --scene-sea-far: #ecc3cd; --scene-islet: #5f646b; --scene-sea: #f29bb0; --scene-sea-near: #c21f4b; --scene-beach: #faf6f0; --scene-sail: #f6dce2; --scene-hill-far: #ecc3cd; --scene-crop: #f29bb0; --scene-rows: #c21f4b; --scene-hill: #c21f4b; --scene-roof: #1e2126; --scene-field-front: #1e2126; --scene-sky: #f6dce2; --scene-horizon: #faf6f0; --scene-sun: #c21f4b;
+}
+
+/* Concept L: Indigo Dusk */
+[data-theme="l"] {
+  --color-forest: #3f43b5; --color-pine: #1c1b3a; --color-mist: #f8f7fc; --color-mint: #e8e7fa; --color-lime: #ffb07a; --color-haze: #d9d8f5; --color-muted: #5e5f7a; --color-ink: #25243f;
+  --color-good: #005f35; --color-good-soft: color-mix(in oklab, #01924f 12%, transparent); --color-on-good-soft: var(--color-good); --color-focus: var(--color-pine);
+  --scene-tree: #005f35; --scene-trunk: #1c1b3a; --scene-peak-far: #c9c7ee; --scene-peak: #6e71cc; --scene-peak-near: #1c1b3a; --scene-peak-ground: #9a9ce0; --scene-city-far: #c9c7ee; --scene-tower: #1c1b3a; --scene-tower-2: #3f43b5; --scene-window: #ffb07a; --scene-pale: #e8e7fa; --scene-front: #1c1b3a; --scene-dune-far: #d9d8f5; --scene-dune: #ffdcc2; --scene-dune-light: #ffcba6; --scene-dune-near: #ffb07a; --scene-fort: #3f43b5; --scene-sea-far: #c9c7ee; --scene-islet: #6e71cc; --scene-sea: #9a9ce0; --scene-sea-near: #3f43b5; --scene-beach: #ffe3cf; --scene-sail: #e8e7fa; --scene-hill-far: #c9c7ee; --scene-crop: #ffb07a; --scene-rows: #fff; --scene-hill: #3f43b5; --scene-roof: #1c1b3a; --scene-field-front: #1c1b3a; --scene-sky: #dcdaf7; --scene-horizon: #fff1e6; --scene-sun: #ffb07a;
+}
+
+/* Concept M: Ocean Coral */
+[data-theme="m"] {
+  --color-forest: #0a6ea8; --color-pine: #0e2433; --color-mist: #f4f8fa; --color-mint: #dcebf4; --color-lime: #ff7f5c; --color-haze: #cfe6f4; --color-muted: #50677a; --color-ink: #163447;
+  --color-good: #005f35; --color-good-soft: color-mix(in oklab, #01924f 12%, transparent); --color-on-good-soft: var(--color-good); --color-focus: var(--color-pine);
+  --scene-tree: #005f35; --scene-trunk: #0e2433; --scene-peak-far: #b9d6e6; --scene-peak: #4f97c0; --scene-peak-near: #0e2433; --scene-peak-ground: #7fb6d4; --scene-city-far: #b9d6e6; --scene-tower: #0e2433; --scene-tower-2: #0a6ea8; --scene-window: #ff7f5c; --scene-pale: #dcebf4; --scene-front: #0e2433; --scene-dune-far: #d3e1ea; --scene-dune: #ffd3c5; --scene-dune-light: #ffbba6; --scene-dune-near: #ff9c80; --scene-fort: #0a6ea8; --scene-sea-far: #b9d6e6; --scene-islet: #4f97c0; --scene-sea: #7fb6d4; --scene-sea-near: #0a6ea8; --scene-beach: #ffe4d8; --scene-sail: #dcebf4; --scene-hill-far: #b9d6e6; --scene-crop: #ff9c80; --scene-rows: #fff; --scene-hill: #0a6ea8; --scene-roof: #0e2433; --scene-field-front: #0e2433; --scene-sky: #cfe6f4; --scene-horizon: #fff0ea; --scene-sun: #ff7f5c;
+}
+
+/* Concepts N to R: drawings in natural colours */
+[data-theme="n"], [data-theme="o"], [data-theme="p"], [data-theme="q"], [data-theme="r"] {
+  --scene-tree: #005f35; --scene-trunk: #6b4a35; --scene-peak-far: #c3d3dc; --scene-peak: #7d95a3; --scene-peak-near: #4d6270; --scene-peak-ground: #6dc863; --scene-city-far: #c3d3dc; --scene-tower: #46555f; --scene-tower-2: #c9825b; --scene-window: #f6d27a; --scene-pale: #fbe9d8; --scene-front: #46555f; --scene-dune-far: #f3dfb8; --scene-dune: #ecc98c; --scene-dune-light: #f3d9a6; --scene-dune-near: #dfae66; --scene-fort: #b8694a; --scene-sea-far: #a9d3e2; --scene-islet: #01924f; --scene-sea: #6cb7d0; --scene-sea-near: #2f8fb3; --scene-beach: #f4dcae; --scene-sail: #f6d27a; --scene-hill-far: #c9dfb9; --scene-crop: #e9c25b; --scene-rows: #fff; --scene-hill: #01924f; --scene-roof: #b8694a; --scene-field-front: #005f35; --scene-sky: #cfe5f2; --scene-horizon: #fbf6ea; --scene-sun: #f6b93b;
+}
+
+/* Concept N: neutral pages, the logo's greens as accents */
+[data-theme="n"] {
+  --color-mist: #fafaf8; --color-mint: #efede6; --color-pine: #1d211f; --color-haze: #d9dbd6; --color-muted: #5c625f; --color-ink: #2a2e2c; --color-shape-a: #dcebf3; --color-shape-b: #f6e7c8; --color-shape-c: #f6e7c8;
+  --color-good: #005f35; --color-good-soft: color-mix(in oklab, #01924f 12%, transparent); --color-on-good-soft: var(--color-good); --color-focus: var(--color-pine);
+}
+
+/* Concept P: near-white pages and warm grey panels, with Concept J's greens */
+[data-theme="p"] {
+  --color-mist: #fafaf8; --color-panel: #efede6; --color-shape: #efede6; --color-shape-a: #dcebf3; --color-shape-b: #f6e7c8; --color-shape-c: #f6e7c8;
+}
+
+/* Concept Q: cream, sky and sun yellow */
+[data-theme="q"] {
+  --color-mist: #fcfbf8; --color-mint: #f7eddb; --color-panel: #e1eef5; --color-lime: #f6b93b; --color-pine: #1d211f; --color-haze: #d9dbd6; --color-muted: #5c625f; --color-ink: #2a2e2c; --color-shape-a: #e1eef5; --color-shape-b: #f8e3b4; --color-shape-c: #f8e3b4;
+  --color-good: #005f35; --color-good-soft: color-mix(in oklab, #01924f 12%, transparent); --color-on-good-soft: var(--color-good); --color-focus: var(--color-pine);
+}
+
+/* Concept R: Concept Q in cool white and light grey */
+[data-theme="r"] {
+  --color-mist: #fafbfb; --color-mint: #e9edee; --color-panel: #e1eef5; --color-lime: #f6b93b; --color-pine: #1d211f; --color-haze: #d9dbd6; --color-muted: #5c625f; --color-ink: #2a2e2c; --color-shape-a: #e1eef5; --color-shape-b: #d9efdc; --color-shape-c: #d9efdc;
+  --color-good: #005f35; --color-good-soft: color-mix(in oklab, #01924f 12%, transparent); --color-on-good-soft: var(--color-good); --color-focus: var(--color-pine);
+}
+
+/* The shared form boxes have a border in the button colour. In these themes grey keeps the form quiet, and leaves colour for mistakes. */
+:is([data-theme="k"], [data-theme="l"], [data-theme="m"], [data-theme="n"], [data-theme="q"], [data-theme="r"]) .border-forest\/35:not(.border-danger) { border-color: --alpha(var(--color-pine) / 45%); }

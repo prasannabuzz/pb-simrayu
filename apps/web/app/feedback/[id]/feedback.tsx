@@ -15,7 +15,7 @@ function Stars({ value, error, onChange }: { value: number; error?: string; onCh
   return (
     <fieldset aria-describedby={error ? id : undefined}><legend className="mb-2 font-semibold text-pine">Your rating</legend>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><div className="-ml-1.5 flex">{WORDS.map((w, i) => (
-        <label key={w} className="grid size-12 cursor-pointer place-items-center rounded-[12px] hover:bg-mint has-focus-visible:outline-3 has-focus-visible:outline-emerald"><input type="radio" name="rating" className="sr-only" checked={value === i + 1} onChange={() => onChange(i + 1)} aria-label={`${i + 1} of 5, ${w}`} /><Star aria-hidden size={34} strokeWidth={1.6} className={cx(i < value ? 'fill-emerald text-forest' : 'text-pine/50')} /></label>))}</div>
+        <label key={w} className="grid size-12 cursor-pointer place-items-center rounded-[12px] hover:bg-mint has-focus-visible:outline-3 has-focus-visible:outline-focus"><input type="radio" name="rating" className="sr-only" checked={value === i + 1} onChange={() => onChange(i + 1)} aria-label={`${i + 1} of 5, ${w}`} /><Star aria-hidden size={34} strokeWidth={1.6} className={cx(i < value ? 'fill-emerald text-forest' : 'text-pine/50')} /></label>))}</div>
         <span aria-hidden className="font-semibold text-pine">{WORDS[value - 1]}</span></div>
       {error && <p id={id} role="alert" className="mt-1.5 text-[15px] font-medium text-danger">{error}</p>}
     </fieldset>
@@ -45,7 +45,7 @@ export function GiveFeedback({ number }: { number: string }) {
       <Card><form noValidate className="space-y-6" onSubmit={(e) => { e.preventDefault(); if (!busy) void send(); }}>
         <Stars value={f.rating} error={errs.rating} onChange={(rating) => { up({ rating }); setErrs(({ rating: _, ...rest }) => rest); }} />
         <Textarea label="What went well, or didn’t?" hint={f.share ? `${f.text.length} of 600 characters` : 'You can leave this empty.'} rows={5} maxLength={600} value={f.text} error={errs.text} onChange={(e) => up({ text: e.target.value })} />
-        <div className="rounded-card bg-mint p-5"><p className="mb-3 font-semibold text-pine">May others read it? You can say no.</p>
+        <div className="rounded-card bg-panel p-5"><p className="mb-3 font-semibold text-pine">May others read it? You can say no.</p>
           <Check label={form.agreement} checked={f.share} onChange={(e) => up({ share: e.target.checked })} />
           {f.share && <Input className="mt-4" label="Name to show" hint="A first name is enough." placeholder="Maya S." autoComplete="off" maxLength={60} value={f.name} error={errs.name} onChange={(e) => up({ name: e.target.value })} />}</div>
         {failed && <Notice tone="bad">{failed}</Notice>}

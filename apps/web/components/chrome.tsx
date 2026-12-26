@@ -71,9 +71,9 @@ export function Footer() {
   const groups: [string, [string, string][]][] = [['Shop', [['/destinations', 'All destinations'], ['/compare', 'All sizes'], ['/devices', 'Phone check']]], ['Help', [['/help', 'Help centre'], ['/help/install', 'Install guide'], ['/track', 'Find my order'], ['/contact', 'Contact us']]], ['SIMrayu', [['/about', 'About'], ['/blog', 'Travel notes'], [signedIn ? '/account' : '/sign-in', signedIn ? 'My eSIMs' : 'Sign in']]], ['Policies', builtIn.policies.map((p) => [`/policies/${p.slug}`, p.title])]];
   return (
     <footer className="on-dark mt-20 rounded-t-[36px] bg-pine text-white sm:mt-24 sm:rounded-t-[56px]"><div className={cx(wrap, 'pt-14 pb-24 md:pb-10')}>
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_3fr]"><div><Logo reverse width={170} /><p className="mt-4 max-w-60 text-mint">Travel eSIMs from Nepal, for wherever you land.</p></div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">{groups.map(([t, l]) => <div key={t}><h2 className="text-lg">{t}</h2><ul className="mt-2 text-[15px] text-mint">{l.map(([h, x]) => <li key={h}><Link href={h} className="inline-flex min-h-9 items-center hover:underline">{x}</Link></li>)}</ul></div>)}</div></div>
-        <p className="mt-10 border-t border-white/20 pt-5 text-sm text-mint">© 2026 SIMrayu. Company registration details and social links will appear here before launch.</p>
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_3fr]"><div><Logo reverse width={170} /><p className="mt-4 max-w-60 text-haze">Travel eSIMs from Nepal, for wherever you land.</p></div>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">{groups.map(([t, l]) => <div key={t}><h2 className="text-lg">{t}</h2><ul className="mt-2 text-[15px] text-haze">{l.map(([h, x]) => <li key={h}><Link href={h} className="inline-flex min-h-9 items-center hover:underline">{x}</Link></li>)}</ul></div>)}</div></div>
+        <p className="mt-10 border-t border-white/20 pt-5 text-sm text-haze">© 2026 SIMrayu. Company registration details and social links will appear here before launch.</p>
       </div></footer>
   );
 }
