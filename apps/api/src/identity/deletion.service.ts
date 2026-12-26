@@ -36,6 +36,7 @@ export class AccountDeletion {
       await tx.supportMessage.deleteMany({ where: { ticketId: { in: tickets } } });
       await tx.supportTicket.updateMany({ where: { id: { in: tickets } }, data: { email: DELETED, status: 'resolved' } });
       await tx.testimonial.deleteMany({ where: theirs });
+      await tx.feedback.deleteMany({ where: theirs });
       // Notes are what staff wrote about the person.
       await tx.orderNote.deleteMany({ where: theirs });
       await tx.customerOrder.updateMany({ where: { id: { in: orders } }, data: { customerId: null, name: 'Deleted customer', email: DELETED, phone: '' } });

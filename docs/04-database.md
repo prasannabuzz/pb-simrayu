@@ -175,6 +175,7 @@ erDiagram
   STAFF_USER ||--o{ CONTENT_REVISION : edits
   CONTENT_ENTRY ||--o| SEO_META : has
   CUSTOMER_ORDER ||--o| TESTIMONIAL : "allows"
+  CUSTOMER_ORDER ||--o| FEEDBACK : "rated by"
   MEDIA_ASSET }o--o{ CONTENT_REVISION : "used in"
   WEBHOOK_EVENT |o--o{ OUTBOX_JOB : triggers
   DEVICE_BRAND ||--|{ DEVICE_MODEL : makes
@@ -203,6 +204,10 @@ erDiagram
     string text "the customer's exact words"
     string permission "where it is kept"
     timestamp published_at "empty while waiting" }
+  FEEDBACK { uuid id PK
+    uuid order_id UK
+    int rating "1 to 5"
+    string text "private, may be empty" }
 ```
 
 ## Marketing, finance and messages

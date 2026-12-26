@@ -12,6 +12,8 @@ import { DELETED } from '../notify/notify.service.ts';
 
 /** One or two would look like all we have, so the website shows none until there are this many. */
 const NEEDED = 3, SHOWN = 6;
+/** Who added a testimonial that came through the feedback form. Otherwise it is a member of staff. */
+export const BY_CUSTOMER = 'the customer';
 const add = z.object({
   orderNumber: z.string().trim().toUpperCase().regex(/^SR-[A-Z0-9]{4,20}$/, 'Enter an order number like SR-7K2M9QXA'),
   text: z.string().trim().min(15, 'Enter what the customer wrote').max(600, 'Use 600 characters or fewer'),
@@ -83,6 +85,8 @@ export class CmsTestimonialsController {
     await this.db.$transaction(async (tx) => {
       const t = await tx.testimonial.findUniqueOrThrow({ where: { id }, include: { order } });
       if (!(await tx.testimonial.deleteMany({ where: { id, publishedAt: null } })).count) throw conflict('published', 'Take it down before removing it');
+      // The feedback form keeps the same words. The stars stay.
+      if (t.addedBy === BY_CUSTOMER) await tx.feedback.updateMany({ where: { orderId: t.orderId }, data: { text: '' } });
       // The audit log is kept, so it must not hold the words or the name.
       await this.audit.write(tx, by, 'testimonial.removed', 'testimonial', id, { order: t.order.number });
     });

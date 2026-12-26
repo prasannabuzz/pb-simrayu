@@ -26,6 +26,7 @@ export async function sharer(api, marketing = false, name = 'Sample Sharer') {
 export async function testimonials(api) {
   const said = [['Asha', 'It worked as soon as we landed.'], ['Bikash With-A-Rather-Long-Family-Name', 'I kept my Nepali number on for the bank and used this for data. Maps, calls home and the office chat all worked.\n\nI will use it again next year.'], ['A student from Pokhara', 'Paid in rupees, scanned the code at home, done.'], ['Waiting Person', 'This one is not approved yet.']];
   const orders = await Promise.all(said.map((_, i) => make(api, 'delivered', i % 2 ? 'japan-5gb-30d' : 'india-5gb-30d')));
+  await api.send(`/orders/${orders[0].number}/feedback`, { token: orders[0].token, body: { rating: 5 } }); await api.send(`/orders/${orders[1].number}/feedback`, { token: orders[1].token, body: { rating: 2, text: `The data stopped in the hills, and a-very-long-word-${'without-a-break'.repeat(6)} came out of it.\n\nSupport helped the next day.` } });
   for (const [i, [name, text]] of said.entries()) { const { id } = await api.act('content', '/cms/testimonials', { orderNumber: orders[i].number, name, text, permission: 'Sample permission', agreed: true }); if (i < 3) await api.act('content', `/cms/testimonials/${id}/publish`, {}); }
 }
 export async function busyDay(api) {

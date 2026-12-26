@@ -171,7 +171,13 @@ export class Fulfilment {
     await this.db.$transaction(async (tx) => { await lockOrder(tx, row.item.orderId); await this.ready(tx, row.item.orderId); });
   }
 
-  private async ready(tx: Tx, orderId: string) { if (await changeDelivery(tx, orderId, 'available', 'system')) await this.sendEmail(tx, orderId); }
+  private async ready(tx: Tx, orderId: string) {
+    if (!(await changeDelivery(tx, orderId, 'available', 'system'))) return;
+    await this.sendEmail(tx, orderId);
+    // The soonest a trip can be over, for someone who leaves today. src/feedback then checks whether it is.
+    const { kind, packageSnapshot } = await tx.orderItem.findFirstOrThrow({ where: { orderId } });
+    if (kind === 'sim') await this.jobs.add(tx, 'feedback.ask', { orderId }, { delayMs: (packageSnapshot as { days: number }).days * 24 * 60 * MINUTE, dedupeKey: `feedback:${orderId}` });
+  }
   private async sendEmail(tx: Tx, orderId: string) {
     const order = await tx.customerOrder.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
     await this.notify.queue(tx, 'esim_ready', order.email, { number: order.number, title: (order.items[0]!.packageSnapshot as { title: string }).title, topUp: order.items[0]!.kind === 'topup', token: await this.access.grant(tx, orderId, 'link') }, orderId);

@@ -46,5 +46,5 @@ function List({ d }: { d: Testimonials }) {
   );
 }
 export default function Page() {
-  return <><PageHead title="Testimonials">Only real customers, with a delivered order and their written permission.</PageHead><div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[1.4fr_1fr]"><Load from={useApi<Testimonials>('/cms/testimonials')}>{(d) => <List d={d} />}</Load><Can do="content.edit"><Add /></Can></div></>;
+  return <><PageHead title="Testimonials">Only real customers, with a delivered order and their written permission. Customers who agree on the feedback form appear here by themselves.</PageHead><div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[1.4fr_1fr]"><Load from={useApi<Testimonials>('/cms/testimonials')}>{(d) => <List d={d} />}</Load><Can do="content.edit"><Add /></Can></div></>;
 }

@@ -66,5 +66,6 @@ const words = { slug: text, title: text, summary: text, seoTitle: text, seoText:
 export const Listed = named('Listed', o({ ...words, body: text.optional().describe('Only in the list of questions') }));
 export const Words = named('Words', o({ ...words, body: text }));
 export const Testimonial = named('Testimonial', o({ id: z.uuid(), text, name: text, place: text.describe('Where they used the eSIM') }));
+export const FeedbackForm = named('FeedbackForm', o({ state: z.enum(['open', 'sent', 'closed']), place: text.describe('Where they used the eSIM'), agreement: text.describe('Show these exact words beside the box that shares the comment') }));
 export const Ticket = named('Ticket', o({ number: text }));
 export const AppConfig = named('AppConfig', o({ oldest: o({ ios: text, android: text }).describe('Older versions must be updated before they can be used'), notices: z.array(o({ id: text, title: text, body: text })) }));

@@ -10,6 +10,7 @@ export interface TemplateData {
   payment_received: { number: string; total: string; token: string };
   esim_ready: { number: string; title: string; token: string; topUp: boolean };
   low_data: { number: string; title: string; token: string; level: LowData };
+  feedback_ask: { number: string; place: string; token: string };
   payment_checking: { number: string };
   refund_sent: { number: string; amount: string };
   referral_reward: { name: string; code: string; percent: number; until: string };
@@ -42,6 +43,7 @@ const templates: { [T in TemplateName]: (d: TemplateData[T], web: string) => Mes
     lines: [d.title, d.topUp ? 'The data is on your eSIM. There is nothing to install.' : 'Install it on Wi-Fi before you leave. Your QR code is on your order page.'], button: { label: d.topUp ? 'Open your order' : 'See your QR code', url: link(web, d.number, d.token) },
   }),
   low_data: (d, web) => { const [title, line] = LEVELS[d.level](d.title); return { subject: `${title}: order ${d.number}`, title, lines: [line, 'Open your order to see what is left and whether you can add more.'], button: { label: 'Open your order', url: link(web, d.number, d.token) } }; },
+  feedback_ask: (d, web) => ({ subject: `How was your eSIM for ${d.place}?`, title: 'How was your trip?', lines: [`You used a SIMrayu eSIM for ${d.place}. How did it go? Choose from one to five stars, and add a few words if you like.`], button: { label: 'Tell us how it went', url: `${web}/feedback/${d.number}#access=${d.token}` }, after: 'We ask only once about an order, and you don’t have to answer.' }),
   payment_checking: (d) => ({ subject: `We are checking your payment for ${d.number}`, title: 'We are checking your payment', lines: ['We received your payment details and a person is checking them. Please do not pay again. We will email you when it is done.'] }),
   refund_sent: (d) => ({ subject: `Refund for ${d.number}`, title: 'We sent your refund', lines: [`We returned ${d.amount} for order ${d.number}. Your bank or wallet may take a few days to show it.`] }),
   referral_reward: (d, web) => ({ subject: `Thank you: ${d.percent}% off your next eSIM`, title: 'Your friend is connected', lines: [`Hello ${d.name},`, `A friend bought an eSIM with your code. To say thank you, here is ${d.percent}% off your next one. Enter ${d.code} at checkout, with this email address. It works once, until ${d.until}.`], button: { label: 'Find a plan', url: `${web}/destinations` }, after: 'You can also find this code in your account, under Invite friends.' }),

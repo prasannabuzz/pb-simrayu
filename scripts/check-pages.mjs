@@ -11,7 +11,7 @@ const site = ['/', '/destinations', '/destinations?type=region', '/destinations?
 const extra = ['/compare?place=india', '/sign-in?new=1'], forms = ['/sign-in?reset=1', '/reset-password', '/reset-password?expired=1'];
 const ops = ['/', '/orders', '/orders/SR-26412', '/orders/SR-26411', '/orders/SR-26406', '/fulfilment', '/transfers', '/refunds', '/suppliers', '/catalogue', '/pricing', '/customers', '/payments', '/promotions', '/support', '/reports', '/staff', '/audit'];
 const opsNow = ['/', '/orders', '/fulfilment', '/transfers', '/refunds', '/support', '/catalogue', '/pricing', '/promotions', '/friend-codes', '/groups', '/suppliers', '/customers', '/payments', '/reconcile', '/reports', '/settings', '/staff', '/audit'];
-const cmsNow = ['/', '/homepage', '/faqs', '/testimonials', '/destinations', '/destinations?open=japan', '/schedule', '/seo', '/content/new?type=blog', '/content/new?type=faq', '/content/new?type=banner'];
+const cmsNow = ['/', '/homepage', '/faqs', '/testimonials', '/feedback', '/destinations', '/destinations?open=japan', '/schedule', '/seo', '/content/new?type=blog', '/content/new?type=faq', '/content/new?type=banner'];
 const cms = ['/', '/content/how-much-data', '/content/refunds', '/homepage', '/destinations', '/faqs', '/testimonials', '/media', '/seo', '/schedule', '/revisions'];
 const routes = {
   index: ['/'],
@@ -39,7 +39,7 @@ if (api && (!only.length || only.includes('web'))) {
   await api.until('the thank-you', async () => { await api.hurry(); return (await api.send(`/mock/mail?to=${c.email}`)).some((m) => /off your next/.test(m.subject)); });
   jobs.push(...['/account', '/account/invite', '/account/delete', `/friend/${c.code}`].flatMap((r) => [375, 1440].map((w) => ({ app: 'web', r, w, cookie: c.cookie, name: `signed_in${r.startsWith('/friend') ? '_friend' : r.replaceAll('/', '_')}` }))));
   keys = { [o.number]: o.token, [open.number]: open.accessToken };
-  for (const r of [`/orders/${o.number}`, `/orders/${o.number}/top-up`, `/checkout/${top.slug}?topup=${o.number}`, `/orders/${open.number}`, `/pay/${open.number}`]) jobs.push(...[375, 1440].map((w) => ({ app: 'web', r, w })));
+  for (const r of [`/orders/${o.number}`, `/orders/${o.number}/top-up`, `/checkout/${top.slug}?topup=${o.number}`, `/orders/${open.number}`, `/pay/${open.number}`, `/feedback/${o.number}`, `/feedback/${open.number}`]) jobs.push(...[375, 1440].map((w) => ({ app: 'web', r, w })));
 }
 if (api && (!only.length || only.includes('ops'))) {
   const { supplier, ...orders } = await busyDay(api);

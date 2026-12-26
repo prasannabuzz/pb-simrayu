@@ -16,6 +16,8 @@ export const SETTINGS = {
     on: z.boolean().default(false), friendPercent: z.number().int().min(1).max(50).default(10), rewardPercent: z.number().int().min(1).max(50).default(10),
     holdDays: z.number().int().min(0).max(120).default(30), maxPerYear: z.number().int().min(1).max(100).default(10), validDays: z.number().int().min(30).max(730).default(365),
   }),
+  /** The email that asks how a trip went. Off until a lawyer has checked who may get it. */
+  feedback: z.object({ emails: z.boolean().default(false) }),
   /** The phone app: the oldest version that still works with this API, and notices shown at its top. */
   app: z.object({
     oldest: z.object({ ios: version.default('0.0.0'), android: version.default('0.0.0') }).default({ ios: '0.0.0', android: '0.0.0' }),

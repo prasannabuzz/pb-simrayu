@@ -4598,7 +4598,7 @@
       "description": ""
      }
     },
-    "summary": "Change one group: pricing, fx, suppliers, payment_methods, bank_account or app",
+    "summary": "Change one group: pricing, fx, suppliers, payment_methods, bank_account, feedback or app",
     "tags": [
      "Operations: catalogue and pricing"
     ]
@@ -6151,6 +6151,173 @@
      }
     },
     "summary": "Deletes the words and the name for good. A published one must be taken down first",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/orders/{number}/feedback": {
+   "get": {
+    "operationId": "FeedbackController_form",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeedbackForm"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Whether this order can be rated, and the words a customer agrees to when they share their comment",
+    "tags": [
+     "Orders"
+    ]
+   },
+   "post": {
+    "operationId": "FeedbackController_give",
+    "parameters": [
+     {
+      "name": "number",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-order-token",
+      "in": "header",
+      "description": "Needed unless the order belongs to the signed-in customer",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rating": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+         },
+         "text": {
+          "default": "",
+          "type": "string",
+          "maxLength": 600
+         },
+         "share": {
+          "default": false,
+          "description": "The customer ticked the box beside `agreement`. Then the text and a name are needed",
+          "type": "boolean"
+         },
+         "name": {
+          "default": "",
+          "type": "string",
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "rating"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Rate a trip, once. Staff see it. With `share`, it can also appear on the website after staff approve it",
+    "tags": [
+     "Orders"
+    ]
+   }
+  },
+  "/v1/cms/feedback": {
+   "get": {
+    "operationId": "CmsFeedbackController_list",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "rating",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 5
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/feedback/summary": {
+   "get": {
+    "operationId": "CmsFeedbackController_summary",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
     "tags": [
      "CMS"
     ]
@@ -8195,6 +8362,32 @@
      "text",
      "name",
      "place"
+    ]
+   },
+   "FeedbackForm": {
+    "type": "object",
+    "properties": {
+     "state": {
+      "type": "string",
+      "enum": [
+       "open",
+       "sent",
+       "closed"
+      ]
+     },
+     "place": {
+      "type": "string",
+      "description": "Where they used the eSIM"
+     },
+     "agreement": {
+      "type": "string",
+      "description": "Show these exact words beside the box that shares the comment"
+     }
+    },
+    "required": [
+     "state",
+     "place",
+     "agreement"
     ]
    },
    "Ticket": {
