@@ -220,14 +220,12 @@ Details in documents [13](13-mobile-architecture.md) and [14](14-mobile-design.m
 - [ ] M7: security, speed, accessibility and weak networks, plus unlocking with face or finger
 - [ ] M8: store listings, signing and release. Both stores' payment rules checked first, because they are the largest risk
 
-## Integration status
-
-| Integration | Status |
 ## Leads
 
 Enquiries from the website and social media, collected in Operations. Details in [document 15](15-leads.md).
 
 - [x] Plan written (26 December 2026)
+- [x] Diagrams: flow, statuses and tables, interactive and as images ([list](archify/README.md#leads))
 - [ ] Plan approved by the business
 - [ ] L1: Leads page, website and app enquiries, adding leads by hand, report. Needs nothing from outside
 - [ ] L2: Facebook and Instagram messages
@@ -235,6 +233,9 @@ Enquiries from the website and social media, collected in Operations. Details in
 - [ ] L4: TikTok messages, if TikTok allows it from Nepal
 - [ ] L5: advert forms, only if the business advertises
 
+## Integration status
+
+| Integration | Status |
 |---|---|
 | Airalo | Built and tested against a pretend Airalo. No credentials yet. Not connected |
 | Khalti, eSewa | Built and tested against pretend ones. No sandbox payment yet: both test servers timed out on 26 December 2026. Not connected |

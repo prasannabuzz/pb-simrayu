@@ -153,6 +153,26 @@
       "type": "external",
       "label": "Email, WhatsApp",
       "sublabel": "customer messages"
+    },
+    {
+      "id": "social",
+      "type": "external",
+      "label": "Social media",
+      "sublabel": "planned: enquiries",
+      "drilldowns": [
+        {
+          "href": "leads-flow.html",
+          "label": "From enquiry to lead"
+        },
+        {
+          "href": "lead-states.html",
+          "label": "Life of a lead"
+        },
+        {
+          "href": "erd-leads.html",
+          "label": "Leads schema"
+        }
+      ]
     }
   ],
   "boundaries": [
@@ -276,6 +296,20 @@
       "to": "api",
       "label": "webhooks",
       "variant": "dashed"
+    },
+    {
+      "id": "social-api",
+      "from": "social",
+      "to": "api",
+      "label": "messages",
+      "variant": "dashed"
+    },
+    {
+      "id": "worker-social",
+      "from": "worker",
+      "to": "social",
+      "label": "answers",
+      "variant": "dashed"
     }
   ],
   "cards": [
@@ -290,7 +324,14 @@
       "dot": "cyan",
       "title": "Go deeper",
       "items": [
-        "Select the website, CMS, API, PostgreSQL, gateways or Airalo to open its detailed diagrams."
+        "Select the website, CMS, API, PostgreSQL, gateways, Airalo or social media to open its detailed diagrams."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Planned, not built",
+      "items": [
+        "Messages from Facebook, Instagram, WhatsApp and TikTok become leads in Operations, and the worker sends the answers."
       ]
     }
   ]

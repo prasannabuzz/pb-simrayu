@@ -49,7 +49,7 @@ Found by reading the code. Each is an addition to `apps/api`, with tests and API
 - Asking for an eSIM's codes marks the order as delivered. So the app asks only when the customer opens the install screen, never for a list or in the background.
 - The website charges in NPR and shows USD beside it. The app does the same until a payment method in USD exists.
 
-**Proposed tables and columns.** Everything marked "new" does not exist yet. `customer_order` shows only its keys. The oldest supported app version can use the existing `setting` table.
+**Tables and columns.** "Built in M3" exists today. Everything marked "new" does not exist yet. `customer_order` shows only its keys. The oldest supported app version can use the existing `setting` table.
 
 ```mermaid
 erDiagram
@@ -68,7 +68,7 @@ erDiagram
     enum status
     boolean marketing
     timestamptz created_at
-    enum currency "new"
+    enum currency "built in M3"
   }
   customer_session {
     uuid id PK
@@ -76,7 +76,7 @@ erDiagram
     uuid customer_id FK
     timestamptz created_at
     timestamptz expires_at
-    timestamptz replaced_at "new"
+    uuid replaces "built in M3: the session it took over from"
   }
   customer_order {
     uuid id PK

@@ -186,14 +186,14 @@
       "dot": "emerald",
       "title": "Same sessions as the website",
       "items": [
-        "Bearer tokens and renewal are proposed additions to the API (M3)."
+        "The API accepts the same session as a Bearer token, and renews it. Built in M3."
       ]
     },
     {
       "dot": "rose",
       "title": "Face or fingerprint",
       "items": [
-        "It only unlocks a session already on this phone. It is not another way to sign in."
+        "Planned for M7. It only unlocks a session already on this phone. It is not another way to sign in."
       ]
     },
     {

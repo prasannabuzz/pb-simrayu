@@ -277,6 +277,86 @@
           "references": "device_brand.id"
         }
       ]
+    },
+    {
+      "id": "testimonial",
+      "label": "testimonial",
+      "tag": "after a trip",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "customer_order.id"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "permission",
+          "type": "string"
+        },
+        {
+          "name": "published_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "customer_order",
+      "label": "customer_order",
+      "tag": "after a trip",
+      "row": 3,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "label": "feedback",
+      "tag": "after a trip",
+      "row": 4,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "customer_order.id"
+        },
+        {
+          "name": "rating",
+          "type": "int"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ]
     }
   ],
   "relationships": [
@@ -362,6 +442,24 @@
       "label": "makes",
       "fromCardinality": "one",
       "toCardinality": "many"
+    },
+    {
+      "id": "customer_order-testimonial",
+      "from": "customer_order",
+      "to": "testimonial",
+      "label": "allows",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "customer_order-feedback",
+      "from": "customer_order",
+      "to": "feedback",
+      "label": "rated by",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
     }
   ],
   "cards": [
@@ -377,7 +475,7 @@
       "dot": "slate",
       "title": "How to read this",
       "items": [
-        "Logical model: key columns only. Full columns are set in Phase 3.",
+        "Logical model: key columns only. The full columns are in the Prisma schema.",
         "Foreign keys are derived from the relationships."
       ]
     },
@@ -386,7 +484,9 @@
       "title": "Column notes",
       "items": [
         "webhook_event.dedupe_key: unique per source",
-        "content_revision.status: draft, scheduled, published or unpublished"
+        "content_revision.status: draft, scheduled, published or unpublished",
+        "testimonial.published_at: empty while it waits for staff",
+        "feedback is private. A comment is shared only if the customer ticked the box."
       ]
     }
   ]
