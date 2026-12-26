@@ -9,9 +9,9 @@ The prototype was a customer website, an Operations portal and a CMS with sample
 | Website | `npm run dev:web` | http://localhost:3000 |
 | Operations | `npm run dev:ops` | http://localhost:3001 |
 | CMS | `npm run dev:cms` | http://localhost:3002 |
-| Design index, all fifteen designs, and the earlier Operations and CMS | `npm run preview` | http://localhost:3003 |
+| Design index, all sixteen designs, and the earlier Operations and CMS | `npm run preview` | http://localhost:3003 |
 
-The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept O at `/concept-o`. The earlier Operations and CMS are at `/ops` and `/cms`. It also uses ports 3201 to 3217.
+The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept P at `/concept-p`. The earlier Operations and CMS are at `/ops` and `/cms`. It also uses ports 3201 to 3218.
 
 Run `npm install` once first. To check everything: `npm run build` and `npm run build:preview`, then `npm test`, `npm run check:pages` and `npm run check:flows` (the last two need Chrome).
 
@@ -70,6 +70,7 @@ Redesigned on 24 December 2026 to match the website. The earlier versions are ke
 - **Concept M is Concept J in the colours and logo of brand guidelines v6.0 (Ocean Coral)**, made in the same way, with its logo files in `brand/logo-v6`. The Buy button on dark panels is Coral. Secondary text is `#50677a`, slightly darker than the guide's Slate, which is too light to read on Foam.
 - **Concept N is Concept J with neutral pages and the logo's own greens (Forest and Emerald) as accents.** The owner found J to M each overpowered by one colour. Pages, panels and dark sections are neutral. Forest is for buttons, links and the chosen size, Emerald for things that are done or left to use, and the brand's Lime, which is not in the logo, for the Buy button on dark panels. The drawings use natural colours. It keeps the official logo files in `brand/logo`.
 - **Concept O is an exact copy of Concept J with natural colours in the drawings.** Only `components/scene.tsx` differs, and it uses the same drawing colours as Concept N. The page, panels, buttons, logo and background shapes are Concept J's.
+- **Concept P combines Concepts N and O.** From N: the near-white page, warm grey for large panels, and the pale blue and sand background shapes. From O: deep green headings and dark panels, the green buttons, and the natural drawings. Mint is kept for small things that can be pressed or that show a state, such as plan sizes, tabs and data left.
 - To refresh the pictures on the index: `npm run build:preview`, `npm run shots`, then `npm run build:preview` again.
 
 ## What is real and what is sample
@@ -106,7 +107,7 @@ This describes the designs in the `preview` folder.
 | `packages/kit` | The chosen design's parts, shared by the website, Operations and CMS |
 | `preview/ops`, `preview/cms` | Earlier Operations and CMS |
 | `preview/index` | Design index |
-| `preview/concept-a` to `preview/concept-o` | The fifteen designs |
+| `preview/concept-a` to `preview/concept-p` | The sixteen designs |
 | `packages/storefront` | Page text shared by the website and all designs; orders and currency for the designs |
 | `packages/ui` | Shared brand theme and components |
 | `packages/mock-data` | Sample data, price calculation, order states, tests |

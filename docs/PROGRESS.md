@@ -102,6 +102,7 @@ Decisions for the business:
 - [x] Thirteenth design (Concept M): Concept J in the colours and logo of brand guidelines v6.0 (26 December 2026)
 - [x] Fourteenth design (Concept N): Concept J on neutral pages, with the logo's greens as accents (26 December 2026)
 - [x] Fifteenth design (Concept O): an exact copy of Concept J with natural colours in the drawings (26 December 2026)
+- [x] Sixteenth design (Concept P): Concepts N and O together, green on neutral pages (26 December 2026)
 - [x] Approval from the business (23 December 2026, by asking to start Phase 3)
 
 ## Phase 3: core backend
