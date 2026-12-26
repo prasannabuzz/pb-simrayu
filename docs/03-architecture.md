@@ -53,6 +53,8 @@ flowchart TB
 
 The API never waits on a supplier while a customer's page loads. There are two exceptions: starting or verifying a payment, which needs an immediate answer, and data usage, which asks the supplier at most once every 20 minutes.
 
+**Planned, not built:** messages from Facebook, Instagram, WhatsApp and TikTok will also reach the API as webhooks and become leads in Operations ([document 15](15-leads.md)).
+
 ## Repository layout
 
 ```text
@@ -95,6 +97,7 @@ docs/
 | Money | Payments, refunds, reconciliation, finance reports |
 | Connectivity | Suppliers, fulfilment, eSIMs, usage, top-ups |
 | Engagement | Notifications, support, CMS, media |
+| Engagement, planned | Leads and message channels ([document 15](15-leads.md)) |
 | Platform | Webhooks, jobs, health, monitoring |
 
 In code these are folders in one NestJS module. They call each other's services. The CMS module has no access to order, payment or supplier-inventory services.
@@ -125,6 +128,8 @@ In code these are folders in one NestJS module. They call each other's services.
 | Content Manager | | | | | | Banners | Publish | |
 
 Permissions are configurable. One rule is fixed: nobody approves a refund or manual payment that they requested themselves.
+
+Planned: two permissions for leads, `leads.view` and `leads.edit` ([who gets them](15-leads.md#roles)).
 
 ## Environments
 
