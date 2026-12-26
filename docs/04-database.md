@@ -254,6 +254,8 @@ erDiagram
 ## Differences from the specification's entity list
 
 `SupplierCountry` and `SupplierRegion` are one table, `SUPPLIER_LOCATION`, with a `kind` column. Suppliers define regions differently, and one table avoids duplicate mapping logic.
+Four tables for leads are also planned: `LEAD_CONTACT`, `LEAD_IDENTITY`, `LEAD` and `LEAD_MESSAGE`. Their diagram and constraints are in [document 15](15-leads.md#database).
+
 
 ## Constraints that prevent costly mistakes
 

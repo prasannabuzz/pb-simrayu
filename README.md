@@ -20,6 +20,7 @@ A multi-supplier eSIM marketplace from Nepal: customer website, Operations porta
 | [12. Staff guide](docs/12-staff-guide.md) | How staff use Operations and the CMS, and the trial-day checklist |
 | [13. Mobile architecture](docs/13-mobile-architecture.md) | The iPhone and Android app: how it uses the backend, what the API is missing, phases |
 | [14. Mobile design](docs/14-mobile-design.md) | The app's screens, movement between them, and design system |
+| [15. Leads](docs/15-leads.md) | Plan, not built: enquiries from the website and social media in Operations |
 | [Progress](docs/PROGRESS.md) | Checklist |
 
 **Interactive diagrams:** [docs/archify](docs/archify/README.md). The documents also contain simpler Mermaid versions, with image copies in [docs/diagrams](docs/diagrams). Both folders are split into `web` and `mobile`.

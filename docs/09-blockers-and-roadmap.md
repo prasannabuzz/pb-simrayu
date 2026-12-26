@@ -44,7 +44,10 @@ Counsel should confirm: VAT treatment (standard rate 13%), E-Commerce Act 2081 r
 | simrayu.com registration | Staging and email | Business |
 | Trademark check for SIMrayu | Launch | Counsel |
 | Domain records (SPF, DKIM) for Mailjet, the email provider | Launch. Sending works ([document 11](11-backend.md#email)) | Business |
-| WhatsApp Business approval | Later | Business |
+| Company-owned Facebook Page, Instagram professional account and TikTok business account | Leads from social media ([document 15](15-leads.md#you-can-start-now)) | Business |
+| Meta business verification and developer app | Leads from Facebook, Instagram and WhatsApp | Business and developer |
+| A phone number for WhatsApp Business | WhatsApp leads and support | Business |
+| TikTok's answer on message access for a business in Nepal | TikTok leads. Until then staff add them by hand | Business |
 | Hosting choice | Staging | Joint |
 
 Do not send credentials in chat or email. They go straight into the secrets manager.
@@ -61,6 +64,7 @@ Do not send credentials in chat or email. They go straight into the secrets mana
 | Nepali language at launch | English first, structure ready for Nepali |
 | Testimonials | Real reviews only. The section stays hidden until three are published |
 | eYatra customers | Do not import without their consent |
+| Leads: who answers, how fast, which channel first, how long to keep them | See [document 15](15-leads.md#decisions-for-the-business) |
 
 ## Roadmap
 
@@ -76,6 +80,8 @@ Do not send credentials in chat or email. They go straight into the secrets mana
 | **8. Launch** | Production accounts, policies, training | Blockers 1 to 4 closed in writing |
 
 Phases 2 and 3 need nothing external. Phases 4 and 5 need credentials, so apply for those now.
+
+**Leads** are a separate track, L1 to L5, in [document 15](15-leads.md#phases). L1 needs nothing external. L2 to L4 need hosting and each company's approval. None of them holds up the launch.
 
 ## Phase 2 pages
 

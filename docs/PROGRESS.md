@@ -24,7 +24,9 @@ Reasons and proposals are in [document 9](09-blockers-and-roadmap.md).
 | File storage, chosen with the hosting | The CMS media library, and uploading bank-transfer proofs | Business and developer |
 | Apple Developer and Google Play accounts | iPhone push messages, test builds for others, and the store release | Business |
 | Real phones that support eSIM: one iPhone and two makes of Android | Testing eSIM installation. Simulators cannot do it | Business |
-| WhatsApp Business approval and number | WhatsApp support on the website and in the app | Business |
+| WhatsApp Business approval and number | WhatsApp leads, and WhatsApp support on the website and in the app | Business |
+| Meta business verification, and company-owned Facebook and Instagram accounts | Leads from Facebook and Instagram | Business |
+| TikTok's answer on message access from Nepal | Leads from TikTok | Business, from TikTok |
 
 Needed before taking real money:
 
@@ -43,6 +45,7 @@ Decisions for the business:
 - [ ] Exchange-rate buffer
 - [ ] Refund promise
 - [ ] Languages at launch
+- [ ] Leads: who answers, how fast, which channel first, how long to keep them ([document 15](15-leads.md#decisions-for-the-business))
 - [ ] Colours for errors, warnings and information, which the brand guide does not define
 
 ## Can be done now
@@ -220,6 +223,18 @@ Details in documents [13](13-mobile-architecture.md) and [14](14-mobile-design.m
 ## Integration status
 
 | Integration | Status |
+## Leads
+
+Enquiries from the website and social media, collected in Operations. Details in [document 15](15-leads.md).
+
+- [x] Plan written (26 December 2026)
+- [ ] Plan approved by the business
+- [ ] L1: Leads page, website and app enquiries, adding leads by hand, report. Needs nothing from outside
+- [ ] L2: Facebook and Instagram messages
+- [ ] L3: WhatsApp messages
+- [ ] L4: TikTok messages, if TikTok allows it from Nepal
+- [ ] L5: advert forms, only if the business advertises
+
 |---|---|
 | Airalo | Built and tested against a pretend Airalo. No credentials yet. Not connected |
 | Khalti, eSewa | Built and tested against pretend ones. No sandbox payment yet: both test servers timed out on 26 December 2026. Not connected |
@@ -228,7 +243,7 @@ Details in documents [13](13-mobile-architecture.md) and [14](14-mobile-design.m
 | Link, PayPal | Not available to a Nepal merchant, as far as we found |
 | Nepal Rastra Bank rates | Integrated and tested. Local work uses a fixed rate |
 | Email | Mailjet connected on the development computer, and a test email received. The domain records (SPF, DKIM) are needed before launch |
-| WhatsApp | Not started |
+| Facebook, Instagram, WhatsApp, TikTok | Planned in [document 15](15-leads.md). Not started |
 
 ## Deliverables (specification section 15)
 

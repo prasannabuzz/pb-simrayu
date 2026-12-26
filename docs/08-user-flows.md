@@ -161,6 +161,10 @@ The first matching row wins.
 
 A top-up always starts from a specific eSIM, from the account or order link. The system asks the supplier which top-ups fit it, then uses the same payment and fulfilment path. If none fit, it offers a new eSIM.
 
+## Enquiries before buying
+
+Planned, not built. A question from the website or social media becomes a lead in Operations, and ends as won, lost or moved to Support. The states are in [document 15](15-leads.md#the-life-of-a-lead).
+
 ## Publishing content
 
 ```mermaid

@@ -252,3 +252,4 @@ The code is in `src/feedback`. The page is `/feedback/<order number>` on the web
 | Hosting and deployment | Phase 7 |
 
 The Nepal Rastra Bank rate works (USD selling rate 148.77 on 23 December 2026). Local work uses a fixed 148.10; set `FX_SOURCE=nrb` for the live rate.
+| Leads from the website and social media | Planned in [document 15](15-leads.md) |
