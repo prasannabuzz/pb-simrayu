@@ -72,7 +72,7 @@ packages/
   ui/          Basic components, also used by the preview designs
   tokens/      Brand tokens
   mock-data/   Sample data for the prototype and the mock supplier
-brand/         Official logos and tokens
+brand/         Official logos and tokens; logos of the colour trials are in trials/
 docs/
 ```
 

@@ -1,6 +1,6 @@
 // Copies the official logo files into each app. brand/logo is the only source, except for the concepts that try other guidelines: K (v3), L (v4) and M (v6).
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
-const other = { 'preview/web/concept-k': ['logo-v3', 'charcoal'], 'preview/web/concept-l': ['logo-v4', 'ink'], 'preview/web/concept-m': ['logo-v6', 'midnight'] }; // their folder in brand, and their name for the dark app icon
+const other = { 'preview/web/concept-k': ['trials/v3-rhododendron', 'charcoal'], 'preview/web/concept-l': ['trials/v4-indigo-dusk', 'ink'], 'preview/web/concept-m': ['trials/v6-ocean-coral', 'midnight'] }; // their folder in brand, and their name for the dark app icon
 const files = ['horizontal-color', 'horizontal-reverse-transparent', 'icon-color', 'icon-reverse', 'app-icon-light', 'app-icon-pine'];
 for (const app of ['apps/web', 'apps/ops', 'apps/cms', 'preview/index', 'preview/ops', 'preview/cms', ...[...'abcdefghijklmnopqr'].map((c) => `preview/web/concept-${c}`)]) {
   const out = new URL(`../${app}/public/brand/`, import.meta.url);
