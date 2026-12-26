@@ -188,9 +188,26 @@ Run `npm install` once in the main folder. Then:
 npm run dev:mobile
 ```
 
-Press `i` for the iPhone simulator, or `a` for the Android emulator. On your own phone, install **Expo Go** and scan the code shown; phone and computer must be on the same Wi-Fi. Expo Go must support SDK 58.
+Press `i` for the iPhone simulator, or `a` for the Android emulator. For your own phone, see [below](#on-a-real-phone).
 
-The app needs the API too: `npm run services` and `npm run dev:api`, as for the website. The simulator and the emulator find it on the computer that runs it. A real phone cannot reach it yet: the local API answers only its own computer, so a phone needs `SIMRAYU_API_URL` set to an API it can reach.
+The app needs the API too: `npm run services` and `npm run dev:api`, as for the website. The simulator and the emulator find it on the computer that runs it.
+
+#### On a real phone
+
+Install **Expo Go**, which must support SDK 58. Start the API, the website (`npm run dev:web`, for the payment page) and the app server. Then:
+
+- **iPhone, or Android 16 and older:** run `npm run phone` ([what it opens](11-backend.md#test-on-a-real-phone)), join the same Wi-Fi and scan the code. The app finds the address by itself. On an iPhone, allow access to the local network when asked.
+- **Any Android phone, by cable:** turn on USB debugging and connect the phone. Run the three commands below, then open `exp://127.0.0.1:8081` in Expo Go. `npm run phone` is not needed.
+
+```bash
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:3000 tcp:3000
+adb reverse tcp:4000 tcp:4000
+```
+
+An eSIM cannot be installed yet: the mock supplier's codes are not real.
+
+#### Android 17
 
 **Android 17** stops apps from reaching addresses on the local network. The app server therefore passes the app's requests on to the API (`metro.config.js`), but only from this computer and its emulators. If Expo Go does not open the app, connect the emulator to the app server and open `exp://127.0.0.1:8081` (`adb` is in `~/Library/Android/sdk/platform-tools`):
 
