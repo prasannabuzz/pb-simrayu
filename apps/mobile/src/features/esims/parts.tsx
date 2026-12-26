@@ -30,9 +30,9 @@ export function EsimHero({ e }: { e: EsimView }) {
       <Scene place={d.code ?? d.slug} height={92} />
       <View style={{ padding: space.edge, gap: space.m }}>
         <View style={[shared.row, { gap: space.m }]}><PlaceMark d={d} size={32} /><T as="heading" color={color.white} style={shared.fill}>{d.name}</T></View><View style={[shared.row, { gap: space.s, flexWrap: 'wrap' }]}><Badge tone={st.tone}>{st.label}</Badge>{isTest(e) && <Badge tone="neutral">Test</Badge>}</View>
-        <View><T as="display" color={color.white}>{live || e.state === 'used_up' ? data.title : e.state === 'preparing' ? 'Getting your eSIM ready' : e.state === 'said' ? 'Ready for when you land' : e.state === 'checking' || e.state === 'unknown' ? 'Your eSIM' : 'Your eSIM is ready'}</T><T color={color.mint}>{live && data.total ? `of ${data.total} GB. ${timeText(e)}.` : `${data.total ? `${data.total} GB` : 'Unlimited data'} for ${e.package.days} days`}</T></View>
+        <View><T as="display" color={color.white}>{live || e.state === 'used_up' ? data.title : e.state === 'preparing' ? 'Getting your eSIM ready' : e.state === 'said' ? 'Ready for when you land' : e.state === 'checking' || e.state === 'unknown' ? 'Your eSIM' : 'Your eSIM is ready'}</T><T color={color.haze}>{live && data.total ? `of ${data.total} GB. ${timeText(e)}.` : `${data.total ? `${data.total} GB` : 'Unlimited data'} for ${e.package.days} days`}</T></View>
         {live && <DataBars e={e} dark height={52} />}
-        {live && e.usage && <T as="small" color={color.mint}>Updated {ago(e.usage.checkedAt)}</T>}
+        {live && e.usage && <T as="small" color={color.haze}>Updated {ago(e.usage.checkedAt)}</T>}
         {e.state === 'preparing' ? <Button kind="dark" big onPress={() => router.push({ pathname: '/orders/[number]', params: { number: e.order } })}>See progress</Button> : (e.state === 'ready' || e.state === 'locked') ? <Button kind="dark" big onPress={() => openInstall(e.ref)}>Install it</Button> : <Button kind="dark" big onPress={() => openEsim(e.ref)}>{e.state === 'said' ? 'What to do when you land' : 'See this eSIM'}</Button>}
       </View>
     </View>

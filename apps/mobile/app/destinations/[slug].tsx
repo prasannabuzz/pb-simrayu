@@ -29,7 +29,7 @@ export default function PlacePage() {
   return (
     <Screen bar={d?.name} foot={chosen.length > 1 && <Button big onPress={() => router.push({ pathname: '/compare', params: { ids: chosen.join(',') } })}>{`Compare ${chosen.length} plans`}</Button>}>
       {d ? <View style={[shared.soft, { borderRadius: corner.sheet, backgroundColor: color.white }]}><Scene place={d.code ?? d.slug} height={120} style={{ borderTopLeftRadius: corner.sheet, borderTopRightRadius: corner.sheet }} /><View style={{ padding: space.edge, gap: space.s }}><View style={[shared.row, { gap: space.m }]}><PlaceMark d={d} size={48} /><T as="display" style={shared.fill}>{d.name}</T></View><T>{d.note}</T></View></View> : <Shape height={220} />}
-      <Card tone="mint"><TripSentence staying /></Card>
+      <Card tone="panel"><TripSentence staying /></Card>
       {plans.isError && !plans.data ? <Failed what="We couldn’t load these plans" retry={() => void plans.refetch()} /> : !plans.data ? <Shape height={104} count={4} /> : !plans.data.length ? <Empty title="No plans right now">We can’t sell this one at the moment. Please try again later.</Empty> :
         <Section title="Plans">
           <View style={[shared.row, { justifyContent: 'space-between', gap: space.s }]}><T as="small" accessibilityLiveRegion="polite" style={shared.fill}>{list.length} of {plans.data.length}. Tax and fees included.</T><Button kind="second" icon={<SlidersHorizontal size={18} color={color.pine} />} onPress={() => setOpen(true)}>{n ? `Filters (${n})` : 'Filter'}</Button></View>

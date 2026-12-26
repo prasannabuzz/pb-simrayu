@@ -9,6 +9,7 @@ import { TestBar } from '@/components/screen';
 import { T } from '@/components/text';
 import { usePrefs } from '@/lib/prefs';
 import { color, shared, space } from '@/theme';
+import { logo } from '@/theme/logo';
 
 const pages = [
   ['sg', 'Find your plan', 'Tell us where you’re going. We suggest a plan, and show the full price in rupees.'],
@@ -22,7 +23,7 @@ export default function Onboarding() {
   return (
     <View style={[s.page, { paddingTop: safe.top, paddingBottom: safe.bottom + space.m }]}>
       <TestBar />
-      <View style={[shared.row, s.top]}><Image accessibilityLabel="SIMrayu" source={require('../assets/logo.png')} style={s.logo} resizeMode="contain" /><Button kind="quiet" onPress={() => leave('/')}>Skip</Button></View>
+      <View style={[shared.row, s.top]}><Image accessibilityLabel="SIMrayu" source={logo} style={s.logo} resizeMode="contain" /><Button kind="quiet" onPress={() => leave('/')}>Skip</Button></View>
       <ScrollView ref={list as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={shared.fill} onMomentumScrollEnd={(e) => setAt(Math.round(e.nativeEvent.contentOffset.x / width))}>
         {pages.map(([place, title, text], i) => <ScrollView key={title} style={{ width }} contentContainerStyle={s.one} accessibilityElementsHidden={i !== at} importantForAccessibility={i === at ? 'auto' : 'no-hide-descendants'}><Scene place={place} height={Math.min(300, height * 0.34)} style={s.scene} /><T as="display" style={{ marginTop: space.xl }}>{title}</T><T style={{ fontSize: 18, lineHeight: 27 }} color={color.quiet}>{text}</T></ScrollView>)}
       </ScrollView>

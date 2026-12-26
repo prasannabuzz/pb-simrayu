@@ -6,8 +6,8 @@ import { TOUCH, color, corner, shared, space } from '@/theme';
 import { Button } from './button';
 import { T } from './text';
 
-export const Card = ({ children, style, tone = 'white' }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'white' | 'mint' | 'pine' }) =>
-  <View style={[s.card, tone === 'white' && shared.soft, { backgroundColor: tone === 'white' ? color.white : tone === 'mint' ? color.mint : color.pine }, style]}>{children}</View>;
+export const Card = ({ children, style, tone = 'white' }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'white' | 'panel' | 'pine' }) =>
+  <View style={[s.card, tone === 'white' && shared.soft, { backgroundColor: tone === 'white' ? color.white : tone === 'panel' ? color.panel : color.pine }, style]}>{children}</View>;
 
 export function Section({ title, more, children }: { title: string; more?: { label: string; go: () => void }; children: ReactNode }) {
   return <View style={{ gap: space.m }}><View style={[shared.row, { gap: space.s }]}><T as="title" style={shared.fill}>{title}</T>{more && <Link onPress={more.go}>{more.label}</Link>}</View>{children}</View>;
@@ -17,7 +17,7 @@ export const Link = ({ children, onPress, label }: { children: string; onPress: 
 
 export type Tone = 'good' | 'info' | 'warn' | 'bad' | 'neutral';
 const tones = {
-  good: { back: color.mint, text: color.pine, Icon: CircleCheck }, info: { back: color.infoSoft, text: color.info, Icon: Info }, neutral: { back: color.mist, text: color.quiet, Icon: Info },
+  good: { back: color.goodSoft, text: color.onGoodSoft, Icon: CircleCheck }, info: { back: color.infoSoft, text: color.info, Icon: Info }, neutral: { back: color.mist, text: color.quiet, Icon: Info },
   warn: { back: color.warningSoft, text: color.warning, Icon: TriangleAlert }, bad: { back: color.dangerSoft, text: color.danger, Icon: CircleAlert },
 } as const;
 /** Always an icon and a word, never colour alone. */
@@ -27,7 +27,7 @@ export function Badge({ tone, children }: { tone: Tone; children: string }) {
 }
 export function Notice({ tone = 'neutral', title, children, action }: { tone?: Tone; title: string; children?: ReactNode; action?: ReactNode }) {
   const t = tones[tone], text = tone === 'neutral' ? color.pine : t.text;
-  return <View accessibilityRole={tone === 'bad' ? 'alert' : undefined} style={[s.notice, { backgroundColor: tone === 'neutral' ? color.mint : t.back }]}><t.Icon size={22} color={text} style={{ marginTop: 1 }} /><View style={[shared.fill, { gap: space.xs }]}><T as="label" color={text}>{title}</T>{typeof children === 'string' ? <T>{children}</T> : children}{action}</View></View>;
+  return <View accessibilityRole={tone === 'bad' ? 'alert' : undefined} style={[s.notice, { backgroundColor: tone === 'neutral' ? color.panel : t.back }]}><t.Icon size={22} color={text} style={{ marginTop: 1 }} /><View style={[shared.fill, { gap: space.xs }]}><T as="label" color={text}>{title}</T>{typeof children === 'string' ? <T>{children}</T> : children}{action}</View></View>;
 }
 export function Rows({ items }: { items: [string, string][] }) {
   return <View>{items.map(([k, v], i) => <View key={k} accessible style={[s.pair, i > 0 && s.top]}><T color={color.quiet} style={{ flexShrink: 0, maxWidth: '48%' }}>{k}</T><T as="label" style={[shared.fill, { textAlign: 'right' }]}>{v}</T></View>)}</View>;

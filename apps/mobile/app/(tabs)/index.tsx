@@ -18,13 +18,14 @@ import type { Offer } from '@/lib/api';
 import { openSite, screenFor } from '@/lib/links';
 import { useMoney, usePrefs } from '@/lib/prefs';
 import { color, corner, shared, space } from '@/theme';
+import { logo } from '@/theme/logo';
 
 export default function Home() {
   const places = usePlaces(), esims = useEsims(), now = current(esims.list ?? []), offers = useOffers().data ?? [], recent = usePrefs((p) => p.recent), closed = usePrefs((p) => p.closed), close = usePrefs((p) => p.close), notices = (useConfig().data?.notices ?? []).filter((n) => !closed.includes(n.id));
   const seen = recent.map((r) => places.data?.find((p) => p.slug === r)).filter((p) => !!p).slice(0, 3), refresh = () => { void places.refetch(); esims.refetch(); };
   return (
     <Screen tab refresh={{ busy: places.isRefetching && !places.isPending, go: refresh }}>
-      <View style={[shared.row, { justifyContent: 'space-between', marginBottom: -space.s }]}><Image accessibilityLabel="SIMrayu" source={require('../../assets/logo.png')} style={{ width: 138, height: 37 }} resizeMode="contain" />
+      <View style={[shared.row, { justifyContent: 'space-between', marginBottom: -space.s }]}><Image accessibilityLabel="SIMrayu" source={logo} style={{ width: 138, height: 37 }} resizeMode="contain" />
         <View style={[shared.row, { marginRight: -space.m }]}><IconButton name="Help" onPress={() => router.push('/support')}><CircleHelp size={24} color={color.pine} /></IconButton></View></View>
       {notices.map((n) => <View key={n.id} style={[shared.row, { alignItems: 'flex-start' }]}><View style={shared.fill}><Notice tone="info" title={n.title}>{n.body}</Notice></View><IconButton name={`Close: ${n.title}`} onPress={() => close(n.id)}><X size={20} color={color.pine} /></IconButton></View>)}
       {now ? <EsimHero e={now} /> : <T as="display">Your signal, wherever you land.</T>}
@@ -53,8 +54,8 @@ function Suggested({ again }: { again: boolean }) {
         <Card tone="pine" style={{ gap: space.s, marginHorizontal: -space.s, marginBottom: -space.s }}>
           <T as="label" color={color.lime}>Our pick for this trip</T>
           <View style={[shared.row, { justifyContent: 'space-between', gap: space.s, flexWrap: 'wrap' }]}><T as="display" color={color.white}>{pick.title}</T><T as="title" color={color.white} style={shared.figures}>{money(pick.plan.price)}</T></View>
-          <T color={color.mint}>for {pick.plan.days} days in {pick.plan.place.name}</T><T color={color.white}>{pick.why}</T>
-          <T as="small" color={color.mint}>Tax and fees included.{currency === 'USD' ? ' You pay in NPR.' : ''}</T>
+          <T color={color.haze}>for {pick.plan.days} days in {pick.plan.place.name}</T><T color={color.white}>{pick.why}</T>
+          <T as="small" color={color.haze}>Tax and fees included.{currency === 'USD' ? ' You pay in NPR.' : ''}</T>
           <Button kind="dark" big style={{ marginTop: space.s }} onPress={() => router.push({ pathname: '/plans/[id]', params: { id: pick.plan.id } })}>See this plan</Button>
         </Card>}
       {!!pick && <Link onPress={() => openPlace(slug)}>{`See all ${pick.plan.place.name} plans`}</Link>}
@@ -65,7 +66,7 @@ function Suggested({ again }: { again: boolean }) {
 /** A banner from the CMS. It opens a screen of the app, or a page of our own website, and nowhere else. */
 function OfferCard({ o }: { o: Offer }) {
   const go = () => { const to = screenFor(o.link); if (to) router.push(to); else openSite(o.link); };
-  const inside = <>{o.picture !== '' && <Image accessible={false} source={{ uri: o.picture }} style={{ height: 140, backgroundColor: color.mint }} resizeMode="cover" />}<View style={[shared.row, { gap: space.l, padding: space.edge }]}><Tag size={28} color={color.forest} /><View style={shared.fill}><T as="heading">{o.title}</T>{o.body !== '' && <T>{o.body}</T>}</View>{o.link !== '' && <ChevronRight size={20} color={color.pine} />}</View></>, box = { backgroundColor: color.mint, borderRadius: corner.card, overflow: 'hidden' as const };
+  const inside = <>{o.picture !== '' && <Image accessible={false} source={{ uri: o.picture }} style={{ height: 140, backgroundColor: color.mint }} resizeMode="cover" />}<View style={[shared.row, { gap: space.l, padding: space.edge }]}><Tag size={28} color={color.forest} /><View style={shared.fill}><T as="heading">{o.title}</T>{o.body !== '' && <T>{o.body}</T>}</View>{o.link !== '' && <ChevronRight size={20} color={color.pine} />}</View></>, box = { backgroundColor: color.panel, borderRadius: corner.card, overflow: 'hidden' as const };
   return o.link ? <Pressable accessibilityRole="button" accessibilityLabel={[o.title, o.body].filter(Boolean).join('. ')} onPress={go} style={({ pressed }) => [box, pressed && { opacity: 0.75 }]}>{inside}</Pressable> : <View style={box}>{inside}</View>;
 }
 /** Plans our staff marked in Operations. */

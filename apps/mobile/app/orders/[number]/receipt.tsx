@@ -7,6 +7,7 @@ import { T } from '@/components/text';
 import { paidStage, useOrder } from '@/features/orders/queries';
 import { day } from '@/lib/dates';
 import { space } from '@/theme';
+import { logo } from '@/theme/logo';
 
 export default function Receipt() {
   const { number } = useLocalSearchParams<{ number: string }>(), q = useOrder(number), o = q.data, last = o?.payments[0];
@@ -16,7 +17,7 @@ export default function Receipt() {
   return (
     <Screen bar="Receipt">
       {o.environment !== 'production' && <Notice tone="warn" title="Test receipt">No money was paid.</Notice>}
-      <Card style={{ gap: space.m }}><Image accessibilityLabel="SIMrayu" source={require('../../../assets/logo.png')} style={{ width: 138, height: 37 }} resizeMode="contain" /><T as="title">Receipt for {o.number}</T>
+      <Card style={{ gap: space.m }}><Image accessibilityLabel="SIMrayu" source={logo} style={{ width: 138, height: 37 }} resizeMode="contain" /><T as="title">Receipt for {o.number}</T>
         <Rows items={[['Date', day(o.createdAt)], ['Plan', `${o.package.title}, ${o.package.days} days`], ['Name', o.name ?? ''], ['Email', o.email], ['Paid with', last ? methodName(last.method) : ''], ...(o.discountMinor ? [['Discount', formatMoney(o.discountMinor, o.currency)] as [string, string]] : []), ['Total, tax and fees included', formatMoney(o.totalMinor, o.currency)]]} /></Card>
       <T as="small">This is a receipt, not a tax invoice.</T>
     </Screen>

@@ -46,7 +46,7 @@ export default function Designs() {
     try {
       const r = await fetch('/theme', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme: id }) }), d = await r.json();
       if (!r.ok) throw new Error(d.error);
-      setUsed(d.theme); setSaid({ id, text: `The website on this computer now uses Concept ${id.toUpperCase()}. Customers see it after the next release.` });
+      setUsed(d.theme); setSaid({ id, text: `The website and mobile app on this computer now use Concept ${id.toUpperCase()}. Customers see it after the next release.` });
     } catch (e) { setSaid({ id, bad: true, text: (e instanceof Error && e.message) || 'That did not work. Try again.' }); }
     setBusy('');
   };
@@ -55,7 +55,7 @@ export default function Designs() {
     <main className="mx-auto max-w-[1400px] px-4 pt-8 pb-24 sm:px-8">
       <Logo width={150} />
       <div className="mt-12 flex flex-wrap items-end justify-between gap-6">
-        <div><h1 className="text-4xl leading-tight font-extrabold sm:text-6xl">Website designs</h1><p className="mt-3 max-w-2xl text-lg text-muted">Concept J was chosen, and the website is built from it. Concepts K to R are the same design in other colours, so any of J to R can be used on the website with one button. A to I stay here to look back on. They all use the same sample plans, prices and orders.</p></div>
+        <div><h1 className="text-4xl leading-tight font-extrabold sm:text-6xl">Website designs</h1><p className="mt-3 max-w-2xl text-lg text-muted">Concept J was chosen, and the website is built from it. Concepts K to R are the same design in other colours, so any of J to R can be used on the website and in the mobile app with one button. A to I stay here to look back on. They all use the same sample plans, prices and orders.</p></div>
         <div role="group" aria-label="Preview size" className="flex rounded-card border border-forest p-1">{(['desktop', 'phone'] as const).map((s) => <button key={s} type="button" aria-pressed={size === s} onClick={() => setSize(s)} className={cx('min-h-11 rounded-[6px] px-5 font-semibold', size === s ? 'bg-pine text-white' : 'text-forest hover:bg-mist')}>{s === 'desktop' ? 'Desktop' : 'Phone'}</button>)}</div>
       </div>
 
@@ -63,7 +63,7 @@ export default function Designs() {
         {concepts.map((c) => (
           <section key={c.id} aria-labelledby={`c-${c.id}`} className="flex flex-col">
             <a href={`/concept-${c.id}`} className={cx('group block', size === 'phone' && 'w-full max-w-[300px]')} tabIndex={-1} aria-hidden>{shot(c.id, screens[0], true)}</a>
-            <h2 id={`c-${c.id}`} className="mt-6 text-3xl">Concept {c.id.toUpperCase()}: {c.name}{c.id === used && <span className="ml-3 inline-block rounded-full bg-lime px-3 py-1 align-middle font-sans text-sm font-semibold text-pine">On the website</span>}</h2>
+            <h2 id={`c-${c.id}`} className="mt-6 text-3xl">Concept {c.id.toUpperCase()}: {c.name}{c.id === used && <span className="ml-3 inline-block rounded-full bg-lime px-3 py-1 align-middle font-sans text-sm font-semibold text-pine">In use</span>}</h2>
             <p className="mt-2 max-w-xl text-lg">{c.idea}</p>
             <dl className="mt-4 mb-6 max-w-xl space-y-2 text-muted"><div><dt className="inline font-semibold text-pine">Strength: </dt><dd className="inline">{c.good}</dd></div><div><dt className="inline font-semibold text-pine">Trade-off: </dt><dd className="inline">{c.cost}</dd></div></dl>
             <div className="mt-auto flex flex-wrap items-center gap-3"><a href={`/concept-${c.id}`} aria-label={`Preview Concept ${c.id.toUpperCase()}`} className="inline-flex min-h-13 items-center rounded-card bg-forest px-7 text-lg font-semibold text-white hover:bg-pine">Preview</a>

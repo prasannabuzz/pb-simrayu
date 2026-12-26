@@ -5,8 +5,8 @@ import { T } from './text';
 
 const kinds = {
   main: { back: color.forest, down: color.pine, text: color.white },
-  second: { back: color.mint, down: '#b5e0cb', text: color.pine },
-  dark: { back: color.lime, down: '#58b64e', text: color.pine }, // on Pine
+  second: { back: color.mint, down: color.mintDown, text: color.pine },
+  dark: { back: color.buy, down: color.buyDown, text: color.onBuy }, // on Pine
   quiet: { back: 'transparent', down: color.mint, text: color.forest },
   danger: { back: color.dangerSoft, down: '#f9d5d1', text: color.danger },
 } as const;

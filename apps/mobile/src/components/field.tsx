@@ -41,7 +41,7 @@ export function Tick({ checked, onChange, children, label, error }: { checked: b
   return <View><Pressable accessibilityRole="checkbox" accessibilityState={{ checked }} accessibilityLabel={label} onPress={() => onChange(!checked)} style={[shared.row, { minHeight: TOUCH, gap: space.m }]}><View style={[s.tick, checked && { backgroundColor: color.forest, borderColor: color.forest }, !!error && { borderColor: color.danger }]}>{checked && <Check size={18} strokeWidth={3} color={color.white} />}</View><T style={shared.fill}>{label}</T></Pressable>{children}<Problem>{error}</Problem></View>;
 }
 const s = StyleSheet.create({
-  box: { minHeight: 54, borderRadius: corner.input, borderWidth: 1.5, borderColor: '#8bab9b', backgroundColor: color.white },
+  box: { minHeight: 54, borderRadius: corner.input, borderWidth: 1.5, borderColor: color.edge, backgroundColor: color.white },
   on: { borderColor: color.pine, borderWidth: 2 },
   // Leave the line height out. Setting it to undefined makes Android hide what is typed.
   input: { flex: 1, fontFamily: type.body.fontFamily, fontSize: type.body.fontSize, color: color.text, paddingHorizontal: space.l, paddingVertical: space.m },
