@@ -1,13 +1,14 @@
 // The chosen design's own parts, shared by the website, Operations and the CMS. The designs in the preview folder don't use them.
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react';
-import { cx } from '@simrayu/ui';
-export { Badge, Check, Flag, Input, Logo, Mark, Notice, Rows, Textarea, ToastProvider, cx, useToast } from '@simrayu/ui';
+import { CheckCircle2 } from 'lucide-react';
+import { Badge as BaseBadge, Notice as BaseNotice, cx } from '@simrayu/ui';
+export { Check, Flag, Input, Logo, Mark, Rows, Textarea, ToastProvider, cx, useToast } from '@simrayu/ui';
 
 const variants = {
   primary: 'bg-forest text-white hover:bg-pine',
   secondary: 'border border-pine/40 bg-white text-pine hover:border-pine hover:bg-mint',
-  lime: 'bg-lime text-pine hover:bg-white',
+  lime: 'bg-buy text-on-buy hover:bg-white hover:text-pine',
   quiet: 'text-forest underline underline-offset-4 hover:no-underline',
   danger: 'border border-danger/50 bg-white text-danger hover:border-danger hover:bg-danger-soft',
 } as const;
@@ -35,3 +36,6 @@ export function Lines<T extends string>({ label, value, options, onChange }: { l
 export const textLink = 'font-semibold text-forest underline underline-offset-4 hover:no-underline';
 /** The leaf from the logo, used as a pointer to the suggested plan. */
 export const Leaf = ({ className }: { className?: string }) => <svg aria-hidden viewBox="0 0 316 1060" className={className}><path d="M243 0C100 165 0 430 0 740c0 115 15 225 42 320 175-90 274-330 274-610C316 290 290 140 243 0Z" fill="#01924f" /><path d="M212 133C140 390 95 660 74 945" fill="none" stroke="#fff" strokeWidth="26" strokeLinecap="round" /></svg>;
+/** Good news has its own colours, because in some themes the panel colour alone would not say "done". */
+export const Badge = (p: ComponentProps<typeof BaseBadge>) => p.tone === 'good' ? <span className="inline-flex items-center gap-1.5 rounded-full bg-good-soft px-2.5 py-1 text-[13px] leading-none font-semibold whitespace-nowrap text-on-good-soft"><CheckCircle2 size={14} aria-hidden />{p.children}</span> : <BaseBadge {...p} />;
+export const Notice = ({ className, ...p }: ComponentProps<typeof BaseNotice>) => <BaseNotice className={cx(p.tone === 'good' && 'bg-good-soft! text-on-good-soft!', className)} {...p} />;

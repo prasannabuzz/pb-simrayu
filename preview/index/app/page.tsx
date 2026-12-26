@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Logo, cx } from '@simrayu/ui';
 
 const concepts = [
@@ -39,12 +39,23 @@ const sizes = { desktop: [1440, 1000], phone: [375, 812] } as const;
 export default function Designs() {
   const [size, setSize] = useState<keyof typeof sizes>('desktop');
   const [w, h] = sizes[size];
+  const [used, setUsed] = useState(''), [busy, setBusy] = useState(''), [said, setSaid] = useState<{ id: string; text: string; bad?: boolean }>();
+  useEffect(() => { fetch('/theme').then((r) => r.json()).then((d) => setUsed(d.theme)).catch(() => {}); }, []);
+  const apply = async (id: string) => {
+    setBusy(id); setSaid(undefined);
+    try {
+      const r = await fetch('/theme', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme: id }) }), d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setUsed(d.theme); setSaid({ id, text: `The website on this computer now uses Concept ${id.toUpperCase()}. Customers see it after the next release.` });
+    } catch (e) { setSaid({ id, bad: true, text: (e instanceof Error && e.message) || 'That did not work. Try again.' }); }
+    setBusy('');
+  };
   const shot = (c: (typeof concepts)[number]['id'], s: (typeof screens)[number], eager?: boolean) => <img src={`/shots/${c}-${s.id}-${size}.webp`} width={w} height={h} loading={eager ? 'eager' : 'lazy'} alt={`${s.name} in Concept ${c.toUpperCase()}, ${size}`} className="block h-auto w-full rounded-card border border-mint transition-colors group-hover:border-forest" />;
   return (
     <main className="mx-auto max-w-[1400px] px-4 pt-8 pb-24 sm:px-8">
       <Logo width={150} />
       <div className="mt-12 flex flex-wrap items-end justify-between gap-6">
-        <div><h1 className="text-4xl leading-tight font-extrabold sm:text-6xl">Website designs</h1><p className="mt-3 max-w-2xl text-lg text-muted">Concept J was chosen, and the website is now being built from it. The other designs stay here to look back on, and Concepts K to R try new colours on it. They all use the same sample plans, prices and orders.</p></div>
+        <div><h1 className="text-4xl leading-tight font-extrabold sm:text-6xl">Website designs</h1><p className="mt-3 max-w-2xl text-lg text-muted">Concept J was chosen, and the website is built from it. Concepts K to R are the same design in other colours, so any of J to R can be used on the website with one button. A to I stay here to look back on. They all use the same sample plans, prices and orders.</p></div>
         <div role="group" aria-label="Preview size" className="flex rounded-card border border-forest p-1">{(['desktop', 'phone'] as const).map((s) => <button key={s} type="button" aria-pressed={size === s} onClick={() => setSize(s)} className={cx('min-h-11 rounded-[6px] px-5 font-semibold', size === s ? 'bg-pine text-white' : 'text-forest hover:bg-mist')}>{s === 'desktop' ? 'Desktop' : 'Phone'}</button>)}</div>
       </div>
 
@@ -52,10 +63,13 @@ export default function Designs() {
         {concepts.map((c) => (
           <section key={c.id} aria-labelledby={`c-${c.id}`} className="flex flex-col">
             <a href={`/concept-${c.id}`} className={cx('group block', size === 'phone' && 'w-full max-w-[300px]')} tabIndex={-1} aria-hidden>{shot(c.id, screens[0], true)}</a>
-            <h2 id={`c-${c.id}`} className="mt-6 text-3xl">Concept {c.id.toUpperCase()}: {c.name}{c.id === 'j' && <span className="ml-3 inline-block rounded-full bg-lime px-3 py-1 align-middle font-sans text-sm font-semibold text-pine">Chosen</span>}</h2>
+            <h2 id={`c-${c.id}`} className="mt-6 text-3xl">Concept {c.id.toUpperCase()}: {c.name}{c.id === used && <span className="ml-3 inline-block rounded-full bg-lime px-3 py-1 align-middle font-sans text-sm font-semibold text-pine">On the website</span>}</h2>
             <p className="mt-2 max-w-xl text-lg">{c.idea}</p>
             <dl className="mt-4 mb-6 max-w-xl space-y-2 text-muted"><div><dt className="inline font-semibold text-pine">Strength: </dt><dd className="inline">{c.good}</dd></div><div><dt className="inline font-semibold text-pine">Trade-off: </dt><dd className="inline">{c.cost}</dd></div></dl>
-            <a href={`/concept-${c.id}`} className="mt-auto inline-flex min-h-13 w-fit items-center rounded-card bg-forest px-7 text-lg font-semibold text-white hover:bg-pine">Open Concept {c.id.toUpperCase()}</a>
+            <div className="mt-auto flex flex-wrap items-center gap-3"><a href={`/concept-${c.id}`} aria-label={`Preview Concept ${c.id.toUpperCase()}`} className="inline-flex min-h-13 items-center rounded-card bg-forest px-7 text-lg font-semibold text-white hover:bg-pine">Preview</a>
+              {c.id >= 'j' && used && (c.id === used ? <a href="http://localhost:3000" className="inline-flex min-h-13 items-center px-2 text-lg font-semibold text-forest underline underline-offset-4 hover:no-underline">Open the website</a>
+                : <button type="button" disabled={!!busy} onClick={() => apply(c.id)} aria-label={`Apply Theme of Concept ${c.id.toUpperCase()}`} className="inline-flex min-h-13 items-center rounded-card border border-forest bg-white px-7 text-lg font-semibold text-forest hover:bg-mint disabled:opacity-60">{busy === c.id ? 'Changing…' : 'Apply Theme'}</button>)}</div>
+            <p role="status" className={cx('max-w-xl', said?.id === c.id && 'mt-3', said?.bad ? 'text-danger' : 'text-pine')}>{said?.id === c.id && said.text}</p>
           </section>
         ))}
       </div>

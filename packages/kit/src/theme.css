@@ -1,6 +1,21 @@
 /* The chosen design (Concept J) on top of the brand theme: rounder cards, soft shadows, heavier headings. */
-@theme { --radius-card: 20px; --shadow-soft: 0 4px 14px rgb(0 53 34 / 0.09); }
-@layer base { body { background: var(--color-mist); } h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; } h1 { letter-spacing: -0.025em; } }
+@theme { --radius-card: 20px; --shadow-soft: 0 4px 14px --alpha(var(--color-pine) / 9%); }
+/* Colours by job. Here they are the brand's own. The website's other themes (apps/web/app/themes.css) change them. */
+@theme {
+  --color-panel: var(--color-mint);        /* large quiet panels */
+  --color-haze: var(--color-mint);         /* quiet text on dark */
+  --color-buy: var(--color-lime);          /* the Buy button on dark panels */
+  --color-on-buy: var(--color-pine);
+  --color-good: var(--color-forest);       /* done, connected, "your phone works" */
+  --color-good-soft: var(--color-mint);
+  --color-on-good-soft: var(--color-pine);
+  --color-focus: var(--color-emerald);     /* outline of the chosen field */
+  --color-shape: var(--color-mint);        /* loose shapes behind the page */
+  --color-shape-a: color-mix(in oklab, var(--color-lime) 25%, transparent);
+  --color-shape-b: color-mix(in oklab, var(--color-lime) 25%, transparent);
+  --color-shape-c: color-mix(in oklab, var(--color-lime) 30%, transparent);
+}
+@layer base { :focus-visible { outline-color: var(--color-focus); } .on-dark :focus-visible { outline-color: var(--color-lime); } body { background: var(--color-mist); } h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; } h1 { letter-spacing: -0.025em; } }
 @keyframes dropdown-in { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 .dropdown-in { animation: dropdown-in 0.14s ease-out; }

@@ -41,7 +41,7 @@ function Codes({ line, test }: { line: Line; test: boolean }) {
   // "LPA:1$address$code": phones that ask for the parts one by one need them separately.
   const [, address, code] = i.activationCode.split('$'), link = phone === 'ios' ? i.iosUrl : phone === 'android' ? i.androidUrl : null;
   return (
-    <div className="grid gap-6 sm:grid-cols-[auto_1fr]"><div className="w-fit rounded-card bg-mint p-5"><div className="bg-white p-3"><QRCodeSVG value={i.activationCode} size={196} fgColor="#003522" title={test ? 'Test QR code, not a real eSIM' : 'QR code for your eSIM'} /></div></div>
+    <div className="grid gap-6 sm:grid-cols-[auto_1fr]"><div className="w-fit rounded-card bg-panel p-5"><div className="bg-white p-3"><QRCodeSVG value={i.activationCode} size={196} fgColor="var(--color-pine)" title={test ? 'Test QR code, not a real eSIM' : 'QR code for your eSIM'} /></div></div>
       <div className="min-w-0">{test && <p className="mb-2 font-semibold text-warning">Test code. It will not install.</p>}<p className="text-lg">Reading this on another screen? Point your phone’s camera at the code.</p>
         {link && <a href={link} className="mt-4 inline-flex min-h-12 items-center rounded-full bg-forest px-6 font-semibold text-white hover:bg-pine">Install on this phone</a>}
         <details className="mt-3"><summary className="min-h-11 content-center font-semibold text-forest">Enter it by hand</summary><Rows items={[['Server address', i.smdpAddress ?? address], ['Activation code', code ?? i.activationCode], ['Confirmation code', i.confirmationCode ?? 'Not needed']]} /></details></div></div>

@@ -84,7 +84,7 @@ export function Dropdown({ label, labelledBy, value, options, onChange, classNam
       {open && createPortal(
         // Pressing inside must not take focus away from the button.
         <div ref={layer} popover="manual" onMouseDown={(e) => e.preventDefault()} onClick={(e) => { if (e.target === e.currentTarget) close(); }}
-          className={cx('fixed z-50 m-0 border-0 p-0 text-left font-sans text-ink', sheet ? 'inset-0 flex size-full max-h-none max-w-none flex-col justify-end bg-pine/55' : 'dropdown-in inset-auto overflow-hidden rounded-[16px] bg-white shadow-[0_10px_34px_rgb(0_53_34/0.22)]')}>
+          className={cx('fixed z-50 m-0 border-0 p-0 text-left font-sans text-ink', sheet ? 'inset-0 flex size-full max-h-none max-w-none flex-col justify-end bg-pine/55' : 'dropdown-in inset-auto overflow-hidden rounded-[16px] bg-white shadow-[0_10px_34px_--alpha(var(--color-pine)/22%)]')}>
           <div className={sheet ? 'sheet-in overflow-hidden rounded-t-[28px] bg-white pb-[env(safe-area-inset-bottom)]' : undefined}>
             {sheet && <div className="flex items-center justify-between pt-3 pr-3 pl-6"><strong className="font-display text-2xl font-extrabold text-pine">{label}</strong><button type="button" tabIndex={-1} aria-label="Close" onClick={() => { close(); button.current?.focus(); }} className="grid size-11 place-items-center rounded-full text-pine hover:bg-mint"><X aria-hidden /></button></div>}
             <div ref={list} id={`${id}-list`} role="listbox" aria-label={label} className={cx('overflow-y-auto overscroll-contain', sheet ? 'max-h-[65dvh] px-3 pt-1 pb-4' : 'p-1.5')}>

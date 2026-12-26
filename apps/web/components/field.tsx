@@ -14,10 +14,10 @@ export function Field({ label, icon, error, good, hint, type = 'text', ref, ...p
       <div className="relative">
         <label className="group block">
           <span className="mb-2 block font-semibold text-pine">{label}</span>
-          <span className={cx('flex min-h-14 items-center gap-3 rounded-[14px] border bg-white pl-4 transition-colors focus-within:outline-3 focus-within:outline-offset-2', error ? 'border-danger focus-within:outline-danger' : 'border-pine/50 hover:border-pine focus-within:border-pine focus-within:outline-emerald', secret ? 'pr-14' : 'pr-4')}>
+          <span className={cx('flex min-h-14 items-center gap-3 rounded-[14px] border bg-white pl-4 transition-colors focus-within:outline-3 focus-within:outline-offset-2', error ? 'border-danger focus-within:outline-danger' : 'border-pine/50 hover:border-pine focus-within:border-pine focus-within:outline-focus', secret ? 'pr-14' : 'pr-4')}>
             <span aria-hidden className={cx('shrink-0 [&_svg]:size-[22px]', error ? 'text-danger' : 'text-muted group-focus-within:text-forest')}>{icon}</span>
             <input ref={ref} type={secret && shown ? 'text' : type} aria-invalid={!!error} aria-describedby={note ? id : undefined} className="min-h-13 w-full min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-muted" {...p} />
-            {good && !error && <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-mint text-forest"><Check size={15} strokeWidth={3} /></span>}
+            {good && !error && <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-good-soft text-good"><Check size={15} strokeWidth={3} /></span>}
           </span>
         </label>
         {secret && <button type="button" aria-label={shown ? 'Hide password' : 'Show password'} onClick={() => setShown(!shown)} className="absolute right-1.5 bottom-1.5 grid size-11 place-items-center rounded-[10px] text-forest hover:bg-mint">{shown ? <EyeOff aria-hidden size={21} /> : <Eye aria-hidden size={21} />}</button>}
@@ -28,7 +28,7 @@ export function Field({ label, icon, error, good, hint, type = 'text', ref, ...p
 }
 
 /** The round icon that opens a result screen, such as Check your email. */
-export const ResultIcon = ({ children, warn }: { children: ReactNode; warn?: boolean }) => <span aria-hidden className={cx('mb-5 grid size-14 place-items-center rounded-full', warn ? 'bg-warning-soft text-warning' : 'bg-mint text-forest')}>{children}</span>;
+export const ResultIcon = ({ children, warn }: { children: ReactNode; warn?: boolean }) => <span aria-hidden className={cx('mb-5 grid size-14 place-items-center rounded-full', warn ? 'bg-warning-soft text-warning' : 'bg-good-soft text-good')}>{children}</span>;
 
 const bars = ['h-1.5', 'h-2.5', 'h-3.5', 'h-4.5'];
 /** The API's own rule. */

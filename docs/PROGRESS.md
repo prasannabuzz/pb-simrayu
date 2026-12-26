@@ -105,6 +105,7 @@ Decisions for the business:
 - [x] Sixteenth design (Concept P): Concepts N and O together, green on neutral pages (26 December 2026)
 - [x] Seventeenth design (Concept Q): Concept N's idea with cream, sky and sun yellow added (26 December 2026)
 - [x] Eighteenth design (Concept R): Concept Q with cool grey in place of its pale yellows (26 December 2026)
+- [x] Theme switcher: Concepts J to R can be used on the website with a button on the design index (27 December 2026)
 - [x] Approval from the business (23 December 2026, by asking to start Phase 3)
 
 ## Phase 3: core backend
