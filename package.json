@@ -18,7 +18,7 @@
     "setup:api": "npm run setup -w @simrayu/api",
     "dev:api": "npm run dev -w @simrayu/api",
     "build": "npm run build -w @simrayu/api -w @simrayu/web -w @simrayu/ops -w @simrayu/cms",
-    "build:preview": "npm run build -w @simrayu/preview -w @simrayu/concept-a -w @simrayu/concept-b -w @simrayu/concept-c -w @simrayu/concept-d -w @simrayu/concept-e -w @simrayu/concept-f -w @simrayu/concept-g -w @simrayu/concept-h -w @simrayu/concept-i -w @simrayu/concept-j -w @simrayu/concept-k -w @simrayu/concept-l -w @simrayu/concept-m -w @simrayu/concept-n -w @simrayu/concept-o -w @simrayu/preview-ops -w @simrayu/preview-cms",
+    "build:preview": "npm run build -w @simrayu/preview -w @simrayu/concept-a -w @simrayu/concept-b -w @simrayu/concept-c -w @simrayu/concept-d -w @simrayu/concept-e -w @simrayu/concept-f -w @simrayu/concept-g -w @simrayu/concept-h -w @simrayu/concept-i -w @simrayu/concept-j -w @simrayu/concept-k -w @simrayu/concept-l -w @simrayu/concept-m -w @simrayu/concept-n -w @simrayu/concept-o -w @simrayu/concept-p -w @simrayu/preview-ops -w @simrayu/preview-cms",
     "test": "node --test packages/mock-data/src/*.test.ts scripts/*.test.mjs",
     "test:api": "npm test -w @simrayu/api",
     "shots": "node scripts/design-shots.mjs",
