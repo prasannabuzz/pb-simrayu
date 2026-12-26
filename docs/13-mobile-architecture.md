@@ -2,7 +2,7 @@
 
 The app for iPhone and Android is one more shop window on the same backend. It lives in `apps/mobile`. It has no database, prices, payments or supplier connection of its own.
 
-**Status:** specification, 26 December 2026. No app code exists yet. How it looks is in [document 14](14-mobile-design.md). Every diagram also has an [interactive version](archify/README.md#mobile-app).
+**Status:** approved, 26 December 2026. M2 is built in `apps/mobile`: every screen, with sample data only. Nothing is connected to the API yet. How it looks is in [document 14](14-mobile-design.md). Every diagram also has an [interactive version](archify/README.md#mobile-app).
 
 ## What we can use as it is
 
@@ -144,7 +144,7 @@ flowchart LR
 | Data from the API | TanStack Query | Caching, retries, refresh |
 | Local choices | Zustand | Currency, recent places, onboarding seen. Never a copy of API data |
 | Secrets | Expo SecureStore | Session and order keys only |
-| Forms | React Hook Form and Zod | The API uses Zod 4 too |
+| Forms | React Hook Form | The rules for each field are the website's own, from `packages/shop` |
 | Pictures and codes | Expo Image, React Native SVG | The website's drawings are SVG already |
 | Push | Expo Notifications | Needs our own development build, not Expo Go |
 | Crash reports | Sentry, proposed | An outside service, so it needs your approval and a line in the privacy policy |
@@ -154,7 +154,7 @@ flowchart LR
 
 A trial install in a separate copy of the workspace showed a real problem. The website uses React 19.3.1, and Expo 58 is made for 19.3.0. npm then puts React Native at the root beside 19.3.1, and 19.3.0 inside `apps/mobile`. The app would load two Reacts and fail.
 
-**Decision:** Metro, the app's bundler, always uses the copy in `apps/mobile`. The website's version is not touched. If that proves unreliable, pin the whole repository to 19.3.0: the trial then gave a single copy. This is the first thing to prove in M2. TypeScript has the same split (6.0 for Expo, 7.1 elsewhere), and separate copies are fine there.
+**Decision:** Metro, the app's bundler, always uses the copy in `apps/mobile`. The website's version is not touched. If that proves unreliable, pin the whole repository to 19.3.0: the trial then gave a single copy. **Proven in M2:** the finished iPhone bundle contains one React. The rule is in `apps/mobile/metro.config.js`. Expo's health check still reports two copies on disk, which is expected. TypeScript has the same split (6.0 for Expo, 7.1 elsewhere), and separate copies are fine there.
 
 ## Folders
 
@@ -178,6 +178,35 @@ packages/
 ```
 
 `packages/shop` takes the parts of `apps/web/lib` that have no browser code (`plans.ts`, and the types and errors in `api.ts`). The website then imports them from there. Nothing is written twice, and the website's checks must still pass. `packages/kit` and `packages/ui` are web components, so the app does not use them.
+
+### Running it
+
+Run `npm install` once in the main folder. Then:
+
+```bash
+npm run dev:mobile
+```
+
+Press `i` for the iPhone simulator, or `a` for the Android emulator. On your own phone, install **Expo Go** and scan the code shown; phone and computer must be on the same Wi-Fi. Expo Go must support SDK 58.
+
+To check it: `npm run typecheck -w @simrayu/mobile`, `npm test -w @simrayu/mobile` and `npm run bundle -w @simrayu/mobile`.
+
+### Android differs
+
+Trying it in the emulator showed faults the iPhone does not have. Keep these rules:
+
+- **Never set `lineHeight: undefined` on an input.** Typed text becomes invisible. Leave the setting out.
+- **Outfit needs a line of 1.26 times its size**, or the bottom of a "g" is cut off. The theme does this.
+- **Android's Back button** does what the arrow at the top does. `Screen` connects them.
+- **The keyboard** does not make room by itself. `Screen` and `Sheet` do it.
+
+### Sample data in M2
+
+Screens ask `src/lib/api.ts`. For now it passes the question to `src/sample/server.ts`, a pretend server inside the app that answers in the API's own shapes. In M3 only that file changes, and `src/sample` is deleted.
+
+- A lime bar on every screen says **Sample data. Nothing here is real.** Pressing it switches between guest and signed in, and turns the connection off.
+- Codes and QR codes are marked as samples and install nothing.
+- The payment company's page is a stand-in where you choose the result.
 
 ## Signing in
 
@@ -417,7 +446,9 @@ Events: search, plan viewed, checkout started, payment result, eSIM ready, top-u
 | Failures | Session ended, offline in checkout, app closed while paying, slow supplier, missing QR code |
 | Real phones | Installing, push, payment apps, small and large screens |
 
-GitHub gets a separate job for the app, so it never slows or blocks the website's checks.
+GitHub has a separate job for the app, so it never slows the website's checks. It checks the types, runs the tests and bundles the app for both systems.
+
+**Now in M2:** 31 tests for the wording and rules, the sample server and the main screens.
 
 ## Before the stores
 
@@ -432,7 +463,6 @@ GitHub gets a separate job for the app, so it never slows or blocks the website'
 | Apple Developer and Google Play accounts, in the company's name | Push on iPhone, test builds for others, release |
 | `simrayu.com`, or a test domain | Links that open the app |
 | Expo account | Cloud builds. Local builds work without it |
-| Android Studio on this computer | It has Xcode, but no Android tools |
 | At least one iPhone and two makes of Android phone that support eSIM | Testing installation |
 | WhatsApp number | Support button. Hidden until it exists |
 
@@ -451,4 +481,4 @@ The letter M keeps them apart from the platform's own phases.
 | **M7. Quality** | Security, speed, accessibility, weak networks | No open critical problem |
 | **M8. Stores** | Listings, signing, release builds, release guide | Both stores accept it |
 
-M2 and M3 need nothing from outside except Android Studio.
+M2 and M3 need nothing more from outside.

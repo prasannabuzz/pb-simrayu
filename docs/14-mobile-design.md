@@ -35,7 +35,8 @@ White on Emerald is for large text only. Colour is never the only sign of a stat
 - **Space:** 4, 8, 12, 16, 24, 32, 48. Screen edge 20.
 - **Corners:** card 20, input 14, sheet 28, button fully round.
 - **Shadow:** one, soft, for cards. Sheets sit on a dimmed screen.
-- **Touch:** at least 48 by 48. The main button of a buying screen stays at the bottom.
+- **Large text:** all text grows with the phone's setting. Headings stop at one and a half times, and things side by side then go under each other.
+- **Touch:** at least 48 by 48. The main button of a buying screen stays at the bottom, and hides while the keyboard is open.
 - **Movement:** 150 to 250 ms. None when the phone asks for less movement. A light tap is felt when something is added or done, never for errors alone.
 - **Light only at launch.** The brand guide has no dark version yet.
 - **App icon:** Pine. **Launch screen:** the icon alone on Pine, as on page 17 of the guide.

@@ -2,14 +2,14 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Earth, MapPin, Rocket } from 'lucide-react';
-import type { Place } from '@/lib/plans';
+import { popularOf, wideOf, type Place } from '@/lib/plans';
 import { PlaceMark } from './bits';
 import { ButtonLink, Empty, Flag, Lines } from './kit';
 import { Scene } from './scene';
 import { useStore } from '@/lib/store';
 
-export const popularOf = (places: Place[]) => places.filter((d) => d.kind === 'country' && d.popular).sort((a, b) => a.popular! - b.popular!);
-export const wideOf = (places: Place[]) => places.filter((d) => d.kind !== 'country');
+export { popularOf, wideOf };
+
 const lift = 'bg-white text-pine shadow-soft transition-shadow hover:shadow-[0_0_0_2.5px_var(--color-forest)]';
 
 export function PlaceRow({ d }: { d: Place }) {
