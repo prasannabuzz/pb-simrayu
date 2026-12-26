@@ -286,9 +286,13 @@ test('settings that could take real money by mistake are refused', async () => {
 test('the sandbox check finds nothing wrong here, and notices a wrong amount', async () => {
   const lines: string[] = [], ways = connected(loadConfig({ ...process.env, ...env() }));
   for (const g of ways) assert.equal(await checkGateway(g, (l) => lines.push(l), 'http://localhost:3000'), 0, lines.join('\n'));
-  const khalti = ways[0]!, pay = (amount?: number) => { const t = setInterval(() => { for (const p of fake.payments.values()) if (p.reference.startsWith('CHECK-') && p.status === 'Initiated') fake.set(p.id, 'Completed', amount ? { amount } : {}); }, 5); return () => clearInterval(t); };
-  let stop = pay();
-  assert.equal(await checkGateway(khalti, () => {}, 'http://localhost:3000', { wait: true, refund: true, everyMs: 30 }), 0); stop();
-  stop = pay(1); const n = await checkGateway(khalti, () => {}, 'http://localhost:3000', { wait: true, everyMs: 30 }); stop();
-  assert.equal(n, 1);
+  // Pays once, and only when the check asks for it. Paying earlier would break the "nobody has paid" step.
+  const khalti = ways[0]!, payWhenAsked = (amount?: number) => (line: string) => {
+    lines.push(line);
+    if (/^ +Pay /.test(line)) setTimeout(() => { for (const p of fake.payments.values()) if (p.reference.startsWith('CHECK-') && p.status === 'Initiated') fake.set(p.id, 'Completed', amount ? { amount } : {}); }, 10);
+  };
+  const check = (say: (line: string) => void, refund = false) => checkGateway(khalti, say, 'http://localhost:3000', { wait: true, refund, everyMs: 30, forMs: 10_000 });
+  assert.equal(await check(payWhenAsked(), true), 0, lines.join('\n'));
+  assert.equal(await check(payWhenAsked(1)), 1, lines.join('\n'));
+  assert.match(lines.at(-1)!, /expected 15050, but it says 1 /);
 });
