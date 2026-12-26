@@ -5992,6 +5992,170 @@
     ]
    }
   },
+  "/v1/testimonials": {
+   "get": {
+    "operationId": "TestimonialsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Testimonial"
+         }
+        }
+       }
+      }
+     }
+    },
+    "summary": "The newest 6. Empty until 3 are published",
+    "tags": [
+     "Content"
+    ]
+   }
+  },
+  "/v1/cms/testimonials": {
+   "get": {
+    "operationId": "CmsTestimonialsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   },
+   "post": {
+    "operationId": "CmsTestimonialsController_add",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "orderNumber": {
+          "type": "string",
+          "pattern": "^SR-[A-Z0-9]{4,20}$"
+         },
+         "text": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 600
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "permission": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "agreed": {
+          "type": "boolean",
+          "const": true
+         }
+        },
+        "required": [
+         "orderNumber",
+         "text",
+         "name",
+         "permission",
+         "agreed"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/testimonials/{id}/publish": {
+   "post": {
+    "operationId": "CmsTestimonialsController_publish",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/testimonials/{id}/unpublish": {
+   "post": {
+    "operationId": "CmsTestimonialsController_unpublish",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Off the website, and back to waiting",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
+  "/v1/cms/testimonials/{id}": {
+   "delete": {
+    "operationId": "CmsTestimonialsController_remove",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Deletes the words and the name for good. A published one must be taken down first",
+    "tags": [
+     "CMS"
+    ]
+   }
+  },
   "/v1/webhooks/suppliers/{code}": {
    "head": {
     "operationId": "WebhooksController_check",
@@ -8006,6 +8170,31 @@
      "link",
      "publishedAt",
      "body"
+    ]
+   },
+   "Testimonial": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "text": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "place": {
+      "type": "string",
+      "description": "Where they used the eSIM"
+     }
+    },
+    "required": [
+     "id",
+     "text",
+     "name",
+     "place"
     ]
    },
    "Ticket": {

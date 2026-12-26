@@ -532,6 +532,7 @@ model CustomerOrder {
   notifications    Notification[]
   redemption       CouponRedemption?
   tickets          SupportTicket[]
+  testimonial      Testimonial?
 
   @@index([email])
   @@index([customerId])
@@ -838,6 +839,23 @@ model ContentRevision {
 
   @@unique([entryId, number])
   @@map("content_revision")
+}
+
+/// A customer's own words, with their written permission. Removed completely when they change their mind.
+model Testimonial {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  orderId     String        @unique @db.Uuid
+  order       CustomerOrder @relation(fields: [orderId], references: [id])
+  text        String
+  name        String // what the customer agreed to show, such as "Asha, Pokhara"
+  permission  String // where their written permission is kept
+  addedBy     String
+  createdAt   DateTime      @default(now()) @db.Timestamptz
+  publishedBy String?
+  publishedAt DateTime?     @db.Timestamptz // null while it waits for approval
+
+  @@index([publishedAt])
+  @@map("testimonial")
 }
 
 // ───────────── Support ─────────────

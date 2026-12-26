@@ -140,6 +140,7 @@ Started before Phase 5. Details in documents [11](11-backend.md) and [12](12-sta
 - [x] Friend codes: a discount for the friend, and a thank-you after the refund time
 - [x] Customer groups, and a yes or no to offers by email
 - [x] Staff guide
+- [x] Testimonials: CMS page, approval and homepage section, hidden until three are published
 - [ ] Friend-code discounts and limits decided by the business
 - [ ] **Trial day: staff work without developers** (checklist in document 12)
 - [ ] Approval from the business
@@ -147,7 +148,6 @@ Started before Phase 5. Details in documents [11](11-backend.md) and [12](12-sta
 Planned, not built:
 
 - [ ] Sending email campaigns to customer groups. The groups can be downloaded today
-- [ ] Testimonials, once there are real reviews
 - [ ] The media library, once there is file storage
 - [ ] Comparing our supplier orders with Airalo's records
 - [ ] Airalo's own list of compatible phones. The website uses our list

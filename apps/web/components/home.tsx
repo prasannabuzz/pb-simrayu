@@ -10,6 +10,7 @@ import { Button, ButtonLink, Flag, cx } from './kit';
 import { NoPlans, PlaceRow, WideCard, popularOf, wideOf } from './places';
 import { Scene } from './scene';
 import { homeParts, type HomePart } from '@simrayu/kit/text';
+import type { Testimonial } from '@simrayu/shop';
 import type { Faq, Words } from '@/lib/content';
 import { usePlans, useStore } from '@/lib/store';
 
@@ -32,7 +33,7 @@ function TripPlans({ start }: { start: Start | null }) {
   return <div aria-busy={loading} inert={loading} className={cx('transition-opacity', loading && 'opacity-50')}><Suggested {...shown} /></div>;
 }
 /** `words` holds the opening text and which sections to show, in order. Both come from the CMS. */
-export function Home({ start, devices, words, faqs }: { start: Start | null; devices: Device[]; words: Words; faqs: Faq[] }) {
+export function Home({ start, devices, words, faqs, reviews }: { start: Start | null; devices: Device[]; words: Words; faqs: Faq[]; reviews: Testimonial[] }) {
   const { money, places } = useStore(), popular = popularOf(places), wide = wideOf(places);
   const [why, setWhy] = useState<(typeof reasons)[number]>('Work abroad');
   const parts: Record<HomePart, ReactNode> = {
@@ -55,6 +56,9 @@ export function Home({ start, devices, words, faqs }: { start: Start | null; dev
         <ul className="mt-9 grid gap-x-12 gap-y-8 md:grid-cols-2">{promises.map(([I, t, b]) => <li key={t} className="flex gap-5"><span className="grid size-14 shrink-0 place-items-center rounded-full bg-white text-forest shadow-soft"><I aria-hidden size={26} /></span><span><strong className="block font-display text-xl leading-tight text-pine">{t}</strong><span className="mt-1 block text-muted">{b}</span></span></li>)}</ul></section>,
 
       phone: devices.length > 0 && <section className={`${wrap} pt-20 sm:pt-24`}><div className="rounded-[28px] bg-white p-5 shadow-soft sm:p-10"><DeviceCheck devices={devices} heading /></div></section>,
+
+      reviews: reviews.length > 0 && <section className={`${wrap} pt-20 sm:pt-24`}><h2 className={h2}>What travellers say</h2><p className="mt-2 text-lg text-muted">From customers whose orders we delivered, in their own words.</p>
+        <ul className="mt-8 gap-5 md:columns-2 lg:columns-3">{reviews.map((r) => <li key={r.id} className="mb-5 break-inside-avoid"><figure className="rounded-[24px] bg-white p-6 shadow-soft sm:p-7"><blockquote className="text-lg whitespace-pre-line text-pine [overflow-wrap:anywhere]">“{r.text}”</blockquote><figcaption className="mt-5 [overflow-wrap:anywhere]"><strong className="block font-display text-lg text-pine">{r.name}</strong><span className="text-muted">eSIM for {r.place}</span></figcaption></figure></li>)}</ul></section>,
 
       questions: <section className={`${wrap} pt-20 sm:pt-24`}><div className="mb-7 flex flex-wrap items-center justify-between gap-4"><h2 className={h2}>Good questions</h2><ButtonLink href="/help" variant="secondary">Go to the help centre</ButtonLink></div><Faqs items={faqs.slice(0, 6)} />
         <div className="mt-5 flex flex-wrap items-center gap-5 rounded-[24px] bg-mint p-6 sm:p-8"><MessageCircleQuestion size={40} aria-hidden className="text-forest" /><div className="min-w-60 flex-1"><h3 className="text-2xl">Need a person?</h3><p className="text-pine">Tell us what’s happening and we’ll help you fix it.</p></div><ButtonLink href="/contact">Contact us</ButtonLink></div></section>,

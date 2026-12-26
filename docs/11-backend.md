@@ -185,6 +185,7 @@ The journeys are in `scripts/portal-flows.mjs`. They sign in as different roles 
 | `GET /esims?page=&size=` | My eSIMs with the last known data left. Never the codes, so it does not count as delivery |
 | `DELETE /auth/me` | Deletes the account. Needs the password |
 | `GET /packages?featured=true` | Plans staff marked as featured |
+| `GET /testimonials` | The newest six approved testimonials, or an empty list until there are three. The website uses it; the app does not yet |
 | `GET /content/banner` | App banners, with a picture and a link |
 | `GET /app-config` | Oldest supported app versions, and notices |
 
@@ -202,6 +203,15 @@ The code is in `src/marketing`.
 - **Friend codes are off until staff switch them on.** Local sample data switches them on at 10% and 10%, which are placeholders.
 - **A group is saved rules, not a list of people** (`segments.ts`). Only accounts count.
 - **Offers need a yes.** The box at sign-up is never ticked beforehand. Each change is kept in `marketing_consent`. The signed link in a download can only stop offers.
+
+## Testimonials
+
+The code is in `src/cms/testimonials.controller.ts`.
+
+- **Each one belongs to a delivered order,** and an order has at most one. CMS staff learn only that the order was delivered, and where to.
+- **The words can't be edited.** To fix a typing mistake, remove it and add it again.
+- **The website shows none until three are published,** then the newest six.
+- **Removing one deletes the words and the name.** The audit log keeps only the order number. Deleting an account removes that customer's testimonials too.
 
 ## Rules to keep
 
@@ -226,7 +236,6 @@ The code is in `src/marketing`.
 | ConnectIPS and Fonepay | When their specifications and accounts arrive |
 | Upload of bank-transfer proofs, and the media library | Needs object storage |
 | Sending campaigns to a customer group | After an email provider is chosen. Groups can be downloaded |
-| Testimonials | When there are real reviews. The CMS has no page for them |
 | Countries' notes, regions and the phone list on a new server. Only the sample data fills them today | Before staging |
 | Hosting and deployment | Phase 7 |
 

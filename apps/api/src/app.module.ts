@@ -5,6 +5,7 @@ import { CatalogueController } from './catalogue/catalogue.controller.ts';
 import { Catalogue } from './catalogue/catalogue.service.ts';
 import { CatalogueSync } from './catalogue/sync.service.ts';
 import { CmsController, ContentController } from './cms/cms.controller.ts';
+import { CmsTestimonialsController, TestimonialsController } from './cms/testimonials.controller.ts';
 import { ErrorFilter } from './common/errors.ts';
 import { AccountLimitGuard, RateLimiter, RateLimitGuard } from './common/rate-limit.ts';
 import { AnswerCheck } from './common/zod.ts';
@@ -55,7 +56,7 @@ export class AppModule {
   static with(config: Config): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, AppConfigController, CatalogueController, CustomersController, OrdersController, ContentController, StaffController, OpsOrdersController, OpsCatalogueController, ReportsController, OpsMarketingController, FriendsController, OpsSupportController, SupportController, CmsController, WebhooksController, PaymentWebhooksController, ...(config.local ? [MockController] : [])],
+      controllers: [HealthController, AppConfigController, CatalogueController, CustomersController, OrdersController, ContentController, StaffController, OpsOrdersController, OpsCatalogueController, ReportsController, OpsMarketingController, FriendsController, OpsSupportController, SupportController, CmsController, TestimonialsController, CmsTestimonialsController, WebhooksController, PaymentWebhooksController, ...(config.local ? [MockController] : [])],
       providers: [
         { provide: CONFIG, useValue: config }, Db, Settings, RateLimiter, Sessions, Tokens, AccountDeletion, Audit, Jobs, JobRunner, Notify, MockMailer,
         { provide: Mailer, inject: [MockMailer], useFactory: (inbox: MockMailer) => (config.email ? new SmtpMailer(config.email, inbox) : inbox) },

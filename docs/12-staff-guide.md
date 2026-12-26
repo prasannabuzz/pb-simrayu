@@ -86,6 +86,18 @@ Messages come from the website's contact form. If the order number doesn't belon
 - **Homepage:** change the opening words, and hide or move sections.
 - **Questions** and **Destination pages:** the order of questions and the words on a destination page change on the website at once, without review.
 
+## Testimonials
+
+Under **Testimonials** (CMS), add what a customer wrote about us. Only real customers count.
+
+1. Ask the customer in writing if we may show their words, a name and where they travelled. Keep their answer.
+2. Enter the order number, **their exact words**, the name they agreed to and where their answer is kept.
+3. A content manager checks it and presses **Publish**.
+
+- The homepage section appears when three are published, and shows the newest six.
+- **If a customer changes their mind,** press **Take down**, then **Remove**. The words are deleted for good.
+- If the page says the homepage section is switched off, tick "What travellers say" on the homepage and publish it.
+
 ## The phone app
 
 **Banners** (CMS). Press **New app banner**. Give it a title and a short text. You can add the address of a picture we may use, and a page it opens, such as `/destinations/japan`. It appears on the app's Home screen after you publish it. **Take down** removes it.
