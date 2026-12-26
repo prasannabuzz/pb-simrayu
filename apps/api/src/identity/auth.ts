@@ -51,15 +51,20 @@ export class Sessions {
     return this.csrf(token);
   }
   /** For the app: the same kind of session, but the token goes in the answer, and no cookie is set. */
-  async startForApp(customerId: string): Promise<{ token: string; expiresAt: Date }> {
+  async startForApp(customerId: string, replaces?: string): Promise<{ token: string; expiresAt: Date }> {
     const token = randomToken(), expiresAt = new Date(Date.now() + TTL.customer);
-    await this.db.customerSession.create({ data: { tokenHash: sha256(token), customerId, expiresAt } });
+    await this.db.customerSession.create({ data: { tokenHash: sha256(token), customerId, expiresAt, replaces } });
     return { token, expiresAt };
   }
-  /** Swaps the app's token. The old one works for five more minutes, so an answer that got lost signs nobody out. */
-  async refresh(c: SignedInCustomer) {
-    await this.db.customerSession.updateMany({ where: { id: c.sessionId, replacedAt: null }, data: { replacedAt: new Date(), expiresAt: new Date(Date.now() + GRACE) } });
-    return this.startForApp(c.id);
+  /** Swaps the app's token. The old one keeps working until the new one is used, so an answer that got lost signs nobody out. */
+  refresh(c: SignedInCustomer) { return this.startForApp(c.id, c.sessionId); }
+  /** The new token arrived. Requests already on their way with the old one get five more minutes. */
+  private async arrived(id: string, replaces: string) {
+    const soon = new Date(Date.now() + GRACE);
+    await this.db.$transaction([
+      this.db.customerSession.updateMany({ where: { id: replaces, expiresAt: { gt: soon } }, data: { expiresAt: soon } }),
+      this.db.customerSession.updateMany({ where: { id }, data: { replaces: null } }),
+    ]);
   }
   clear(res: Response, who: Who) { res.clearCookie(this.name(who), { httpOnly: true, sameSite: 'lax', secure: !this.config.local, path: '/' }); }
   token(req: Request, who: Who): string | undefined { const t = req.cookies?.[this.name(who)]; return typeof t === 'string' ? t : undefined; }
@@ -72,6 +77,7 @@ export class Sessions {
   async customer(token: string): Promise<SignedInCustomer | undefined> {
     const s = await this.db.customerSession.findUnique({ where: { tokenHash: sha256(token) }, include: { customer: true } });
     if (!s || s.expiresAt < new Date() || s.customer.status !== 'active') return;
+    if (s.replaces) await this.arrived(s.id, s.replaces);
     return { id: s.customer.id, name: s.customer.name, email: s.customer.email, sessionId: s.id };
   }
 }

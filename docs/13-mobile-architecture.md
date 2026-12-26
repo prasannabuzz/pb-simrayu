@@ -27,7 +27,7 @@ Found by reading the code. Each is an addition to `apps/api`, with tests and API
 | # | Gap | Why it matters | Proposed addition | Phase |
 |---|---|---|---|---|
 | 1 | Sign-in works only with browser cookies | The app must keep its session in the phone's secure storage | Same sessions, also accepted as `Authorization: Bearer`. The token is returned only when the app asks. Forgery tokens are not needed there, because nothing is sent automatically | M3 |
-| 2 | A session ends after 30 days and cannot be renewed | Regular customers would be signed out each month | `POST /auth/refresh` swaps the token. The old one works for a few more minutes, so a lost answer does not sign anyone out | M3 |
+| 2 | A session ends after 30 days and cannot be renewed | Regular customers would be signed out each month | `POST /auth/refresh` swaps the token. The old one works until the new one is first used, so a lost answer does not sign anyone out | M3 |
 | 3 | No answer is described in `openapi.json` (0 of 148 operations) | Types would be guessed, as they are in the website today | Describe the answers the shop uses, and share them from one package | M3 |
 | 4 | No list of a customer's eSIMs | The app would need several requests for each order | `GET /esims`: plan, dates, status and last known data. **Never the codes** | M3 |
 | 5 | `GET /orders` stops at 100, and shows neither payment nor delivery status | Long histories, and the order list you asked for | Pages, and both statuses. The website's current call keeps its shape | M3 |

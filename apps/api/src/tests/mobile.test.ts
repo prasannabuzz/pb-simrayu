@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { headerRules } from '../app.ts';
+import { sha256 } from '../common/crypto.ts';
 import { DELETED } from '../notify/notify.service.ts';
 import { checkout, testKit } from './kit.ts';
 
@@ -58,15 +59,20 @@ test('a wrong or ended token is refused everywhere, and never opens staff routes
   for (const [m, path] of [['GET', '/orders'], ['GET', '/esims'], ['POST', '/quotes']] as const) assert.equal((await phone(m, path, m === 'POST' ? { packageSlug: 'india-5gb-30d' } : undefined, { token })).body.error.code, 'signed_out', path);
 });
 
-test('swapping the token keeps the old one for five minutes, and never longer', async () => {
+test('a swapped token ends five minutes after the new one is used, and never before', async () => {
   const old = await signUp('refresh@example.com'), next = await ok(phone('POST', '/auth/refresh', {}, { token: old }));
   assert.ok(Date.parse(next.expiresAt) > Date.now() + 29 * DAY);
-  await ok(phone('GET', '/auth/me', undefined, { token: next.token }));
-  // The answer got lost, so the phone asks again with the old one.
-  await ok(phone('POST', '/auth/refresh', {}, { token: old }));
-  const [s] = await kit.db.customerSession.findMany({ where: { replacedAt: { not: null }, customer: { email: 'refresh@example.com' } } });
-  assert.ok(s!.expiresAt.getTime() <= s!.replacedAt!.getTime() + 5 * 60_000 + 1000, 'asking again does not make it last longer');
-  await kit.db.customerSession.update({ where: { id: s!.id }, data: { expiresAt: new Date(Date.now() - 1) } });
+  const first = () => kit.db.customerSession.findUniqueOrThrow({ where: { tokenHash: sha256(old) } }), left = async () => (await first()).expiresAt.getTime() - Date.now();
+  assert.ok((await left()) > 29 * DAY, 'the answer may be lost, so nothing ends yet');
+  // It was lost, so the phone asks again with the old one, perhaps a day later.
+  const again = await ok(phone('POST', '/auth/refresh', {}, { token: old }));
+  assert.ok((await left()) > 29 * DAY);
+  await ok(phone('GET', '/auth/me', undefined, { token: again.token }));
+  const soon = (await first()).expiresAt;
+  assert.ok(soon.getTime() - Date.now() <= 5 * 60_000 && soon.getTime() - Date.now() > 4 * 60_000, 'requests on their way may still finish');
+  await ok(phone('GET', '/auth/me', undefined, { token: again.token })); await ok(phone('GET', '/auth/me', undefined, { token: next.token }));
+  assert.deepEqual((await first()).expiresAt, soon, 'using the new ones does not make it last longer');
+  await kit.db.customerSession.update({ where: { tokenHash: sha256(old) }, data: { expiresAt: new Date(Date.now() - 1) } });
   assert.equal((await phone('GET', '/auth/me', undefined, { token: old })).status, 401);
   await ok(phone('GET', '/auth/me', undefined, { token: next.token }));
 });

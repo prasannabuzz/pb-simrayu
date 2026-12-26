@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
+import { Payments } from '../payments/payments.service.ts';
 import { checkout, testKit } from './kit.ts';
 
 const kit = testKit(1);
@@ -36,6 +37,31 @@ test('a double click makes one order', async () => {
   assert.equal(other.body.error.code, 'quote_used');
   const stolen = await b.post('/orders', checkout(quote.id, 'someone-else@example.com'), { headers: { 'idempotency-key': key } });
   assert.equal(stolen.body.error.code, 'key_reused');
+});
+
+test('a gateway that is down for hours does not lose a payment', async (t) => {
+  const o = await kit.order(), reference = await kit.startPayment(o), gateway = kit.app.get(Payments).gateway('mock');
+  await kit.gatewaySays(reference, 'complete');
+  const down = t.mock.method(gateway, 'verify', async () => { throw new TypeError('fetch failed'); });
+  const alerts = () => kit.db.alert.findMany({ where: { orderId: o.id, kind: 'gateway_down' } });
+  await kit.later(3);
+  assert.equal((await alerts()).length, 0, 'a short break bothers nobody');
+  await kit.later(9); // More tries than a job gets.
+  assert.match(await kit.state(o.id), /^processing/);
+  const [a, ...more] = await alerts();
+  assert.ok(a!.message.startsWith(o.number) && !a!.resolvedAt && !more.length, 'staff are told once, with the order number');
+  down.mock.restore();
+  await kit.later(); await kit.drain();
+  assert.match(await kit.state(o.id), /^paid\/fulfilled/);
+  assert.ok((await alerts())[0]!.resolvedAt, 'the alert closes by itself');
+});
+test('a gateway that never comes back leaves the decision to a person', async (t) => {
+  const o = await kit.order(), reference = await kit.startPayment(o);
+  t.mock.method(kit.app.get(Payments).gateway('mock'), 'verify', async () => { throw new TypeError('fetch failed'); });
+  await kit.db.payment.updateMany({ where: { merchantReference: reference }, data: { expiresAt: new Date(Date.now() - 25 * 3_600_000) } });
+  await kit.later();
+  assert.match(await kit.state(o.id), /^review/);
+  assert.equal(await kit.db.alert.count({ where: { orderId: o.id, kind: 'payment_review' } }), 1);
 });
 
 test('ten callbacks at once give one eSIM', async () => {

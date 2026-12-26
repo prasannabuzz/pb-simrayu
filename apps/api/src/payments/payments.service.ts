@@ -22,6 +22,9 @@ const HOUR = 3_600_000;
 type Received = Extract<GatewayStatus, { state: 'complete' }>;
 type LockedOrder = CustomerOrder & { items: OrderItem[] };
 
+/** After this many checks, about half an hour, staff hear that a gateway is silent. */
+const TELL_STAFF = 6;
+
 @Injectable()
 export class Payments {
   private readonly gateways: Map<string, PaymentGateway>;
@@ -123,19 +126,35 @@ export class Payments {
         const now = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
         if (!['paid', 'review', 'duplicate'].includes(now.status)) await this.review(tx, order, now, s.reason);
       } else await this.ended(tx, paymentId, s.state);
+      await this.reached(tx, paymentId);
     });
     return true;
   }
 
+  /** A gateway that cannot be reached counts as no answer yet. The customer may have paid, so we keep asking until the time limit, and then a person decides. */
   private async checkAgain(paymentId: string) {
-    if (await this.settle(paymentId)) return;
+    let down = false;
+    try { if (await this.settle(paymentId)) return; } catch (err) { down = true; log.warn({ err, paymentId }, 'gateway did not answer, will ask again'); }
     const p = await this.db.payment.update({ where: { id: paymentId }, data: { checks: { increment: 1 } } });
+    if (p.status !== 'open') return;
     if (p.expiresAt && Date.now() > p.expiresAt.getTime() + 24 * HOUR) {
-      await this.db.$transaction(async (tx) => { const order = await lockOrder(tx, p.orderId); await this.review(tx, order, p, 'The gateway never gave a final answer'); });
+      await this.db.$transaction(async (tx) => {
+        const order = await lockOrder(tx, p.orderId), now = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
+        if (now.status !== 'open') return; // Answered while we waited for the lock.
+        await this.review(tx, order, now, down ? 'The gateway could not be reached, so we don’t know if this was paid' : 'The gateway never gave a final answer');
+        await this.reached(tx, paymentId);
+      });
       return;
     }
+    if (down && p.checks >= TELL_STAFF) await this.db.$transaction(async (tx) => {
+      const { number } = await tx.customerOrder.findUniqueOrThrow({ where: { id: p.orderId } });
+      await this.jobs.alert(tx, 'gateway_down', 'urgent', `${number}: ${this.gateway(p.gateway).name} is not answering, so we can’t tell if this order was paid. We keep asking.`, `gateway-down:${paymentId}`, p.orderId);
+    });
     await this.jobs.add(this.db, 'payment.check', { paymentId }, { delayMs: Math.min(30_000 * 2 ** p.checks, 15 * 60_000) });
   }
+
+  /** The alert about a silent gateway is no longer needed. */
+  private async reached(tx: Tx, paymentId: string) { await tx.alert.updateMany({ where: { dedupeKey: `gateway-down:${paymentId}`, resolvedAt: null }, data: { resolvedAt: new Date(), resolvedBy: 'System' } }); }
 
   /** An attempt that brought no money. The order can be tried again unless another attempt is still open. */
   private async ended(tx: Tx, paymentId: string, state: 'failed' | 'cancelled' | 'expired') {

@@ -69,7 +69,7 @@ model CustomerSession {
   customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
   createdAt  DateTime  @default(now()) @db.Timestamptz
   expiresAt  DateTime  @db.Timestamptz
-  replacedAt DateTime? @db.Timestamptz // the app swapped it for a new one. It ends a few minutes later
+  replaces   String?   @db.Uuid // the session this one was swapped for. That one ends soon after this one is first used
 
   @@index([customerId])
   @@map("customer_session")

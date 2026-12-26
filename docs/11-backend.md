@@ -159,7 +159,7 @@ The journeys are in `scripts/portal-flows.mjs`. They sign in as different roles 
 
 `apps/mobile` uses the same routes as the website. How the app works is in [document 13](13-mobile-architecture.md). A request with `x-client: app` is treated differently in three ways:
 
-- **Signing in returns a token** instead of a cookie. The app sends it as `Authorization: Bearer`. `POST /auth/refresh` swaps it, and the old one works for a few more minutes. An unknown token is answered with 401 `signed_out` on every route.
+- **Signing in returns a token** instead of a cookie. The app sends it as `Authorization: Bearer`. `POST /auth/refresh` swaps it. The old one keeps working until the new one is first used, and ends five minutes later, so a lost answer signs nobody out. An unknown token is answered with 401 `signed_out` on every route.
 - **A guest order also returns a second key.** It shows progress for 90 days, but no codes.
 - **Guest orders join the account at sign-in too,** on the website as well.
 
@@ -192,7 +192,7 @@ The code is in `src/marketing`.
 1. **An order that might exist at the supplier is never sent again.** After a timeout the worker only searches. Ordering again needs a person to confirm that no order exists.
 2. **Statuses change only through `orders/states.ts`.**
 3. **Background work is written to the database in the same transaction as the change that needs it** (`jobs.add(tx, …)`). Jobs can run twice, so each one must be safe to repeat.
-4. **Coming back from a gateway proves nothing.** The API asks the gateway itself.
+4. **Coming back from a gateway proves nothing.** The API asks the gateway itself. If the gateway is down, the worker keeps asking until a day after the payment page ran out. Staff get an alert after about half an hour, and at the end the order goes to a person.
 5. **Every route states who may use it.** A route without a rule is refused.
 6. **Two people** are needed for refunds, and for bank transfers that staff entered.
 7. **A policy is published only with the name of the lawyer** who approved that version.

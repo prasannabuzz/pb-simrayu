@@ -21,7 +21,7 @@ You see only the pages your role needs. If something is missing, ask an administ
 
 ## Every morning in Operations
 
-1. **Dashboard:** read the alerts, then work through "Needs a person". Press "Mark as done" on an alert once it is handled.
+1. **Dashboard:** read the alerts, then work through "Needs a person". Press "Mark as done" on an alert once it is handled. An alert that a payment company **is not answering** needs nothing from you: we keep asking, and it closes by itself.
 2. **Bank transfers:** check each one against the bank statement.
 3. **Refunds:** approve or decline requests.
 4. **Support:** answer "To answer".

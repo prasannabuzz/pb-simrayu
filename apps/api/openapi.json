@@ -431,7 +431,7 @@
       "bearer": []
      }
     ],
-    "summary": "For the app, once a day: swap the token for a new one that lasts 30 days. The old one works for five more minutes",
+    "summary": "For the app, once a day: swap the token for a new one that lasts 30 days. The old one ends five minutes after the new one is first used",
     "tags": [
      "Customer account"
     ]

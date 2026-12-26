@@ -88,7 +88,7 @@ export class CustomersController {
     return this.signedIn(req, res, c);
   }
 
-  @ApiOperation({ summary: 'For the app, once a day: swap the token for a new one that lasts 30 days. The old one works for five more minutes' })
+  @ApiOperation({ summary: 'For the app, once a day: swap the token for a new one that lasts 30 days. The old one ends five minutes after the new one is first used' })
   @ApiBearerAuth() @ZAnswer(A.Refreshed) @CustomerOnly() @RateLimit(20, 900) @HttpCode(200) @Post('refresh')
   async refresh(@CurrentCustomer() c: SignedInCustomer, @Request() req: Req) {
     if (!bearer(req)) throw new AppError(400, 'app_only', 'Only the app swaps its token');
