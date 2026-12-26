@@ -13,7 +13,7 @@ test('the code is asked for only at the install step, and is never saved', async
   await press('Install on this phone'); expect(browser).not.toHaveBeenCalled();
   await press('Enter it by hand'); await see(/SECRET-CODE/); expect(await saved()).not.toContain('SECRET-CODE');
 });
-test('a supplier that doesn’t answer is not shown as a figure', async () => { world.mine = [order()]; world.usage = 503; await signIn(); await open(`/esims/${E1}`); await waitFor(() => screen.getByText('The supplier didn’t answer. Your phone’s settings show the data used too.'), { timeout: 8000 }); }, 15_000);
+test('a supplier that doesn’t answer is not shown as a figure', async () => { world.mine = [order()]; world.usage = 503; await signIn(); await open(`/esims/${E1}`); await see('The supplier didn’t answer. Your phone’s settings show the data used too.'); });
 test('a guest’s order more than a day old needs the emailed code before the install page', async () => {
   world.guests = [{ order: order({ number: 'SR-OLD1' }), full: [], follow: ['W1'] }]; await keepOrder('SR-OLD1', { full: 'LAPSED', follow: 'W1' });
   await open('/esims/SR-OLD1/install'); await see('Check that it’s you'); await press('Email me a code'); await see('6-digit code');

@@ -6,7 +6,7 @@ import { forgetKeys, keepSession } from '@/lib/keys';
 import { usePrefs } from '@/lib/prefs';
 import { me, reset, world } from './fake';
 
-export const PLAN = '/checkout/thailand-5gb-30d', ALL = { timeout: 5000 };
+export const PLAN = '/checkout/thailand-5gb-30d', ALL = { timeout: 20_000 }; // GitHub's computers can be many times slower than ours. Waiting ends as soon as the text appears.
 export const see = (text: string | RegExp) => waitFor(() => expect(screen.getAllByText(text).length).toBeGreaterThan(0), ALL);
 export const press = async (text: string) => { await fireEvent.press(screen.getAllByText(text).at(-1)!); };
 export const type = async (label: string, text: string) => { await fireEvent.changeText(screen.getByLabelText(label), text); };
