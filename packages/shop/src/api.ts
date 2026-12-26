@@ -1,0 +1,40 @@
+// Written by `npm run docs -w @simrayu/api` from apps/api/src/answers.ts. Do not edit it here.
+// Money is a whole number of paisa or cents. Dates are ISO text.
+export type Currency = 'NPR' | 'USD';
+export type Environment = 'mock' | 'sandbox' | 'production';
+export type PaymentStatus = 'pending' | 'processing' | 'paid' | 'failed' | 'cancelled' | 'expired' | 'review' | 'refund_pending' | 'partially_refunded' | 'refunded';
+export type DeliveryStatus = 'not_ready' | 'available' | 'sent' | 'send_failed' | 'delivered';
+export type Price = { NPR: number; USD: number };
+export type ApiCountry = { slug: string; name: string; iso2: string | null };
+/** A plan as it was when it was priced or bought */
+export type Snapshot = { id: string; slug: string; title: string; kind: 'sim' | 'topup'; destination: { slug: string; name: string; kind: 'country' | 'region' | 'global'; iso2: string | null }; dataMb: number | null; unlimited: boolean; days: number; voiceMinutes: number | null; sms: number | null; network: string | null; has5g: boolean | null; hotspot: boolean | null; rechargeable: boolean | null; activation: string | null; fairUse: string | null; featured: boolean };
+export type ApiPlan = { id: string; slug: string; title: string; kind: 'sim' | 'topup'; destination: { slug: string; name: string; kind: 'country' | 'region' | 'global'; iso2: string | null }; dataMb: number | null; unlimited: boolean; days: number; voiceMinutes: number | null; sms: number | null; network: string | null; has5g: boolean | null; hotspot: boolean | null; rechargeable: boolean | null; activation: string | null; fairUse: string | null; featured: boolean; price: Price };
+export type ApiPlace = { slug: string; name: string; kind: 'country' | 'region' | 'global'; iso2: string | null; note: string; tags: string[]; covers: ApiCountry[]; popular: number | null; fromPrice: Price | null };
+export type ApiPlacePage = { slug: string; name: string; kind: 'country' | 'region' | 'global'; iso2: string | null; note: string; tags: string[]; covers: ApiCountry[]; seoTitle: string | null; seoText: string | null; alsoCoveredBy: { slug: string; name: string; kind: 'country' | 'region' | 'global' }[]; packages: ApiPlan[] };
+export type Device = { brand: string; model: string; support: 'yes' | 'no' | 'check'; note: string | null };
+export type Customer = { name: string; email: string; phone: string | null; marketing: boolean; currency: Currency | null };
+export type SignedIn = { customer: Customer; csrfToken: string | null; token?: string };
+export type Session = { customer: Customer | null; csrfToken: string | null };
+export type Saved = { customer: Customer };
+export type Refreshed = { token: string; expiresAt: string };
+export type Next = { next: 'check_email' | 'wait_for_check' | 'wait_for_decision' };
+export type SignUp = { next: 'check_email'; signUpId: string };
+export type Friends = { on: boolean; friendPercent: number; rewardPercent: number; holdDays: number; maxPerYear: number; code: string | null; friends: number; rewards: { code: string; percent: number; endsAt: string; state: 'ready' | 'used' | 'ended' }[] };
+export type FriendCode = { works: boolean; percent: number | null };
+export type Quote = { id: string; package: Snapshot; quantity: number; currency: Currency; subtotalMinor: number; discountMinor: number; taxIncludedMinor: number; totalMinor: number; coupon: { code: string; percent: number; reduced: boolean } | null; display: { currency: Currency; totalMinor: number }; expiresAt: string };
+export type Placed = { number: string; accessToken: string; followToken?: string };
+export type Stage = 'awaiting_payment' | 'checking_payment' | 'payment_not_completed' | 'expired' | 'refund_in_progress' | 'refunded' | 'cannot_deliver' | 'preparing' | 'ready';
+export type OrderLine = { number: string; environment: Environment; createdAt: string; stage: Stage; payment: PaymentStatus; delivery: DeliveryStatus; kind: 'sim' | 'topup'; package: Snapshot; quantity: number; totalMinor: number; currency: Currency; esims: { id: string }[] };
+export type Order = { number: string; environment: Environment; createdAt: string; access: 'link' | 'full'; stage: Stage; payment: PaymentStatus; fulfilment: 'not_started' | 'queued' | 'submitted' | 'unknown' | 'fulfilled' | 'failed' | 'cancelled'; delivery: DeliveryStatus; email: string; name?: string; phone?: string; esims?: { id: string }[]; kind: 'sim' | 'topup'; topUpFor: { order: string } | null; package: Snapshot; quantity: number; currency: Currency; subtotalMinor: number; discountMinor: number; taxIncludedMinor: number; totalMinor: number; display: { currency: Currency; totalMinor: number }; priceHeldUntil: string; payments: { reference: string; method: string; status: 'open' | 'submitted' | 'paid' | 'failed' | 'cancelled' | 'expired' | 'review' | 'duplicate'; amountMinor: number; currency: Currency; createdAt: string }[]; refunds: { status: 'requested' | 'rejected' | 'processing' | 'manual' | 'completed'; amountMinor: number; currency: Currency; createdAt: string; completedAt: string | null }[] };
+export type OrderKey = { accessToken: string };
+export type Method = { code: string; name: string; environment: string; automatic: boolean };
+export type BankAccount = { bank: string; name: string; number: string; branch: string; hours: string };
+export type Started = { reference: string; expiresAt: string; action: { kind: 'redirect'; url: string } | { kind: 'form'; url: string; fields: Record<string, string> } | { kind: 'bank_transfer'; account: BankAccount; reference: string } };
+export type Returned = { order: string; payment: PaymentStatus; attempt: 'open' | 'submitted' | 'paid' | 'failed' | 'cancelled' | 'expired' | 'review' | 'duplicate' };
+export type Usage = { status: 'not_active' | 'active' | 'finished' | 'expired' | 'unavailable'; unlimited: boolean; totalMb: number | null; remainingMb: number | null; expiresAt: string | null; checkedAt: string };
+export type EsimLine = { id: string | null; order: string; environment: Environment; package: Snapshot; orderedAt: string; stage: Stage; usage: Usage | null };
+export type Esim = { id: string; iccid: string; installation: { activationCode: string | null; smdpAddress: string | null; confirmationCode: string | null; iosUrl: string | null; androidUrl: string | null } | null };
+export type Listed = { slug: string; title: string; summary: string; seoTitle: string; seoText: string; picture: string; link: string; publishedAt: string | null; body?: string };
+export type Words = { slug: string; title: string; summary: string; seoTitle: string; seoText: string; picture: string; link: string; publishedAt: string | null; body: string };
+export type Ticket = { number: string };
+export type AppConfig = { oldest: { ios: string; android: string }; notices: { id: string; title: string; body: string }[] };

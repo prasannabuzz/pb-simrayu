@@ -46,7 +46,7 @@ export default function Account() {
     <Segmented label="Account section" value={tab} onChange={setTab} options={[{ value: 'esims', label: 'eSIMs' }, { value: 'orders', label: 'Orders and payments' }, { value: 'profile', label: 'Profile' }]} />
     {tab === 'esims' && (waiting || (esims?.length ? <ul className="mt-9 grid gap-5 md:grid-cols-2">{esims.map((o) => <EsimCard key={o.number} o={o} />)}</ul> : none('No eSIMs yet')))}
     {tab === 'orders' && (waiting || (orders?.length ? <ul className="mt-6 grid gap-3">{orders.map((o) => { const s = stageLabel[o.stage]; return <li key={o.number}><Link href={`/orders/${o.number}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-[16px] bg-white px-5 py-4 shadow-soft hover:bg-mint"><strong className="text-lg text-pine">{o.package.title}</strong><span className="tnum text-right font-semibold">{formatMoney(o.totalMinor, o.currency)}</span><span className="text-[15px] text-muted">{o.number}, {new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span className="text-right"><Badge tone={s.tone}>{s.label}</Badge></span></Link></li>; })}</ul> : none('No orders yet')))}
-    {tab === 'profile' && <Profile me={customer} />}
+    {tab === 'profile' && <><Profile me={customer} /><p className="mt-6 text-[17px] text-muted">Leaving SIMrayu? <Link href="/account/delete" className={textLink}>Delete your account</Link>.</p></>}
     <Invite />
   </Page>;
 }

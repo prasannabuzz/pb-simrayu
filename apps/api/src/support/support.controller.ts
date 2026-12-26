@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { randomCode } from '../common/crypto.ts';
 import { conflict } from '../common/errors.ts';
 import { RateLimit, RateLimiter } from '../common/rate-limit.ts';
-import { email, Id, page, paged, text, ZBody, ZQuery } from '../common/zod.ts';
+import { Ticket } from '../answers.ts';
+import { email, Id, page, paged, text, ZAnswer, ZBody, ZQuery } from '../common/zod.ts';
 import { Db } from '../db/db.service.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
 import { TicketStatus } from '../generated/prisma/enums.ts';
@@ -25,7 +26,7 @@ export class SupportController {
   constructor(@Inject(Db) private readonly db: Db, @Inject(Notify) private readonly notify: Notify, @Inject(RateLimiter) private readonly limiter: RateLimiter) {}
 
   @ApiOperation({ summary: 'Send a message to support. The answer never says whether an order or a ticket exists' })
-  @RateLimit(10, 3600) @HttpCode(202) @Post()
+  @ZAnswer(Ticket, 202) @RateLimit(10, 3600) @HttpCode(202) @Post()
   async ask(@ZBody(ask) b: z.infer<typeof ask>) {
     await this.limiter.check('support', b.email, 5, 3600); // Each message sends an email, so nobody can use us to fill someone's inbox.
     return this.db.$transaction(async (tx) => {

@@ -20,7 +20,7 @@ export default function Explore() {
   useEffect(() => { if (!typed) return; const t = setTimeout(() => track({ name: 'search', found }), 1000); return () => clearTimeout(t); }, [typed, found]);
   return (
     <Screen tab title="Where to?" refresh={{ busy: places.isRefetching && !places.isPending, go: () => void places.refetch() }}>
-      <View style={[shared.row, s.search]}><Search size={22} color={color.pine} /><TextInput cursorColor={color.forest} accessibilityLabel="Search for a place" placeholder="Search for a place" placeholderTextColor={color.quiet} value={q} onChangeText={setQ} autoCorrect={false} returnKeyType="search" style={[type.body, s.input]} />{q !== '' && <IconButton name="Clear" onPress={() => setQ('')}><X size={20} color={color.pine} /></IconButton>}</View>
+      <View style={[shared.row, s.search]}><Search size={22} color={color.pine} /><TextInput cursorColor={color.forest} accessibilityLabel="Search for a place" placeholder="Search for a place" placeholderTextColor={color.quiet} value={q} onChangeText={setQ} autoCorrect={false} returnKeyType="search" style={s.input} />{q !== '' && <IconButton name="Clear" onPress={() => setQ('')}><X size={20} color={color.pine} /></IconButton>}</View>
       {!typed && <Choices label="Kind of eSIM" value={kind} options={[...kinds]} onChange={setKind} />}
       {places.isError && !places.data ? <Failed what="We couldn’t load the places" retry={() => void places.refetch()} /> : !places.data ? <Shape count={6} /> :
         <View style={{ gap: space.m }}><T as="small" accessibilityLiveRegion="polite">{found} {found === 1 ? 'place' : 'places'}</T>{list.map((d) => <PlaceRow key={d.slug} d={d} />)}
@@ -28,4 +28,4 @@ export default function Explore() {
     </Screen>
   );
 }
-const s = StyleSheet.create({ search: { backgroundColor: color.white, borderRadius: corner.round, borderWidth: 1.5, borderColor: '#8bab9b', minHeight: 54, paddingLeft: space.l, gap: space.m }, input: { flex: 1, minHeight: 50, lineHeight: undefined } });
+const s = StyleSheet.create({ search: { backgroundColor: color.white, borderRadius: corner.round, borderWidth: 1.5, borderColor: '#8bab9b', minHeight: 54, paddingLeft: space.l, gap: space.m }, input: { flex: 1, minHeight: 50, fontFamily: type.body.fontFamily, fontSize: type.body.fontSize, color: color.text } });

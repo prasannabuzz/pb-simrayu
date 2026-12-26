@@ -1,15 +1,17 @@
-import type { Device, Plan } from '@simrayu/shop';
+import type { Device, EsimLine, Plan, Usage } from '@simrayu/shop';
 import { barsFor } from '@/components/bars';
 import { answerFor, findPhone } from '@/features/device/check';
-import { canInstall, canTopUp, current, dataText, stateOf, timeText, type EsimLine } from '@/features/esims/status';
+import { canInstall, canTopUp, current, dataText, stateOf, timeText } from '@/features/esims/status';
 import { pause } from '@/features/orders/queries';
 import { activeFilters, filterPlans, noFilters } from '@/features/shop/filter';
 import { ago, daysLeft } from '@/lib/dates';
+import { screenFor } from '@/lib/links';
 import { again } from '@/lib/query';
+import { tooOld } from '@/lib/version';
 import { ApiError } from '@/lib/api';
 
 const now = Date.parse('2026-12-26T00:00:00Z'), inDays = (n: number) => new Date(now + n * 86_400_000).toISOString();
-const usage = (status: string, x = {}) => ({ status, unlimited: false, totalMb: 5120, remainingMb: 1024, expiresAt: inDays(3), checkedAt: inDays(0), ...x });
+const usage = (status: Usage['status'], x = {}): Usage => ({ status, unlimited: false, totalMb: 5120, remainingMb: 1024, expiresAt: inDays(3), checkedAt: inDays(0), ...x });
 const line = (x: Partial<EsimLine> = {}) => ({ stage: 'ready', usage: usage('active'), package: { dataMb: 5120, unlimited: false, days: 30, rechargeable: true }, ...x }) as EsimLine;
 
 describe('what an eSIM says about itself', () => {
@@ -62,4 +64,9 @@ describe('time and trying again', () => {
   test('dates', () => { expect(ago(inDays(-1), now)).toBe('1 day ago'); expect(ago(inDays(0), now)).toBe('just now'); expect(daysLeft(inDays(-2), now)).toBe(0); });
   test('an answer that would be the same is not asked for again', () => { expect(again(0, new ApiError(404, 'not_found', ''))).toBe(false); expect(again(0, new ApiError(0, 'offline', ''))).toBe(true); expect(again(2, new Error())).toBe(false); });
   test('asks less often as time passes', () => { expect(pause(0)).toBeLessThan(pause(20)); expect(pause(20)).toBeLessThan(pause(100)); });
+});
+
+describe('links and versions', () => {
+  test('a banner opens only a known screen', () => { expect(screenFor('/destinations/japan')).toEqual({ pathname: '/destinations/[slug]', params: { slug: 'japan' } }); for (const bad of ['https://elsewhere.example', '//elsewhere.example', '/account/delete', '/checkout/x', '/destinations/../x', '']) expect(screenFor(bad)).toBeNull(); });
+  test('only a version older than the oldest supported one is stopped', () => { expect(tooOld('1.2.9', '1.10.0')).toBe(true); expect(tooOld('1.10.0', '1.10.0')).toBe(false); expect(tooOld('2.0.0', '1.10.0')).toBe(false); expect(tooOld(undefined, '1.0.0')).toBe(false); });
 });

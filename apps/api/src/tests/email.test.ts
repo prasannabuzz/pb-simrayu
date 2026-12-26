@@ -27,7 +27,7 @@ after(() => { server.close(); });
 class Inbox extends Mailer { kept: Mail[] = []; async send(m: Mail) { this.kept.push(m); } }
 const web = 'https://shop.example.com';
 const samples: { [T in TemplateName]: TemplateData[T] } = {
-  sign_up: { name: 'Asha', code: '123456' }, account_exists: { name: 'Asha' }, reset_password: { name: 'Asha', token: 'tok' }, order_link: { number: 'SR-1', token: 'tok' }, order_code: { number: 'SR-1', code: '654321' },
+  sign_up: { name: 'Asha', code: '123456' }, account_deleted: { name: 'Sample' }, account_exists: { name: 'Asha' }, reset_password: { name: 'Asha', token: 'tok' }, order_link: { number: 'SR-1', token: 'tok' }, order_code: { number: 'SR-1', code: '654321' },
   payment_received: { number: 'SR-1', total: 'NPR 680', token: 'tok' }, esim_ready: { number: 'SR-1', title: 'India 5 GB', token: 'tok', topUp: false }, low_data: { number: 'SR-1', title: 'India 5 GB', token: 'tok', level: 'data_90' }, payment_checking: { number: 'SR-1' }, refund_sent: { number: 'SR-1', amount: 'NPR 680' }, referral_reward: { name: 'Asha', code: 'ABCDEFGH23', percent: 10, until: '24 December 2027' }, ticket_received: { number: 'T-ABC2345' }, ticket_reply: { number: 'T-ABC2345', text: 'We checked.\n\n<b>All is well.</b>' },
 };
 

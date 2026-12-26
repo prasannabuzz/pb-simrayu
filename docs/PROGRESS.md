@@ -131,8 +131,13 @@ Details in documents [13](13-mobile-architecture.md) and [14](14-mobile-design.m
 - [x] M2: tried in the iPhone simulator, also as a guest, without a connection and with very large text
 - [x] M2: 31 app tests, and a separate GitHub job
 - [x] M2: tried in the Android emulator: buying, installing, keyboard, Back button, very large text
-- [ ] M2: look approved on a phone
-- [ ] M3: connected to the backend
+- [x] M2: look approved on 26 December 2026
+- [x] M3: additions 1 to 7, 12 and 14 to 17 built in the API, with tests
+- [x] M3: delete-account page on the website; app banners in the CMS; oldest app version and notices in Operations
+- [x] M3: app asks the real API, and its sample data is gone; 36 app tests
+- [x] M3: tried by hand in the iPhone simulator: an order from the website appears in the app, and the other way round
+- [x] M3: the same tried in the Android emulator, also as a guest. The payment page was finished in a browser on the computer, because Chrome there had not been set up
+- [x] M3: approved on 26 December 2026
 - [ ] M4: payments
 - [ ] M5: installing and managing eSIMs
 - [ ] M6: push messages and support

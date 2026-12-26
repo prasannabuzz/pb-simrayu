@@ -2,7 +2,7 @@
 
 The app for iPhone and Android is one more shop window on the same backend. It lives in `apps/mobile`. It has no database, prices, payments or supplier connection of its own.
 
-**Status:** approved, 26 December 2026. M2 is built in `apps/mobile`: every screen, with sample data only. Nothing is connected to the API yet. How it looks is in [document 14](14-mobile-design.md). Every diagram also has an [interactive version](archify/README.md#mobile-app).
+**Status:** approved, 26 December 2026. M1, M2 and M3 are approved. In M3 the app was connected to the API and its sample data removed. It was tried by hand in the iPhone simulator and the Android emulator against a throwaway shop: an order from the website appears in the app, and the other way round. M4 has not started. How it looks is in [document 14](14-mobile-design.md). Every diagram also has an [interactive version](archify/README.md#mobile-app).
 
 ## What we can use as it is
 
@@ -22,12 +22,12 @@ Money is always whole paisa or cents. The version is in the address (`/v1`).
 
 ## What the API is missing
 
-Found by reading the code. Each is an addition to `apps/api`, with tests and API documentation. The website keeps working unchanged.
+Found by reading the code. Each is an addition to `apps/api`, with tests and API documentation. The website keeps working unchanged. **Those marked M3 are built.** The rest are proposals.
 
 | # | Gap | Why it matters | Proposed addition | Phase |
 |---|---|---|---|---|
 | 1 | Sign-in works only with browser cookies | The app must keep its session in the phone's secure storage | Same sessions, also accepted as `Authorization: Bearer`. The token is returned only when the app asks. Forgery tokens are not needed there, because nothing is sent automatically | M3 |
-| 2 | A session ends after 30 days and cannot be renewed | Regular customers would be signed out each month | `POST /auth/refresh` swaps the token. The old one works for a few more minutes, so a lost answer does not sign anyone out | M3 |
+| 2 | A session ends after 30 days and cannot be renewed | Regular customers would be signed out each month | `POST /auth/refresh` swaps the token. The old one works until the new one is first used, so a lost answer does not sign anyone out | M3 |
 | 3 | No answer is described in `openapi.json` (0 of 148 operations) | Types would be guessed, as they are in the website today | Describe the answers the shop uses, and share them from one package | M3 |
 | 4 | No list of a customer's eSIMs | The app would need several requests for each order | `GET /esims`: plan, dates, status and last known data. **Never the codes** | M3 |
 | 5 | `GET /orders` stops at 100, and shows neither payment nor delivery status | Long histories, and the order list you asked for | Pages, and both statuses. The website's current call keeps its shape | M3 |
@@ -166,7 +166,8 @@ apps/mobile/
     destinations/[slug]   plans/[id]   compare   devices
     checkout/[id]   pay/[number]   orders/[number]
     esims/[id]/        details, install, top-up
-    support/   notifications   onboarding
+    account/           details, password, emails, invite, security
+    support/   policies/[slug]   track   onboarding
   src/
     features/          One folder for each subject: its queries, rules and parts
     components/        Buttons, sheets, cards
@@ -189,6 +190,27 @@ npm run dev:mobile
 
 Press `i` for the iPhone simulator, or `a` for the Android emulator. On your own phone, install **Expo Go** and scan the code shown; phone and computer must be on the same Wi-Fi. Expo Go must support SDK 58.
 
+The app needs the API too: `npm run services` and `npm run dev:api`, as for the website. It finds them on the computer that runs it. A phone on the same Wi-Fi finds them as well.
+
+**Android 17 needs one more step.** It stops apps from reaching addresses on the local network, so the app stays on its loading boxes, and Expo Go may not open it at all. Send the API and website through the emulator's own link instead (`adb` is in `~/Library/Android/sdk/platform-tools`):
+
+```bash
+adb reverse tcp:8081 tcp:8081 && adb reverse tcp:4000 tcp:4000 && adb reverse tcp:3000 tcp:3000
+```
+
+```bash
+SIMRAYU_API_URL=http://localhost:4000 SIMRAYU_WEB_URL=http://localhost:3000 npm run dev:mobile
+```
+
+Then open `exp://127.0.0.1:8081` in Expo Go. A finished app is not affected, because its API has a public address.
+
+A finished app needs two addresses when it is built. It refuses to start without a secure one:
+
+| Setting | Holds |
+|---|---|
+| `SIMRAYU_API_URL` | Address of the API, starting with `https://` |
+| `SIMRAYU_WEB_URL` | Address of the website, for friend links and pages the app does not have |
+
 To check it: `npm run typecheck -w @simrayu/mobile`, `npm test -w @simrayu/mobile` and `npm run bundle -w @simrayu/mobile`.
 
 ### Android differs
@@ -200,13 +222,21 @@ Trying it in the emulator showed faults the iPhone does not have. Keep these rul
 - **Android's Back button** does what the arrow at the top does. `Screen` connects them.
 - **The keyboard** does not make room by itself. `Screen` and `Sheet` do it.
 
-### Sample data in M2
+### How the app talks to the API
 
-Screens ask `src/lib/api.ts`. For now it passes the question to `src/sample/server.ts`, a pretend server inside the app that answers in the API's own shapes. In M3 only that file changes, and `src/sample` is deleted.
+- Every request goes through `src/lib/api.ts` and carries `x-client: app`. That header asks for a token instead of a cookie.
+- The types come from `packages/shop/src/api.ts`. The API writes that file with `npm run docs -w @simrayu/api`. Never edit it by hand.
+- `src/lib/keys.ts` keeps the session and order keys in secure storage. `src/lib/saved.ts` keeps lists for reading offline.
+- A lime bar says **Test shop** while the app uses an API without `https`. Mock and sandbox orders also carry **Test** one by one.
 
-- A lime bar on every screen says **Sample data. Nothing here is real.** Pressing it switches between guest and signed in, and turns the connection off.
-- Codes and QR codes are marked as samples and install nothing.
-- The payment company's page is a stand-in where you choose the result.
+### Left out of M3 on purpose
+
+| What | Now | Comes in |
+|---|---|---|
+| Return from the payment page to the app | The page opens in the phone's browser. The customer goes back to the app, which asks the API | M4 |
+| eSewa | Not offered in the app, because it needs addition 9. It works on the website | M4 |
+| Messages in the app, and the bell on Home | Removed. A switch for offer emails stays in Profile | M6 |
+| Unlock with face or finger | The switch did nothing, so it was removed | M7 |
 
 ## Signing in
 
@@ -225,24 +255,24 @@ sequenceDiagram
   A->>A: Ask to sign in, then return to the same screen
 ```
 
-- **Fingerprint or face** only unlocks a session already on the phone. It is not a new way to sign in.
-- **Sign out** ends the session on the server and removes this phone from push messages.
+- **Fingerprint or face** (not built yet) only unlocks a session already on the phone. It is not a new way to sign in.
+- **Sign out** ends the session on the server and deletes every key and private list on the phone. From M6 it also stops push messages to it.
 - **Apple and Google sign-in** come after launch. The database needs a password for every customer today, and joining accounts by email needs care. Apple also asks for a comparable private option when Google is offered.
 
 ## Guest orders
 
-Buying needs no account. Dotted lines are additions 16 and 17, agreed on 26 December 2026 and not built yet. The rest works today.
+Buying needs no account.
 
 ```mermaid
 flowchart LR
   P["Order as a guest<br/>key saved"] --> D{Within a day?}
   D -->|yes| F["Everything opens<br/>QR code, data, top-up"]
-  D -.->|"no: proposed 90-day key"| O["Order progress<br/>no private codes"]
+  D -->|"no: 90-day key"| O["Order progress<br/>no private codes"]
   L["Find an order<br/>number and email"] --> M["Emailed link<br/>works 90 days"] --> O
   O -->|to install| C["Emailed code<br/>works 10 minutes"]
   C -->|for 30 minutes| F
   N[Create account] --> E["Prove the email<br/>emailed code"] --> J["Orders join<br/>same email only"]
-  S["Sign in<br/>account exists"] -.->|proposed| J
+  S["Sign in<br/>account exists"] --> J
   J --> F
 ```
 
@@ -251,6 +281,8 @@ flowchart LR
 - The emailed link opens the website until `simrayu.com` is set up to open the app.
 
 ## Paying
+
+This is the plan for M4. [What works now](#left-out-of-m3-on-purpose) is simpler.
 
 ```mermaid
 sequenceDiagram
@@ -433,7 +465,7 @@ flowchart LR
 
 ## Analytics
 
-Events: search, plan viewed, checkout started, payment result, eSIM ready, top-up, sign-up. No names, emails, order numbers or codes. No provider is chosen, so M2 adds the events with nothing behind them.
+Events: search, plan viewed, checkout started, payment result, eSIM ready, top-up, sign-up. No names, emails, order numbers or codes. No provider is chosen, so the events exist with nothing behind them.
 
 ## Tests
 
@@ -448,7 +480,7 @@ Events: search, plan viewed, checkout started, payment result, eSIM ready, top-u
 
 GitHub has a separate job for the app, so it never slows the website's checks. It checks the types, runs the tests and bundles the app for both systems.
 
-**Now in M2:** 31 tests for the wording and rules, the sample server and the main screens.
+**Now:** 36 tests for the wording, the rules and the main screens, against a small stand-in for the API (`tests/fake.ts`). They cover guest buying, sign-in and sign-out, a session the server ended, offline lists, the emailed code, and where codes and keys may be stored. The API's side is in `apps/api/src/tests/mobile.test.ts`.
 
 ## Before the stores
 
@@ -481,4 +513,4 @@ The letter M keeps them apart from the platform's own phases.
 | **M7. Quality** | Security, speed, accessibility, weak networks | No open critical problem |
 | **M8. Stores** | Listings, signing, release builds, release guide | Both stores accept it |
 
-M2 and M3 need nothing more from outside.
+M3 needs nothing more from outside. M4 needs the payment sandbox accounts to be fully tested.

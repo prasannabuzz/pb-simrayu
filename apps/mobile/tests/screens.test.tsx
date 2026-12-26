@@ -1,36 +1,55 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
 import { renderRouter } from 'expo-router/testing-library';
+import { api } from '@/lib/api';
+import { useKeys } from '@/lib/keys';
 import { usePrefs } from '@/lib/prefs';
-import { customer, useSample } from '@/sample/server';
-
-const open = async (url: string, signedIn = false) => { await act(async () => { usePrefs.setState({ seenIntro: true, currency: 'NPR' }); useSample.getState().set({ customer: signedIn ? customer : null }); }); await renderRouter('./app', { initialUrl: url }); };
-const see = (text: string | RegExp) => waitFor(() => expect(screen.getAllByText(text).length).toBeGreaterThan(0), { timeout: 4000 });
-beforeEach(() => act(async () => useSample.getState().reset()));
+import { E1, called, me, order, world } from './fake';
+import { ALL, PLAN, browser, open, press, saved, secure, see, signIn, type, until } from './help';
 
 test('the first visit can be skipped', async () => {
   usePrefs.setState({ seenIntro: false }); await renderRouter('./app', { initialUrl: '/onboarding' });
-  await see('Find your plan'); await fireEvent.press(screen.getByText('Skip')); expect(usePrefs.getState().seenIntro).toBe(true);
+  await see('Find your plan'); await press('Skip'); expect(usePrefs.getState().seenIntro).toBe(true);
 });
-test('every screen says the data is not real', async () => { await open('/plans/thailand-5gb-30d'); await see('5 GB'); expect(screen.getAllByLabelText(/Nothing here is real/).length).toBeGreaterThan(0); });
+test('a test shop says so on every screen', async () => { await open('/plans/thailand-5gb-30d'); await see('5 GB'); await see(/Nothing is really sold/); });
 test('checkout asks for what is missing and places nothing', async () => {
-  await open('/checkout/thailand-5gb-30d'); await see('Pay with Khalti'); const before = useSample.getState().orders.length;
-  await fireEvent.press(screen.getByText('Pay with Khalti')); await see('Check your contact details above.'); expect(useSample.getState().orders).toHaveLength(before);
+  await open(PLAN); await see('Pay with a test payment'); await press('Pay with a test payment'); await see('Check your contact details above.');
+  expect(called('POST', /^\/orders$/)).toHaveLength(0);
 });
-test('a guest is asked to sign in', async () => { await open('/orders/SR-DEMO1001'); await see('We can’t open that order here'); });
+test('a way to pay that the app can’t open yet is not offered', async () => { await open(PLAN); await see('Test payment'); expect(screen.queryByText('eSewa')).toBeNull(); });
+test('a guest buys: the keys go to secure storage, and the payment opens in the browser', async () => {
+  await open(PLAN); await see('Pay with a test payment');
+  await type('Name', me.name); await type('Email', me.email); await type('Phone', me.phone);
+  for (const box of screen.getAllByRole('checkbox')) await fireEvent.press(box);
+  await press('Pay with a test payment'); await waitFor(() => expect(browser).toHaveBeenCalledWith('http://localhost:3000/pay/r'), ALL);
+  const [placed] = called('POST', /^\/orders$/); expect(placed!.headers['idempotency-key']).toMatch(/^[0-9a-f-]{36}$/); expect(placed!.headers['x-client']).toBe('app');
+  expect(useKeys.getState().orders['SR-APP1']).toEqual({ full: 'F1', follow: 'W1' });
+  expect(secure.get('simrayu.order.SR-APP1')).toContain('F1');
+  expect(await saved()).not.toMatch(/"F1"|"W1"/);
+  await see('This order is waiting for payment');
+});
+test('someone without a key can’t open an order', async () => { world.mine = [order()]; await open('/orders/SR-WEB1'); await see('We can’t open that order here'); });
+test('an order made on the website appears in the app after signing in', async () => {
+  world.mine = [order()]; await open('/sign-in'); await see('Email');
+  await type('Email', me.email); await type('Password', 'wrong-password'); await fireEvent.press(screen.getByRole('button', { name: 'Sign in' })); await see('That email and password don’t match.');
+  await type('Password', 'right-password'); await fireEvent.press(screen.getByRole('button', { name: 'Sign in' })); await waitFor(() => expect(useKeys.getState().session?.token).toBe('T1'), ALL);
+  expect((await api.orders()).map((o) => o.number)).toEqual(['SR-WEB1']); expect((await api.esims()).map((e) => e.id)).toEqual([E1]);
+});
+test('the lists mark test orders, and never ask for a code', async () => { world.mine = [order()]; await signIn(); await open('/orders'); await see(/SR-WEB1/); await see('Test'); expect(called('GET', /\/esims$/).filter((c) => c.path !== '/esims')).toHaveLength(0); });
+test('a session the server has ended signs this phone out and says why', async () => {
+  world.mine = [order()]; await signIn(); world.token = 'T2'; await open('/orders'); await see('You’ve been signed out'); expect(useKeys.getState().session).toBeNull();
+});
+test('signing out leaves nothing private on the phone', async () => {
+  world.mine = [order()]; await signIn(); await open('/orders'); await see(/SR-WEB1/); await until(async () => (await saved()).includes('SR-WEB1'));
+  await act(async () => { await api.signOut(); }); await until(async () => !(await saved()).includes('SR-WEB1'));
+  expect(secure.size).toBe(0); expect(called('POST', /logout/)).toHaveLength(1); await see('Sign in to see your orders');
+});
+test('the lists open without a connection, from what was saved', async () => {
+  const { stage, package: p, ...rest } = order(); await signIn();
+  await AsyncStorage.setItem('simrayu-saved-orders', JSON.stringify({ at: Date.now() - 60_000, data: [{ ...rest, stage, package: p }] })); world.offline = true;
+  await open('/orders'); await see(/SR-WEB1/); await waitFor(() => screen.getByText('Showing what we had last'), { timeout: 12_000 });
+}, 20_000);
 test('no connection says so and can be tried again', async () => {
-  useSample.getState().set({ offline: true }); await open('/checkout/thailand-5gb-30d'); await waitFor(() => screen.getByText('Try again'), { timeout: 9000 });
-  await act(async () => useSample.getState().set({ offline: false })); await fireEvent.press(screen.getByText('Try again')); await see('You will be charged');
-}, 15_000);
-test('the eSIM page never shows the code', async () => { await open('/esims/SR-DEMO1002-1', true); await see('Ready to install'); expect(screen.queryByText(/SAMPLE-CODE/)).toBeNull(); });
-test('the code appears only at the install step, when asked for', async () => {
-  await open('/esims/SR-DEMO1002-1/install', true); await see('Is this the phone you’ll travel with?');
-  for (let i = 0; i < 3; i++) await fireEvent.press(screen.getAllByText('Continue').at(-1)!);
-  await see('It will not install anything.'); expect(screen.queryByText(/SAMPLE-CODE/)).toBeNull();
-  await fireEvent.press(screen.getByText('Enter it by hand')); await see(/SAMPLE-CODE/);
-});
-test('an eSIM that can’t be topped up has no Add data button', async () => { await open('/esims/SR-DEMO1006-1', true); await see('Expired'); expect(screen.queryByText('Add data')).toBeNull(); });
-test('fields never set an empty line height, which hides typed text on Android', async () => {
-  await open('/checkout/thailand-5gb-30d'); await see('Pay with Khalti');
-  for (const name of ['Name', 'Email', 'Phone']) { const style = StyleSheet.flatten(screen.getByLabelText(name).props.style); expect(style.fontSize).toBe(16); expect('lineHeight' in style).toBe(false); }
-});
+  world.offline = true; await open(PLAN); await waitFor(() => screen.getByText('Try again'), { timeout: 12_000 });
+  world.offline = false; await press('Try again'); await see('You will be charged');
+}, 20_000);

@@ -65,7 +65,8 @@ export class Referrals {
       if (order.paymentStatus === 'refunded' || (await tx.coupon.count({ where: { forOrderId: orderId } }))) return;
       const undecided = !['paid', 'partially_refunded'].includes(order.paymentStatus) || order.fulfilmentStatus !== 'fulfilled' || (await tx.refund.count({ where: { orderId, status: { in: ['requested', 'processing', 'manual'] } } }));
       if (undecided) return this.jobs.add(tx, 'referral.reward', { orderId, percent }, { delayMs: DAY });
-      const { coupon } = await tx.couponRedemption.findUniqueOrThrow({ where: { orderId }, include: { coupon: true } }), ownerId = coupon.ownerId!;
+      const { coupon } = await tx.couponRedemption.findUniqueOrThrow({ where: { orderId }, include: { coupon: true } }), { ownerId } = coupon;
+      if (!ownerId) return; // The account was deleted.
       await tx.$queryRaw`SELECT id FROM customer WHERE id = ${ownerId}::uuid FOR UPDATE`; // Counted one at a time, so the yearly limit holds.
       const s = await this.settings.get('referrals', tx), owner = await tx.customer.findUniqueOrThrow({ where: { id: ownerId } });
       // A code that staff switched off for misuse earns nothing more.
@@ -90,7 +91,7 @@ export class Referrals {
   }
   async switchCode(by: StaffMember, id: string, active: boolean, note: string) {
     await this.db.$transaction(async (tx) => {
-      const c = await tx.coupon.findFirstOrThrow({ where: { id, kind: 'referral' } });
+      const c = await tx.coupon.findFirstOrThrow({ where: { id, kind: 'referral', ownerId: { not: null } } });
       await tx.coupon.update({ where: { id }, data: { active } });
       await this.audit.write(tx, by, active ? 'referral_code.on' : 'referral_code.off', 'coupon', id, { active: c.active }, { active, note });
     });

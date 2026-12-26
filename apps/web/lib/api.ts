@@ -3,7 +3,7 @@ import { ApiError, type Customer } from '@simrayu/shop/orders';
 export * from '@simrayu/shop/orders';
 
 export interface Session { customer: Customer | null; csrfToken: string | null }
-interface Options { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown; token?: string; key?: string }
+interface Options { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; token?: string; key?: string }
 
 let base = '', csrf: string | null = null, session: Promise<Session> | null = null;
 export const setApi = (url: string) => { base = url; };

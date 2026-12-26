@@ -2,7 +2,8 @@ import { Controller, Get, Header, HttpCode, Inject, Param, Patch, Post } from '@
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { badRequest, conflict, isUniqueViolation, notFound } from '../common/errors.ts';
-import { Id, text, ZBody, ZQuery } from '../common/zod.ts';
+import { Listed, Words } from '../answers.ts';
+import { Id, text, ZAnswer, ZBody, ZQuery } from '../common/zod.ts';
 import { Db, type Tx } from '../db/db.service.ts';
 import type { ContentRevision } from '../generated/prisma/client.ts';
 import { ContentType, RevisionStatus } from '../generated/prisma/enums.ts';
@@ -11,7 +12,10 @@ import { CurrentStaff, Public, Staff, type StaffMember } from '../identity/auth.
 import { Jobs } from '../jobs/jobs.service.ts';
 
 const type = z.enum(ContentType);
-const fields = z.object({ title: text(200, 'Add a title'), summary: z.string().trim().max(500).default(''), body: z.string().max(100_000).default(''), seoTitle: z.string().trim().max(200).default(''), seoText: z.string().trim().max(400).default(''), note: z.string().trim().max(300).default('') });
+// Only banners use these two. The phone app shows them, and opens the link inside itself.
+const picture = z.string().trim().max(500).regex(/^(https:\/\/[^\s"'<>]+)?$/, 'Use an address that starts with https://').default('');
+const link = z.string().trim().max(200).regex(/^(\/[a-z0-9/-]*)?$/, 'Use a page of the website, such as /destinations/japan').refine((v) => !v.startsWith('//'), 'Use a page of the website, such as /destinations/japan').default('');
+const fields = z.object({ title: text(200, 'Add a title'), summary: z.string().trim().max(500).default(''), body: z.string().max(100_000).default(''), seoTitle: z.string().trim().max(200).default(''), seoText: z.string().trim().max(400).default(''), picture, link, note: z.string().trim().max(300).default('') });
 const create = fields.extend({ type, slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use small letters, numbers and hyphens').max(100) });
 const list = z.object({ type: type.optional(), status: z.enum(RevisionStatus).optional() });
 const approval = z.object({ approvedBy: z.string().trim().max(200).default('').describe('Policies only: the lawyer who approved this text') });
@@ -19,7 +23,7 @@ const when = approval.extend({ publishAt: z.coerce.date() });
 const order = z.object({ ids: z.array(z.uuid()).min(1).max(200) });
 const place = z.object({ note: text(300, 'Add a short description'), seoTitle: z.string().trim().max(200), seoText: z.string().trim().max(400) });
 
-const live = (r: ContentRevision, slug: string) => ({ slug, title: r.title, summary: r.summary, body: r.body, seoTitle: r.seoTitle || r.title, seoText: r.seoText || r.summary, publishedAt: r.publishedAt });
+const live = (r: ContentRevision, slug: string) => ({ slug, title: r.title, summary: r.summary, body: r.body, seoTitle: r.seoTitle || r.title, seoText: r.seoText || r.summary, picture: r.picture, link: r.link, publishedAt: r.publishedAt });
 
 /** What the website reads. Drafts are never here. */
 @ApiTags('Content')
@@ -27,14 +31,14 @@ const live = (r: ContentRevision, slug: string) => ({ slug, title: r.title, summ
 @Controller('content')
 export class ContentController {
   constructor(@Inject(Db) private readonly db: Db) {}
-  @Header('cache-control', 'public, max-age=60') @Get(':type')
+  @ZAnswer([Listed]) @Header('cache-control', 'public, max-age=60') @Get(':type')
   async list(@Param('type') t: string) {
     const kind = type.safeParse(t);
     if (!kind.success) throw notFound('Content');
     const rows = await this.db.contentRevision.findMany({ where: { status: 'published', entry: { type: kind.data } }, include: { entry: true }, orderBy: [{ entry: { position: 'asc' } }, { publishedAt: 'desc' }], take: 200 });
     return rows.map((r) => { const { body, ...rest } = live(r, r.entry.slug); return kind.data === 'faq' ? { ...rest, body } : rest; });
   }
-  @Header('cache-control', 'public, max-age=60') @Get(':type/:slug')
+  @ZAnswer(Words) @Header('cache-control', 'public, max-age=60') @Get(':type/:slug')
   async one(@Param('type') t: string, @Param('slug') slug: string) {
     const kind = type.safeParse(t);
     const r = kind.success ? await this.db.contentRevision.findFirst({ where: { status: 'published', entry: { type: kind.data, slug } } }) : null;
@@ -105,8 +109,8 @@ export class CmsController {
   @ApiOperation({ summary: 'Bring an old version back as a new draft' })
   @Staff('content.edit') @Post('revisions/:id/restore')
   async restore(@Id() id: string, @CurrentStaff() by: StaffMember) {
-    const { title, summary, body, seoTitle, seoText, entryId, number } = await this.db.contentRevision.findUniqueOrThrow({ where: { id } });
-    return this.save(entryId, by, { title, summary, body, seoTitle, seoText, note: `Restored from version ${number}` });
+    const { title, summary, body, seoTitle, seoText, picture, link, entryId, number } = await this.db.contentRevision.findUniqueOrThrow({ where: { id } });
+    return this.save(entryId, by, { title, summary, body, seoTitle, seoText, picture, link, note: `Restored from version ${number}` });
   }
 
   @ApiOperation({ summary: 'The order of questions on the website. Takes effect at once' })

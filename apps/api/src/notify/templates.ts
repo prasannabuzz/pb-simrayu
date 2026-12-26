@@ -3,6 +3,7 @@ import type { LowData } from '../suppliers/adapter.ts';
 export interface TemplateData {
   sign_up: { name: string; code: string };
   account_exists: { name: string };
+  account_deleted: { name: string };
   reset_password: { name: string; token: string };
   order_link: { number: string; token: string };
   order_code: { number: string; code: string };
@@ -30,6 +31,7 @@ const LEVELS: Record<LowData, (plan: string) => [title: string, line: string]> =
 
 const templates: { [T in TemplateName]: (d: TemplateData[T], web: string) => Message } = {
   sign_up: (d) => ({ subject: `${d.code} is your SIMrayu code`, title: 'Your code', lines: [`Hello ${d.name},`, 'Enter this code to finish creating your account. It works for 15 minutes.'], code: d.code, after: 'If you did not create an account, ignore this email.' }),
+  account_deleted: (d) => ({ subject: 'Your SIMrayu account is deleted', title: 'Your account is deleted', lines: [`Hello ${d.name},`, 'We removed your name, email address, phone number and support messages. Your orders stay in our accounts without them, because tax records need the amounts.', 'eSIMs you already installed keep working.'], after: 'If you did not do this, answer this email straight away.' }),
   account_exists: (d, web) => ({ subject: 'You already have a SIMrayu account', title: 'You already have an account', lines: [`Hello ${d.name},`, 'Someone tried to create an account with this address. You already have one, so sign in or choose a new password.'], button: { label: 'Sign in', url: `${web}/sign-in` }, after: 'If this was not you, there is nothing to do.' }),
   reset_password: (d, web) => ({ subject: 'Choose a new SIMrayu password', title: 'Choose a new password', lines: [`Hello ${d.name},`, 'This link works for one hour, once.'], button: { label: 'Choose a password', url: `${web}/reset-password#token=${d.token}` }, after: 'If you did not ask for this, ignore this email.' }),
   order_link: (d, web) => ({ subject: `Your SIMrayu order ${d.number}`, title: `Order ${d.number}`, lines: ['Here is the link to your order.'], button: { label: 'Open your order', url: link(web, d.number, d.token) } }),

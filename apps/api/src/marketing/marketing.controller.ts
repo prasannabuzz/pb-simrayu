@@ -3,7 +3,8 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { conflict, isUniqueViolation } from '../common/errors.ts';
 import { RateLimit } from '../common/rate-limit.ts';
-import { Id, page, paged, text, ZBody, ZQuery } from '../common/zod.ts';
+import * as A from '../answers.ts';
+import { Id, page, paged, text, ZAnswer, ZBody, ZQuery } from '../common/zod.ts';
 import { CONFIG, type Config } from '../config.ts';
 import { Db } from '../db/db.service.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
@@ -24,11 +25,11 @@ interface Person { id: string; name: string; email: string }
 export class FriendsController {
   constructor(@Inject(Referrals) private readonly referrals: Referrals) {}
   @ApiOperation({ summary: 'My code for friends, how many used it, and the discounts I earned' })
-  @CustomerOnly() @Header('cache-control', 'no-store') @Get('mine') mine(@CurrentCustomer() c: SignedInCustomer) { return this.referrals.mine(c.id); }
+  @ZAnswer(A.Friends) @CustomerOnly() @Header('cache-control', 'no-store') @Get('mine') mine(@CurrentCustomer() c: SignedInCustomer) { return this.referrals.mine(c.id); }
   @ApiOperation({ summary: 'Get a code to share. Asking again returns the same one' })
-  @CustomerOnly() @RateLimit(20, 900) @HttpCode(200) @Post('mine') start(@CurrentCustomer() c: SignedInCustomer) { return this.referrals.start(c.id); }
+  @ZAnswer(A.Friends) @CustomerOnly() @RateLimit(20, 900) @HttpCode(200) @Post('mine') start(@CurrentCustomer() c: SignedInCustomer) { return this.referrals.start(c.id); }
   @ApiOperation({ summary: 'Does this friend’s code work, and how much does it take off? Never says whose it is' })
-  @Public() @RateLimit(30, 900) @Get(':code') look(@Param('code') code: string) { return this.referrals.look(code.slice(0, 40)); }
+  @ZAnswer(A.FriendCode) @Public() @RateLimit(30, 900) @Get(':code') look(@Param('code') code: string) { return this.referrals.look(code.slice(0, 40)); }
 }
 
 @ApiTags('Operations: marketing')
@@ -85,7 +86,7 @@ export class OpsMarketingController {
   @Staff('promotions.edit') @Get('referrals/codes')
   async codes(@CurrentStaff() by: StaffMember, @ZQuery(people) q: z.infer<typeof people>) {
     const seesPeople = by.permissions.has('customers.view'), like = { contains: q.search, mode: 'insensitive' as const };
-    const where: Prisma.CouponWhereInput = { kind: 'referral', ...(q.search && { OR: [{ code: like }, { owner: { name: like } }, ...(seesPeople ? [{ owner: { email: like } }] : [])] }) };
+    const where: Prisma.CouponWhereInput = { kind: 'referral', ownerId: { not: null }, ...(q.search && { OR: [{ code: like }, { owner: { name: like } }, ...(seesPeople ? [{ owner: { email: like } }] : [])] }) };
     const [rows, total] = await Promise.all([
       this.db.coupon.findMany({ where, select: { id: true, code: true, active: true, startsAt: true, owner: { select: { name: true, email: true, _count: { select: { coupons: { where: { kind: 'reward' } } } } } }, _count: { select: { redemptions: { where: { status: 'used' } } } } }, orderBy: [{ redemptions: { _count: 'desc' } }, { startsAt: 'desc' }], ...paged(q) }),
       this.db.coupon.count({ where }),

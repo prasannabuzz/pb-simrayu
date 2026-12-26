@@ -1,28 +1,22 @@
 // Places, plans and the trip suggestion. The data comes from the API; nothing here is sample data.
-export type Currency = 'NPR' | 'USD';
-/** Whole numbers of paisa and cents. */
-export type Price = Record<Currency, number>;
+import type { ApiPlace, ApiPlan, Currency, Price } from './api.ts';
+export type { ApiCountry, ApiPlace, ApiPlacePage, ApiPlan, Currency, Device, Price } from './api.ts';
 export interface Country { slug: string; name: string; code: string }
 export interface Place { slug: string; name: string; kind: 'country' | 'region' | 'global'; code?: string; note: string; tags: string[]; popular: number | null; covers?: Country[]; from: Price | null }
 export interface Plan {
   id: string; name: string; place: { slug: string; name: string; code?: string }; dataGb: number | null; days: number; voiceMin: number | null; sms: number | null;
   network: string; has5g: boolean | null; hotspot: boolean | null; topUp: boolean | null; activation: string | null; fairUse: string | null; price: Price;
 }
-export interface Device { brand: string; model: string; support: 'yes' | 'no' | 'check'; note: string | null }
 
-// ── What the API sends ──
-export interface ApiCountry { slug: string; name: string; iso2: string | null }
-export interface ApiPlace { slug: string; name: string; kind: Place['kind']; iso2: string | null; note: string; tags: string[]; popular?: number | null; covers: ApiCountry[]; fromPrice?: Price | null }
-export interface ApiPlan {
-  slug: string; title: string; destination: { slug: string; name: string; kind: string; iso2: string | null }; dataMb: number | null; unlimited: boolean; days: number; voiceMinutes: number | null; sms: number | null;
-  network: string | null; has5g: boolean | null; hotspot: boolean | null; rechargeable: boolean | null; activation: string | null; fairUse: string | null; price?: Price;
-}
-export const toPlace = (d: ApiPlace): Place => ({
+// ── From the API's shapes to ours ──
+/** The list of places and the page of one place send slightly different things. */
+type SentPlace = Pick<ApiPlace, 'slug' | 'name' | 'kind' | 'iso2' | 'note' | 'tags' | 'covers'> & Partial<Pick<ApiPlace, 'popular' | 'fromPrice'>>;
+export const toPlace = (d: SentPlace): Place => ({
   slug: d.slug, name: d.name, kind: d.kind, code: d.iso2 ?? undefined, note: d.note, tags: d.tags, popular: d.popular ?? null, from: d.fromPrice ?? null,
   covers: d.kind === 'country' ? undefined : d.covers.map((c) => ({ slug: c.slug, name: c.name, code: c.iso2! })),
 });
 export const gb = (mb: number) => Math.round((mb / 1024) * 10) / 10;
-export const toPlan = (p: ApiPlan): Plan => ({
+export const toPlan = (p: Omit<ApiPlan, 'id' | 'kind' | 'featured' | 'price'> & { price?: Price }): Plan => ({
   id: p.slug, name: p.title, place: { slug: p.destination.slug, name: p.destination.name, code: p.destination.iso2 ?? undefined }, dataGb: p.unlimited || p.dataMb === null ? null : gb(p.dataMb), days: p.days,
   voiceMin: p.voiceMinutes, sms: p.sms, network: p.network ?? 'Not confirmed', has5g: p.has5g, hotspot: p.hotspot, topUp: p.rechargeable, activation: p.activation, fairUse: p.fairUse, price: p.price ?? { NPR: 0, USD: 0 },
 });

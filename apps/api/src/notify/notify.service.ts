@@ -7,6 +7,9 @@ import { Mailer } from './mailer.ts';
 import { render, type TemplateData, type TemplateName } from './templates.ts';
 import { changeDelivery } from '../orders/states.ts';
 
+/** Stands where the address of a deleted account was. The ending .invalid can never receive email. */
+export const DELETED = 'deleted@deleted.invalid';
+
 /** Messages to customers. They are queued with the change that causes them, and sent by the worker. */
 @Injectable()
 export class Notify {
@@ -15,6 +18,7 @@ export class Notify {
   }
 
   async queue<T extends TemplateName>(tx: Tx, template: T, to: string, data: TemplateData[T], orderId?: string) {
+    if (to === DELETED) return;
     const n = await tx.notification.create({ data: { template, recipient: to, orderId } });
     // Messages can hold sign-in codes and order links, so the contents are encrypted until they are sent.
     await tx.notification.update({ where: { id: n.id }, data: { payload: encrypt(this.config.encryptionKey, JSON.stringify(data), n.id) } });
@@ -40,7 +44,7 @@ export class Notify {
       throw e;
     }
     await this.db.$transaction(async (tx) => {
-      await tx.notification.update({ where: { id }, data: { status: 'sent', attempts, sentAt: new Date(), payload: null } });
+      await tx.notification.update({ where: { id }, data: { status: 'sent', attempts, sentAt: new Date(), payload: null, ...(n.template === 'account_deleted' && { recipient: DELETED }) } });
       if (n.template === 'esim_ready' && n.orderId) await changeDelivery(tx, n.orderId, 'sent', 'system');
     });
   }

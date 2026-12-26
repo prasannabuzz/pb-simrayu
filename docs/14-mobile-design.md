@@ -69,7 +69,7 @@ flowchart TB
 ```
 
 - Tabs use the system's own tab bar. Each tab remembers where you were.
-- Help and messages are two icons at the top of Home. Help is also on every order and eSIM.
+- Help is an icon at the top of Home. Messages join it in M6. Help is also on every order and eSIM.
 - Buying needs no account. My eSIMs and Orders offer "Sign in" and "Find an order" to guests. Orders placed on this phone appear while their key works ([guest orders](13-mobile-architecture.md#guest-orders)).
 - Checkout and installing cover the tabs, so nobody leaves by accident. Leaving asks nothing if nothing is lost.
 
@@ -109,7 +109,7 @@ flowchart TB
 | **eSIM** | Data left, days left, time of the figure, Install, Top up, Help | Actions that cannot work are not shown |
 | **Install** | Steps below | |
 | **Orders** | Number, place, amount, payment and delivery status; receipt; refund request | |
-| **Profile** | Details, currency, messages, unlock with face or finger, friend code, policies, delete account | |
+| **Profile** | Details, currency, offer emails, password, friend code, policies, delete account | Messages come in M6, and unlocking with face or finger in M7 |
 | **Help** | Questions, install fixes, contact with the order filled in | WhatsApp appears when a number exists |
 
 Loading shows the shape of the coming content. Every failure says what happened, whether money moved, and what to do next.
@@ -153,9 +153,9 @@ Plain, warm, next step first. The website's wording is reused.
 
 "Global connectivity. Nepali roots." is internal and never appears.
 
-## Sample data
+## Test data
 
-In M2 a bar at the top of every screen says **Sample data**. Later, sandbox and mock orders carry **Test** on the order, the eSIM and the QR code. The API already says which they are.
+Sandbox and mock orders carry **Test** on the order, the eSIM, the receipt and the QR code. A bar at the top of every screen says **Test shop** while the app uses an API on somebody's computer.
 
 ## Accessibility
 

@@ -1,5 +1,5 @@
 import { formatMoney, methodLabel, methodNote, payLabel, planTitle, problem, toPlan } from '@simrayu/shop';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -22,13 +22,13 @@ import { color, corner, shared, space } from '@/theme';
 
 /** The price always comes from a quote, which the server holds for 15 minutes. A plan's own price is never charged. */
 export default function Checkout() {
-  const { id, topup } = useLocalSearchParams<{ id: string; topup?: string }>(), currency = usePrefs((p) => p.currency), customer = useCustomer(), parent = useOrder(topup ?? '').data;
+  const { id, topup, esim } = useLocalSearchParams<{ id: string; topup?: string; esim?: string }>(), into = topup && esim ? { order: topup, esim } : undefined, currency = usePrefs((p) => p.currency), customer = useCustomer(), parent = useOrder(topup ?? '').data;
   const [code, setCode] = useState(''), [typed, setTyped] = useState(''), [codeSays, setCodeSays] = useState(''), [picked, setPicked] = useState(''), [phoneOk, setPhoneOk] = useState(!!topup), [termsOk, setTermsOk] = useState(false), [tried, setTried] = useState(false);
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [was, setWas] = useState<number | null>(null), key = useRef({ quote: '', key: '' }), paying = useRef(false);
-  const quote = useQuery({ queryKey: ['quote', id, currency, code, topup ?? ''], queryFn: () => api.quote(id, currency, code, topup), staleTime: 14 * 60_000, gcTime: 0, placeholderData: keepPreviousData }), ways = useQuery({ queryKey: ['methods'], queryFn: api.methods });
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [was, setWas] = useState<number | null>(null), key = useRef({ quote: '', key: '' }), cache = useQueryClient(), paying = useRef(false);
+  const quote = useQuery({ queryKey: ['quote', id, currency, code, topup ?? '', esim ?? ''], queryFn: () => api.quote(id, currency, code, into), staleTime: 14 * 60_000, gcTime: 0, placeholderData: keepPreviousData }), ways = useQuery({ queryKey: ['methods'], queryFn: api.methods });
   const q = quote.data, p = q && toPlan(q.package), place = usePlace(p?.place.slug), method = ways.data?.find((m) => m.code === picked) ?? ways.data?.[0], total = q && formatMoney(q.totalMinor, q.currency), slug = p?.place.slug;
-  const { control, handleSubmit, reset, formState } = useForm({ defaultValues: { name: customer?.name ?? '', email: customer?.email ?? '', phone: customer?.phone ?? '' } });
-  useEffect(() => { if (parent) reset({ name: parent.name ?? '', email: parent.email, phone: parent.phone ?? '' }); else if (customer) reset({ name: customer.name, email: customer.email, phone: customer.phone ?? '' }); }, [parent?.number, customer?.email]);
+  const { control, handleSubmit, reset, formState, setError: setFieldError } = useForm({ defaultValues: { name: customer?.name ?? '', email: customer?.email ?? '', phone: customer?.phone ?? '' } });
+  useEffect(() => { if (parent) reset({ name: parent.name ?? '', email: parent.access === 'full' ? parent.email : '', phone: parent.phone ?? '' }); else if (customer) reset({ name: customer.name, email: customer.email, phone: customer.phone ?? '' }); }, [parent?.number, customer?.email]);
   useEffect(() => { if (slug) track({ name: 'checkout_started', place: slug }); }, [slug]);
   const fresh = quote.refetch, ends = q?.expiresAt, price = q?.totalMinor;
   /** A new price when the held one runs out. If it is different, the customer sees both before paying. */
@@ -37,18 +37,23 @@ export default function Checkout() {
 
   const applyCode = async (text = typed) => {
     const c = text.trim().toUpperCase(); if (!c) { setCode(''); setCodeSays(''); return; }
-    try { const next = await api.quote(id, currency, c, topup); setCode(c); setCodeSays(next.coupon?.reduced ? 'Code added. This plan is already near its lowest price, so the discount is smaller.' : 'Code added.'); }
+    try { const next = await api.quote(id, currency, c, into); setCode(c); setCodeSays(next.coupon?.reduced ? 'Code added. This plan is already near its lowest price, so the discount is smaller.' : 'Code added.'); }
     catch (e) { setCode(''); setCodeSays(messageOf(e)); }
   };
   const pay = handleSubmit(async (form) => {
     if (!phoneOk || !termsOk || !q || !method || paying.current || quote.isPlaceholderData) return;
     paying.current = true; setBusy(true); setError('');
-    // One key for each quote: pressing twice, or trying again after a lost answer, gives the same order. M3 makes the key with the phone's secure random numbers.
-    if (key.current.quote !== q.id) key.current = { quote: q.id, key: `${q.id}-${Date.now()}` };
-    try { const o = await api.order(q.id, form, key.current.key); done(); router.replace({ pathname: '/pay/[number]', params: { number: o.number, method: method.code } }); }
+    // One key for each quote: pressing twice, or trying again after a lost answer, gives the same order.
+    if (key.current.quote !== q.id) key.current = { quote: q.id, key: api.newKey() };
+    try { const o = await api.order(q.id, form, key.current.key); done(); void cache.invalidateQueries({ queryKey: ['orders'] }); router.replace({ pathname: '/pay/[number]', params: { number: o.number, method: method.code } }); }
     catch (e) {
-      if (e instanceof ApiError && e.code === 'quote_expired') { const next = await renew(); setError(next && next.totalMinor === price ? 'We refreshed your price and it hasn’t changed. Press the button again to pay.' : 'The price has changed. Check it, then press the button again.'); }
-      else setError(`${messageOf(e)} You have not been charged.`);
+      const c = e instanceof ApiError ? e.code : '';
+      if (c === 'quote_expired' || c === 'quote_used' || c === 'key_reused') { const next = await renew(); setError(next && next.totalMinor === price ? 'We refreshed your price and it hasn’t changed. Press the button again to pay.' : 'The price has changed. Check it, then press the button again.'); }
+      else if (c === 'coupon_used' || c === 'coupon_refused') { setCode(''); setTyped(''); setCodeSays(''); setError(`${c === 'coupon_used' ? 'That discount code has already been used.' : messageOf(e)} We removed it. Check the price, then press the button again to pay.`); }
+      else {
+        if (e instanceof ApiError) for (const k of ['name', 'email', 'phone'] as const) if (e.fields[k]) setFieldError(k, { message: e.fields[k] });
+        setError(`${messageOf(e)} You have not been charged.`);
+      }
       paying.current = false; setBusy(false);
     }
   }, () => AccessibilityInfo.announceForAccessibility('Some details need your attention'));

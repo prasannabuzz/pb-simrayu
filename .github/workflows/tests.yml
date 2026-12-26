@@ -41,7 +41,7 @@ jobs:
       - name: The saved API description is up to date
         run: |
           npm run docs -w @simrayu/api
-          git diff --exit-code -- apps/api/openapi.json || { echo "::error::Run: npm run docs -w @simrayu/api, and commit apps/api/openapi.json"; exit 1; }
+          git diff --exit-code -- apps/api/openapi.json packages/shop/src/api.ts || { echo "::error::Run: npm run docs -w @simrayu/api, and commit apps/api/openapi.json and packages/shop/src/api.ts"; exit 1; }
 
   mobile: # On its own, so the app never slows the website's checks.
     name: Mobile app
