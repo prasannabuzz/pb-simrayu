@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
-// Reads and changes the website's colour theme, which is a file in this repository. It works only on the computer that runs the preview.
+// Reads and changes the colour theme of the website and the mobile app, which is a file in this repository. It works only on the computer that runs the preview.
 export const dynamic = 'force-dynamic';
 const root = path.join(process.cwd(), '../..'), file = path.join(root, 'apps/web/theme.json');
 const read = async (): Promise<string> => JSON.parse(await readFile(file, 'utf8')).theme;

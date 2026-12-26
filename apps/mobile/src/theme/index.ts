@@ -1,12 +1,27 @@
 import { Platform, StyleSheet, type TextStyle } from 'react-native';
+import chosen from '../../../web/theme.json';
 import { brand } from './brand';
+import { themes } from './themes';
 
-export const color = {
-  ...brand,
-  text: brand.ink, quiet: '#48635a', line: brand.mint,
-  // Soft backgrounds for messages. Proposed, like the danger, warning and information colours in the token file.
-  dangerSoft: '#fdecea', warningSoft: '#fdf3dc', infoSoft: '#e8f0fd', shade: 'rgba(0, 53, 34, 0.45)',
-} as const;
+/** The website's colour theme. The app follows the same file, so the two always match. "Apply Theme" in the preview changes it. */
+export const theme = (chosen.theme in themes ? chosen.theme : 'j') as keyof typeof themes;
+/** Colours of the drawings. */
+export const scene = themes[theme].scene;
+/** `part` of one colour in another, for something that is pressed. */
+const mix = (a: string, b: string, part: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - part) + parseInt(b.slice(i, i + 2), 16) * part).toString(16).padStart(2, '0')).join('')}`;
+/** Colours by job, such as `panel`, `haze` and `goodSoft`, follow every theme. Their meanings are in packages/kit/src/theme.css. */
+export const colorsOf = (id: keyof typeof themes) => {
+  const c = themes[id].color, green = c.forest === brand.forest && c.pine === brand.pine;
+  return {
+    ...brand, ...c,
+    text: c.ink, quiet: c.muted, line: c.mint, mintDown: mix(c.mint, c.pine, 0.1), buyDown: mix(c.buy, c.pine, 0.12),
+    choice: c.forest === brand.forest ? c.emerald : c.forest, // an answer that can be changed. Green stays for "done" in themes that aren't green.
+    edge: green ? '#8bab9b' : `${c.pine}73`, // border of a box to type in
+    // Soft backgrounds for messages. Proposed, like the danger, warning and information colours in the token file.
+    dangerSoft: '#fdecea', warningSoft: '#fdf3dc', infoSoft: '#e8f0fd', shade: `${c.pine}73`,
+  };
+};
+export const color = colorsOf(theme);
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, huge: 48, edge: 20 } as const;
 export const corner = { input: 14, card: 20, sheet: 28, round: 999 } as const;
 /** The smallest thing a finger should have to hit. */
@@ -25,7 +40,7 @@ export const type = {
 } satisfies Record<string, TextStyle>;
 
 export const shared = StyleSheet.create({
-  soft: { shadowColor: brand.pine, shadowOpacity: 0.09, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  soft: { shadowColor: color.pine, shadowOpacity: 0.09, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   row: { flexDirection: 'row', alignItems: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   fill: { flex: 1 },

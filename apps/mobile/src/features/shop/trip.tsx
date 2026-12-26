@@ -31,7 +31,7 @@ export function TripSentence({ places, staying }: { places?: Place[]; staying?: 
   );
 }
 const Word = ({ name, value, end = '', onPress }: { name: string; value: string; end?: string; onPress: () => void }) =>
-  <Pressable accessibilityRole="button" accessibilityLabel={`${name}: ${value}`} accessibilityHint="Opens a list to choose from" onPress={onPress} style={({ pressed }) => [shared.row, s.press, pressed && { opacity: 0.6 }]}><View style={[shared.row, s.under]}><T style={[s.word, { color: color.emerald, flexShrink: 1 }]}>{value}</T><ChevronDown size={20} strokeWidth={3} color={color.emerald} /></View><T style={s.word}>{end} </T></Pressable>;
+  <Pressable accessibilityRole="button" accessibilityLabel={`${name}: ${value}`} accessibilityHint="Opens a list to choose from" onPress={onPress} style={({ pressed }) => [shared.row, s.press, pressed && { opacity: 0.6 }]}><View style={[shared.row, s.under]}><T style={[s.word, { color: color.choice, flexShrink: 1 }]}>{value}</T><ChevronDown size={20} strokeWidth={3} color={color.choice} /></View><T style={s.word}>{end} </T></Pressable>;
 
 /** The plan for this trip, and why. Needs at least one plan. */
 export function useSuggestion(slug: string, plans: Plan[] | undefined) {

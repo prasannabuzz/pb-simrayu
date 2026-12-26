@@ -20,7 +20,7 @@ export default function Profile() {
   const me = useCustomer(), currency = usePrefs((p) => p.currency), setCurrency = usePrefs((p) => p.setCurrency), [open, setOpen] = useState<'money' | 'out' | null>(null), close = () => setOpen(null);
   return (
     <Screen tab title="Profile">
-      {me ? <Card tone="pine" style={{ gap: space.xs }}><T as="title" color={color.white}>{me.name}</T><T color={color.mint}>{me.email}</T></Card> : <SignInFirst title="Sign in or create an account">Keep your eSIMs and orders together. You can also buy without one.</SignInFirst>}
+      {me ? <Card tone="pine" style={{ gap: space.xs }}><T as="title" color={color.white}>{me.name}</T><T color={color.haze}>{me.email}</T></Card> : <SignInFirst title="Sign in or create an account">Keep your eSIMs and orders together. You can also buy without one.</SignInFirst>}
       {me && <Menu items={[{ icon: <UserRound {...icon} />, label: 'Your details', go: () => router.push('/account') }, { icon: <ShieldCheck {...icon} />, label: 'Security', go: () => router.push('/account/security') }, { icon: <Gift {...icon} />, label: 'Invite friends', go: () => router.push('/account/invite') }]} />}
       <Section title="Settings"><Menu items={[{ icon: <Coins {...icon} />, label: 'Show prices in', note: currency, go: () => setOpen('money') }, ...(me ? [{ icon: <Mail {...icon} />, label: 'Emails', go: () => router.push('/account/messages') }] : [])]} /></Section>
       <Section title="Help"><Menu items={[{ icon: <CircleHelp {...icon} />, label: 'Help centre', go: () => router.push('/support') }, { icon: <Smartphone {...icon} />, label: 'Check a phone', go: () => router.push('/devices') }, { icon: <Search {...icon} />, label: 'Find an order', go: () => router.push('/track') }]} /></Section>

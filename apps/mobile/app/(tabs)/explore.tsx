@@ -28,4 +28,4 @@ export default function Explore() {
     </Screen>
   );
 }
-const s = StyleSheet.create({ search: { backgroundColor: color.white, borderRadius: corner.round, borderWidth: 1.5, borderColor: '#8bab9b', minHeight: 54, paddingLeft: space.l, gap: space.m }, input: { flex: 1, minHeight: 50, fontFamily: type.body.fontFamily, fontSize: type.body.fontSize, color: color.text } });
+const s = StyleSheet.create({ search: { backgroundColor: color.white, borderRadius: corner.round, borderWidth: 1.5, borderColor: color.edge, minHeight: 54, paddingLeft: space.l, gap: space.m }, input: { flex: 1, minHeight: 50, fontFamily: type.body.fontFamily, fontSize: type.body.fontSize, color: color.text } });
