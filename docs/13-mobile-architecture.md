@@ -190,19 +190,15 @@ npm run dev:mobile
 
 Press `i` for the iPhone simulator, or `a` for the Android emulator. On your own phone, install **Expo Go** and scan the code shown; phone and computer must be on the same Wi-Fi. Expo Go must support SDK 58.
 
-The app needs the API too: `npm run services` and `npm run dev:api`, as for the website. It finds them on the computer that runs it. A phone on the same Wi-Fi finds them as well.
+The app needs the API too: `npm run services` and `npm run dev:api`, as for the website. The simulator and the emulator find it on the computer that runs it. A real phone cannot reach it yet: the local API answers only its own computer, so a phone needs `SIMRAYU_API_URL` set to an API it can reach.
 
-**Android 17 needs one more step.** It stops apps from reaching addresses on the local network, so the app stays on its loading boxes, and Expo Go may not open it at all. Send the API and website through the emulator's own link instead (`adb` is in `~/Library/Android/sdk/platform-tools`):
-
-```bash
-adb reverse tcp:8081 tcp:8081 && adb reverse tcp:4000 tcp:4000 && adb reverse tcp:3000 tcp:3000
-```
+**Android 17** stops apps from reaching addresses on the local network. The app server therefore passes the app's requests on to the API (`metro.config.js`), but only from this computer and its emulators. If Expo Go does not open the app, connect the emulator to the app server and open `exp://127.0.0.1:8081` (`adb` is in `~/Library/Android/sdk/platform-tools`):
 
 ```bash
-SIMRAYU_API_URL=http://localhost:4000 SIMRAYU_WEB_URL=http://localhost:3000 npm run dev:mobile
+adb reverse tcp:8081 tcp:8081
 ```
 
-Then open `exp://127.0.0.1:8081` in Expo Go. A finished app is not affected, because its API has a public address.
+A finished app is not affected, because its API has a public address.
 
 A finished app needs two addresses when it is built. It refuses to start without a secure one:
 
