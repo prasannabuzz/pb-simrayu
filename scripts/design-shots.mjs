@@ -1,12 +1,13 @@
-// Takes the pictures used on the design index page. Add `portals` to retake only the earlier Operations and CMS. Run after `npm run build:preview`, then build the index again.
+// Takes the pictures used on the design index page. Add `portals` to retake only the earlier Operations and CMS, or letters such as `k` to retake only those designs. Run after `npm run build:preview`, then build the index again.
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { start } from './check-lib.mjs';
 const out = new URL('../preview/index/public/shots/', import.meta.url);
 mkdirSync(out, { recursive: true });
 const pages = { home: '', places: '/destinations', plans: '/destinations/thailand', checkout: '/checkout/thailand-5gb-30d', order: '/orders/SR-DEMO', account: '/account' };
-const designs = process.argv.includes('portals') ? [] : [...'abcdefghij'];
-const { urls, browser, stop } = await start(Object.fromEntries(designs.map((c, i) => [`concept-${c}`, 4301 + i]).concat([['preview-ops', 4311], ['preview-cms', 4312]])));
+const letters = [...'abcdefghijk'], named = letters.filter((c) => process.argv.includes(c)), portals = named.length ? [] : ['ops', 'cms'];
+const designs = process.argv.includes('portals') ? [] : named.length ? named : letters;
+const { urls, browser, stop } = await start(Object.fromEntries(designs.map((c, i) => [`concept-${c}`, 4301 + i]).concat(portals.map((p, i) => [`preview-${p}`, 4321 + i]))));
 try {
   await Promise.all(designs.map((c) => [c, `concept-${c}`]).flatMap(([c, app]) => [['desktop', 1440, 1000], ['phone', 375, 812]].map(async ([size, width, height]) => {
     const page = await (await browser.createBrowserContext()).newPage();
@@ -20,7 +21,7 @@ try {
     }
   })));
   // The earlier portals, front page only.
-  await Promise.all(['ops', 'cms'].flatMap((p) => [['desktop', 1440, 1000], ['phone', 375, 812]].map(async ([size, width, height]) => {
+  await Promise.all(portals.flatMap((p) => [['desktop', 1440, 1000], ['phone', 375, 812]].map(async ([size, width, height]) => {
     const page = await browser.newPage();
     await page.setViewport({ width, height, deviceScaleFactor: size === 'phone' ? 2 : 1 });
     await page.goto(urls[`preview-${p}`], { waitUntil: 'networkidle0' });

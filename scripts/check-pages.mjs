@@ -18,6 +18,7 @@ const routes = {
   'concept-a': site,
   ...Object.fromEntries([...'bcdefghi'].map((c) => [`concept-${c}`, [...site, ...extra]])),
   'concept-j': [...site, ...extra, ...forms],
+  'concept-k': [...site, ...extra, ...forms],
   web: [...site, ...extra, ...forms, '/account/invite', '/account/delete', '/friend/NOTREAL', '/stop-emails', '/stop-emails#t=x'].filter((r) => !/SR-DEMO|expired/.test(r)), // Real orders are added below.
   ops: opsNow, cms: cmsNow, 'preview-ops': ops, 'preview-cms': cms,
 };
