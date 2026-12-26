@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Leads schema (planned)",
+    "locale": "en",
+    "output": "docs/archify/web/erd-leads.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 110,
+    "gapY": 46
+  },
+  "entities": [
+    {
+      "id": "customer",
+      "label": "customer",
+      "tag": "people",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "lead_contact",
+      "label": "lead_contact",
+      "tag": "people",
+      "row": 1,
+      "col": 0,
+      "change": "added",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk",
+          "change": "added"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id",
+          "change": "added"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "phone",
+          "type": "string",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "id": "lead_identity",
+      "label": "lead_identity",
+      "tag": "people",
+      "row": 2,
+      "col": 0,
+      "change": "added",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk",
+          "change": "added"
+        },
+        {
+          "name": "contact_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "lead_contact.id",
+          "change": "added"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "account",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "external_id",
+          "type": "string",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "id": "lead",
+      "label": "lead",
+      "tag": "leads",
+      "row": 0,
+      "col": 1,
+      "change": "added",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk",
+          "change": "added"
+        },
+        {
+          "name": "contact_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "lead_contact.id",
+          "change": "added"
+        },
+        {
+          "name": "staff_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "staff_user.id",
+          "change": "added"
+        },
+        {
+          "name": "number",
+          "type": "string",
+          "key": "uk",
+          "change": "added"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "source_detail",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "lost_reason",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "destination",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "travel_from",
+          "type": "date",
+          "change": "added"
+        },
+        {
+          "name": "follow_up_on",
+          "type": "date",
+          "change": "added"
+        },
+        {
+          "name": "last_customer_message_at",
+          "type": "timestamp",
+          "change": "added"
+        },
+        {
+          "name": "first_answered_at",
+          "type": "timestamp",
+          "change": "added"
+        },
+        {
+          "name": "link_code",
+          "type": "string",
+          "key": "uk",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "id": "lead_message",
+      "label": "lead_message",
+      "tag": "leads",
+      "row": 1,
+      "col": 1,
+      "change": "added",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk",
+          "change": "added"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "lead.id",
+          "change": "added"
+        },
+        {
+          "name": "identity_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "lead_identity.id",
+          "change": "added"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "account",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "external_id",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "delivery",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "change": "added"
+        },
+        {
+          "name": "at",
+          "type": "timestamp",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "id": "staff_user",
+      "label": "staff_user",
+      "tag": "existing",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "customer_order",
+      "label": "customer_order",
+      "tag": "existing",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "lead.id",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "id": "support_ticket",
+      "label": "support_ticket",
+      "tag": "existing",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "lead.id",
+          "change": "added"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "customer-lead_contact",
+      "from": "customer",
+      "to": "lead_contact",
+      "label": "proved to be",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "lead_contact-lead_identity",
+      "from": "lead_contact",
+      "to": "lead_identity",
+      "label": "writes from",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "lead_contact-lead",
+      "from": "lead_contact",
+      "to": "lead",
+      "label": "makes",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "lead-lead_message",
+      "from": "lead",
+      "to": "lead_message",
+      "label": "contains",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "lead_identity-lead_message",
+      "from": "lead_identity",
+      "to": "lead_message",
+      "label": "sent",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "staff_user-lead",
+      "from": "staff_user",
+      "to": "lead",
+      "label": "looks after",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "lead-customer_order",
+      "from": "lead",
+      "to": "customer_order",
+      "label": "led to",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "lead-support_ticket",
+      "from": "lead",
+      "to": "support_ticket",
+      "label": "moved to",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": true
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Planned, not built",
+      "items": [
+        "Marked tables and columns are new. Existing tables show only their keys."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "What the database guarantees",
+      "items": [
+        "One message is stored once, and one profile is one contact: channel, account and external_id together are unique in each table.",
+        "A contact has at most one lead in new or talking."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Nothing is assumed",
+      "items": [
+        "A typed email or phone number is not proof. customer_id is set only when it is proved."
+      ]
+    }
+  ]
+}

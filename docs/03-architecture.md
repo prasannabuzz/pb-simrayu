@@ -30,6 +30,7 @@ flowchart TB
     PAY[Payment gateways]
     FX[Nepal Rastra Bank rates]
     MSG[Email and WhatsApp]
+    SOC["Facebook, Instagram, WhatsApp, TikTok<br/>planned: customer enquiries"]
   end
   C --> W
   S --> O
@@ -49,11 +50,13 @@ flowchart TB
   K --> PAY
   PAY -. callbacks .-> A
   AIR -. webhooks .-> A
+  SOC -. "planned: messages" .-> A
+  K -. "planned: answers" .-> SOC
 ```
 
 The API never waits on a supplier while a customer's page loads. There are two exceptions: starting or verifying a payment, which needs an immediate answer, and data usage, which asks the supplier at most once every 20 minutes.
 
-**Planned, not built:** messages from Facebook, Instagram, WhatsApp and TikTok will also reach the API as webhooks and become leads in Operations ([document 15](15-leads.md)).
+**Planned, not built:** messages from Facebook, Instagram, WhatsApp and TikTok will also reach the API as webhooks and become leads in Operations. The worker sends the answers. How it works is in [document 15](15-leads.md#how-it-works).
 
 ## Repository layout
 

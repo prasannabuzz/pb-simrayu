@@ -1,0 +1,238 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "How an enquiry becomes a lead (planned)",
+    "locale": "en",
+    "output": "docs/archify/web/leads-flow.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Screen"
+        },
+        "external": {
+          "label": "Outside, or a decision"
+        },
+        "backend": {
+          "label": "Server work"
+        },
+        "database": {
+          "label": "Our record"
+        },
+        "security": {
+          "label": "Staff needed"
+        },
+        "cloud": {
+          "label": "Result"
+        }
+      }
+    },
+    "parentHref": "system-architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "social",
+      "label": "Social media"
+    },
+    {
+      "id": "main",
+      "label": "Website, app and Operations"
+    },
+    {
+      "id": "staff",
+      "label": "By hand"
+    }
+  ],
+  "mainPath": [
+    "form",
+    "topic",
+    "store",
+    "page",
+    "send",
+    "customer"
+  ],
+  "nodes": [
+    {
+      "id": "message",
+      "lane": "social",
+      "col": 0,
+      "type": "external",
+      "label": "Social message",
+      "sublabel": "Meta or TikTok"
+    },
+    {
+      "id": "check",
+      "lane": "social",
+      "col": 1,
+      "type": "backend",
+      "label": "Check signature",
+      "sublabel": "store once"
+    },
+    {
+      "id": "form",
+      "lane": "main",
+      "col": 0,
+      "type": "frontend",
+      "label": "Contact form",
+      "sublabel": "website and app"
+    },
+    {
+      "id": "topic",
+      "lane": "main",
+      "col": 1,
+      "type": "external",
+      "label": "About a plan?",
+      "sublabel": "and no order number"
+    },
+    {
+      "id": "store",
+      "lane": "main",
+      "col": 2,
+      "type": "database",
+      "label": "Lead",
+      "sublabel": "and its messages"
+    },
+    {
+      "id": "page",
+      "lane": "main",
+      "col": 3,
+      "type": "frontend",
+      "label": "Leads page",
+      "sublabel": "staff answer here"
+    },
+    {
+      "id": "send",
+      "lane": "main",
+      "col": 4,
+      "type": "backend",
+      "label": "Worker sends",
+      "sublabel": "through the outbox"
+    },
+    {
+      "id": "customer",
+      "lane": "main",
+      "col": 5,
+      "type": "cloud",
+      "label": "Customer",
+      "sublabel": "same channel or email"
+    },
+    {
+      "id": "ticket",
+      "lane": "staff",
+      "col": 1,
+      "type": "frontend",
+      "label": "Support ticket",
+      "sublabel": "answered by email"
+    },
+    {
+      "id": "add",
+      "lane": "staff",
+      "col": 2,
+      "type": "frontend",
+      "label": "Add lead",
+      "sublabel": "phone, or not connected"
+    },
+    {
+      "id": "unsure",
+      "lane": "staff",
+      "col": 4,
+      "type": "security",
+      "label": "Not confirmed",
+      "sublabel": "staff decide"
+    }
+  ],
+  "edges": [
+    {
+      "id": "message-check",
+      "from": "message",
+      "to": "check",
+      "label": "webhook"
+    },
+    {
+      "id": "check-store",
+      "from": "check",
+      "to": "store",
+      "label": "worker saves"
+    },
+    {
+      "id": "form-topic",
+      "from": "form",
+      "to": "topic"
+    },
+    {
+      "id": "topic-store",
+      "from": "topic",
+      "to": "store",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "topic-ticket",
+      "from": "topic",
+      "to": "ticket",
+      "label": "no"
+    },
+    {
+      "id": "add-store",
+      "from": "add",
+      "to": "store"
+    },
+    {
+      "id": "store-page",
+      "from": "store",
+      "to": "page"
+    },
+    {
+      "id": "page-send",
+      "from": "page",
+      "to": "send",
+      "label": "answer",
+      "variant": "emphasis"
+    },
+    {
+      "id": "send-customer",
+      "from": "send",
+      "to": "customer",
+      "label": "sent",
+      "variant": "emphasis"
+    },
+    {
+      "id": "send-unsure",
+      "from": "send",
+      "to": "unsure",
+      "label": "no clear reply",
+      "variant": "security"
+    },
+    {
+      "id": "page-ticket",
+      "from": "page",
+      "to": "ticket",
+      "label": "Move to Support",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Planned, not built",
+      "items": [
+        "The website and adding by hand come first (L1). Facebook and Instagram, WhatsApp and TikTok follow, one at a time."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Never sent twice",
+      "items": [
+        "If a company does not say whether an answer arrived, it is not sent again by itself."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "A profile name proves nothing",
+      "items": [
+        "Staff never give order details or QR codes in a chat. They send the Find my order link."
+      ]
+    }
+  ]
+}

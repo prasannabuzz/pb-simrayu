@@ -16,12 +16,22 @@ Open any file in a browser; they work offline. In each set, start with the archi
 | [Content publishing](web/publishing-states.html) | CMS workflow |
 | [Catalogue and pricing schema](web/erd-catalogue.html) | Suppliers, packages, prices |
 | [Orders, payments and eSIMs schema](web/erd-orders.html) | Orders through to eSIMs |
-| [Staff, content and platform schema](web/erd-platform.html) | Access, CMS, jobs |
+| [Staff, content and platform schema](web/erd-platform.html) | Access, CMS, testimonials, feedback, jobs |
 | [Marketing, finance and messages schema](web/erd-marketing-finance.html) | Campaigns, settlements, notifications |
+
+## Leads
+
+These show the [plan](../15-leads.md). Nothing here is built yet.
+
+| Diagram | Shows |
+|---|---|
+| [How an enquiry becomes a lead](web/leads-flow.html) | From the website, social media or staff to the answer |
+| [The life of a lead](web/lead-states.html) | Every status, and how a lead ends |
+| [Leads schema](web/erd-leads.html) | Four new tables and their links to orders, tickets and staff |
 
 ## Mobile app
 
-These show the [specification](../13-mobile-architecture.md). The app is not built yet.
+These show the [specification](../13-mobile-architecture.md). Phases M1 to M3 are built. Returning to the app after paying, managing eSIMs and push messages come later.
 
 | Diagram | Shows |
 |---|---|
@@ -36,7 +46,7 @@ These show the [specification](../13-mobile-architecture.md). The app is not bui
 | [Data left and top-up](mobile/top-up-sequence.html) | Checking data and adding more |
 | [Push messages](mobile/push-sequence.html) | Turning on, sending, opening, signing out |
 | [Where the app keeps data](mobile/private-data.html) | Private and public data, and when each is removed |
-| [Proposed database additions](mobile/erd-app-additions.html) | New tables and columns, marked |
+| [Database additions](mobile/erd-app-additions.html) | What M3 added, and what is still proposed |
 
 ## Sources
 

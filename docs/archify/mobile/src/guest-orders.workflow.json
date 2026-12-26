@@ -149,7 +149,7 @@
       "id": "day-progress",
       "from": "day",
       "to": "progress",
-      "label": "no: proposed",
+      "label": "no: 90-day key",
       "variant": "dashed"
     },
     {
@@ -187,9 +187,7 @@
     {
       "id": "signin-join",
       "from": "signin",
-      "to": "join",
-      "label": "proposed",
-      "variant": "dashed"
+      "to": "join"
     },
     {
       "id": "join-full",
@@ -201,17 +199,16 @@
   "cards": [
     {
       "dot": "emerald",
-      "title": "Works today",
+      "title": "Joining an account",
       "items": [
-        "Guest orders join an account when it is created and the email address is proved."
+        "Guest orders join when an account is created and the email address is proved, and when an existing customer signs in."
       ]
     },
     {
       "dot": "amber",
-      "title": "Two proposed changes",
+      "title": "The 90-day key",
       "items": [
-        "Keep a progress key on the phone for 90 days, not one day.",
-        "Let guest orders join when an existing customer signs in."
+        "Built in M3. It shows progress only, so installing still needs an emailed code."
       ]
     },
     {

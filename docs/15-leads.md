@@ -4,6 +4,8 @@
 
 The goal: every enquiry from the website, Facebook, Instagram, WhatsApp and TikTok appears in one list in Operations. Each has an owner, a next step and a result, so nobody is forgotten and you can see which channel brings sales.
 
+**Interactive diagrams:** [how an enquiry becomes a lead](archify/web/leads-flow.html), [the life of a lead](archify/web/lead-states.html) and [the tables](archify/web/erd-leads.html). Download a file and open it in a browser.
+
 ## In short
 
 - **Start with the list itself (L1).** It needs nothing from outside. Website enquiries arrive by themselves, and staff type in the ones from social media.
@@ -74,6 +76,7 @@ Checked on 26 December 2026. Rules change, so check again before building each p
 
 ```mermaid
 stateDiagram-v2
+  direction LR
   [*] --> new
   new --> talking : first answer
   new --> spam
@@ -84,7 +87,7 @@ stateDiagram-v2
   talking --> support : moved to Support
   new --> support : moved to Support
   spam --> new : marked by mistake
-  lost --> talking : they write again within 30 days
+  lost --> talking : writes again
   lost --> won : an order is paid
   won --> [*]
   support --> [*]
@@ -156,17 +159,20 @@ erDiagram
   STAFF_USER |o--o{ LEAD : "looks after"
   LEAD |o--o{ CUSTOMER_ORDER : "led to"
   LEAD |o--o| SUPPORT_TICKET : "moved to"
+  CUSTOMER |o--o{ LEAD_CONTACT : "proved to be"
 
   LEAD_CONTACT { uuid id PK
     string name
     string email "lower case, not proved"
     string phone "not proved"
-    uuid customer_id "set only when proved" }
+    uuid customer_id FK "set only when proved" }
   LEAD_IDENTITY { uuid id PK
+    uuid contact_id FK
     string channel
     string account "our page or number"
     string external_id "their ID there" }
   LEAD { uuid id PK
+    uuid contact_id FK
     string number UK "L-..."
     string status
     string source "first channel"
@@ -174,17 +180,23 @@ erDiagram
     string lost_reason
     string destination
     date travel_from
-    uuid staff_id
+    uuid staff_id FK
     date follow_up_on
     timestamp last_customer_message_at
     timestamp first_answered_at
     string link_code UK "in the plan link" }
   LEAD_MESSAGE { uuid id PK
+    uuid lead_id FK
+    uuid identity_id FK "empty for notes"
+    string channel
+    string account "our page or number"
     string kind "customer, reply or note"
     string external_id "the company's message ID"
     string delivery "queued, sent, failed or unknown"
     string text
     timestamp at }
+  CUSTOMER_ORDER { uuid lead_id FK "new" }
+  SUPPORT_TICKET { uuid lead_id FK "new, unique" }
 ```
 
 | Guarantee | How |
@@ -218,7 +230,7 @@ L1 does not wait for anything and does not hold up the launch. If WhatsApp bring
 
 **Tests.** A pretend Meta and a pretend TikTok, as with Airalo: wrong signature, the same message twice, several messages in one call, messages out of order, two at once, an answer after the time has run out, an answer that times out, access that ended. In a browser: the L1 journeys for each role.
 
-**When L1 is built,** also update the [staff guide](12-staff-guide.md), the trial-day list, `openapi.json`, and the interactive database diagrams.
+**When L1 is built,** also update the [staff guide](12-staff-guide.md), the trial-day list and `openapi.json`, and remove "planned" from the [diagrams](archify/README.md#leads).
 
 ## Decisions for the business
 

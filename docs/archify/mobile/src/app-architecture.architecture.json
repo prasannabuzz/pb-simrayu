@@ -98,7 +98,7 @@
       "drilldowns": [
         {
           "href": "erd-app-additions.html",
-          "label": "Proposed tables"
+          "label": "Tables for the app"
         }
       ]
     },
@@ -257,7 +257,7 @@
       "dot": "amber",
       "title": "Status",
       "items": [
-        "Specification only. Push messages and the proposed tables are not built yet."
+        "The app, its API connection, sign-in and guest orders are built (M1 to M3). Push messages, their tables and the return from the payment page are not."
       ]
     }
   ]

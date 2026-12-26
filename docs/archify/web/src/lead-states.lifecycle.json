@@ -1,0 +1,150 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "The life of a lead (planned)",
+    "locale": "en",
+    "output": "docs/archify/web/lead-states.html",
+    "quality_profile": "showcase",
+    "parentHref": "system-architecture.html"
+  },
+  "mainPath": [
+    "new",
+    "talking",
+    "won"
+  ],
+  "states": [
+    {
+      "id": "new",
+      "type": "start",
+      "label": "New",
+      "sublabel": "waits for an answer"
+    },
+    {
+      "id": "talking",
+      "type": "active",
+      "label": "Talking",
+      "sublabel": "staff have answered"
+    },
+    {
+      "id": "won",
+      "type": "success",
+      "label": "Won",
+      "sublabel": "an order is paid"
+    },
+    {
+      "id": "lost",
+      "type": "failure",
+      "label": "Lost",
+      "sublabel": "with a reason"
+    },
+    {
+      "id": "support",
+      "type": "external",
+      "label": "Support",
+      "sublabel": "now a ticket"
+    },
+    {
+      "id": "spam",
+      "type": "neutral",
+      "label": "Spam",
+      "sublabel": "deleted after 30 days"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "new-talking",
+      "from": "new",
+      "to": "talking",
+      "label": "first answer"
+    },
+    {
+      "id": "talking-won",
+      "from": "talking",
+      "to": "won",
+      "label": "order paid",
+      "variant": "emphasis"
+    },
+    {
+      "id": "new-won",
+      "from": "new",
+      "to": "won",
+      "label": "order paid",
+      "variant": "emphasis"
+    },
+    {
+      "id": "new-spam",
+      "from": "new",
+      "to": "spam",
+      "label": "spam"
+    },
+    {
+      "id": "spam-new",
+      "from": "spam",
+      "to": "new",
+      "label": "by mistake",
+      "variant": "dashed"
+    },
+    {
+      "id": "new-lost",
+      "from": "new",
+      "to": "lost",
+      "label": "give a reason"
+    },
+    {
+      "id": "talking-lost",
+      "from": "talking",
+      "to": "lost",
+      "label": "give a reason"
+    },
+    {
+      "id": "lost-talking",
+      "from": "lost",
+      "to": "talking",
+      "label": "writes within 30 days",
+      "variant": "dashed"
+    },
+    {
+      "id": "lost-won",
+      "from": "lost",
+      "to": "won",
+      "label": "order paid",
+      "variant": "emphasis"
+    },
+    {
+      "id": "new-support",
+      "from": "new",
+      "to": "support",
+      "label": "has a problem"
+    },
+    {
+      "id": "talking-support",
+      "from": "talking",
+      "to": "support",
+      "label": "has a problem"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Won happens by itself",
+      "items": [
+        "A paid order counts when it came through the lead's plan link, or used the email address the person wrote from on the website. Staff can also connect one by hand."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Writing again",
+      "items": [
+        "A message joins the open lead. After a finished lead it starts a new one, except within 30 days of a lost lead."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Refunds",
+      "items": [
+        "A full refund does not change the lead. The report subtracts it from sales."
+      ]
+    }
+  ]
+}
