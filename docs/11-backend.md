@@ -52,7 +52,7 @@ The Airalo tests talk to a pretend Airalo over HTTP (`src/tests/fake-airalo.ts`)
 
 | Part | Runs |
 |---|---|
-| Backend | Unit tests, the build, all backend tests, and a check that `openapi.json` is up to date |
+| Backend | Unit tests, the build, all backend tests, and a check that `openapi.json` and `packages/shop/src/api.ts` are up to date |
 | Website journeys, Staff journeys | `check:flows` for `site` and `portals` |
 | Website pages, Staff pages | `check:pages` for `web` and for `ops cms` |
 
@@ -146,7 +146,7 @@ Each check starts its own API and worker with its own `simrayu_check_*` database
 - **Their addresses** must match `OPS_ORIGIN` and `CMS_ORIGIN` in the API's settings. `API_URL` tells each portal where the API is.
 - **Buttons follow the role,** but the API decides. After each change, everything on the screen is read again.
 - **Shared code** is in `packages/kit/src/portal`: sign-in, reading and saving (`client.ts`), tables, confirm boxes.
-- **Long text** has one format, read by `packages/kit/src/text.ts`: an empty line starts a paragraph, `## ` starts a heading.
+- **Long text** has one format, read by `packages/shop/src/text.ts`: an empty line starts a paragraph, `## ` starts a heading.
 
 ```bash
 npm run check:flows -- portals          # add a word from a name to run only those: -- portals refund
@@ -154,6 +154,27 @@ npm run check:pages -- ops cms
 ```
 
 The journeys are in `scripts/portal-flows.mjs`. They sign in as different roles in their own database, so your local staff accounts are not touched.
+
+## The phone app
+
+`apps/mobile` uses the same routes as the website. How the app works is in [document 13](13-mobile-architecture.md). A request with `x-client: app` is treated differently in three ways:
+
+- **Signing in returns a token** instead of a cookie. The app sends it as `Authorization: Bearer`. `POST /auth/refresh` swaps it, and the old one works for a few more minutes. An unknown token is answered with 401 `signed_out` on every route.
+- **A guest order also returns a second key.** It shows progress for 90 days, but no codes.
+- **Guest orders join the account at sign-in too,** on the website as well.
+
+| Route | Gives |
+|---|---|
+| `GET /orders?page=&size=` | My orders with payment and delivery status. A short page is the last one |
+| `GET /esims?page=&size=` | My eSIMs with the last known data left. Never the codes, so it does not count as delivery |
+| `DELETE /auth/me` | Deletes the account. Needs the password |
+| `GET /packages?featured=true` | Plans staff marked as featured |
+| `GET /content/banner` | App banners, with a picture and a link |
+| `GET /app-config` | Oldest supported app versions, and notices |
+
+- **Deleting an account** removes the person and keeps the books: order number, plan, dates and amounts stay. It is refused with `order_open` while money or an eSIM is still on its way. Staff see "Deleted customer".
+- **Limits** count signed-in people by account, and visitors by address. An address gets four times as many, because mobile networks share them.
+- **Answers are described** in `src/answers.ts`. `npm run docs -w @simrayu/api` writes both `openapi.json` and the types that the website and the app use. The tests also compare real answers with these descriptions.
 
 ## Friend codes and customer groups
 

@@ -8,6 +8,8 @@ interface Store {
   currency: Currency; setCurrency: (c: Currency) => void; money: (p: Price) => string;
   /** False until the browser's own settings and the session are known. */
   ready: boolean; customer: Customer | null; signIn: (s: Session) => void; update: (c: Customer) => void; signOut: () => Promise<void>;
+  /** The account no longer exists, so there is nothing to sign out of. */
+  forget: () => void;
 }
 const Ctx = createContext<Store | null>(null);
 const CURRENCY = 'simrayu-currency', TOKENS = 'simrayu-orders';
@@ -17,17 +19,19 @@ const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } ca
 export function StoreProvider({ apiUrl, places, children }: { apiUrl: string; places: Place[]; children: ReactNode }) {
   setApi(apiUrl);
   const [currency, set] = useState<Currency>('NPR'), [customer, setCustomer] = useState<Customer | null>(null), [ready, setReady] = useState(false);
-  const signIn = useCallback((s: Session) => { setCsrf(s.csrfToken); setCustomer(s.customer); }, []);
+  const signIn = useCallback((s: Session) => { setCsrf(s.csrfToken); setCustomer(s.customer); if (s.customer?.currency) { set(s.customer.currency); write(CURRENCY, s.customer.currency); } }, []);
   useEffect(() => {
     if (read(CURRENCY) === 'USD') set('USD');
     getSession().then(signIn, () => {}).finally(() => setReady(true));
   }, [signIn]);
   const value = useMemo<Store>(() => ({
     places, first: firstStop(places), testInbox: /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(apiUrl) ? `${apiUrl}/v1/mock/inbox` : null,
-    currency, setCurrency: (c) => { set(c); write(CURRENCY, c); }, money: (p) => formatMoney(p[currency], currency),
+    // The choice also goes with the account, so the phone app shows the same.
+    currency, setCurrency: (c) => { set(c); write(CURRENCY, c); if (customer) api<{ customer: Customer }>('/auth/me', { method: 'PATCH', body: { currency: c } }).then((r) => setCustomer(r.customer), () => {}); }, money: (p) => formatMoney(p[currency], currency),
     ready, customer, signIn, update: setCustomer,
     // Order tokens go too, so the next person at this computer cannot open the QR codes.
     signOut: async () => { await api('/auth/logout', { method: 'POST' }); forgetTokens(); signIn({ customer: null, csrfToken: null }); },
+    forget: () => { forgetTokens(); signIn({ customer: null, csrfToken: null }); },
   }), [places, apiUrl, currency, ready, customer, signIn]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

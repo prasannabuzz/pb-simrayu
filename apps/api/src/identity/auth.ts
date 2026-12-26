@@ -25,7 +25,12 @@ export const StaffBeforeMfa = () => SetMetadata(ACCESS, { kind: 'staff', beforeM
 export const CurrentStaff = createParamDecorator((_: unknown, c: ExecutionContext) => c.switchToHttp().getRequest<Req>().staff);
 export const CurrentCustomer = createParamDecorator((_: unknown, c: ExecutionContext) => c.switchToHttp().getRequest<Req>().customer);
 
-const HOURS = 3_600_000;
+/** The app says who it is. Browsers always send an Origin on a change, so a page can never ask for a token this way. */
+export const fromApp = (req: Request) => req.headers['x-client'] === 'app' && !req.headers.origin;
+/** The app's token, when it sent one. */
+export const bearer = (req: Request) => /^Bearer (\S+)$/i.exec(req.headers.authorization ?? '')?.[1];
+
+const HOURS = 3_600_000, GRACE = 5 * 60_000;
 const TTL = { customer: 30 * 24 * HOURS, staff: 10 * HOURS };
 type Who = keyof typeof TTL;
 
@@ -44,6 +49,17 @@ export class Sessions {
     else await this.db.customerSession.create({ data: { tokenHash, customerId: userId, expiresAt } });
     res.cookie(this.name(who), token, { httpOnly: true, sameSite: 'lax', secure: !this.config.local, path: '/', maxAge: TTL[who] });
     return this.csrf(token);
+  }
+  /** For the app: the same kind of session, but the token goes in the answer, and no cookie is set. */
+  async startForApp(customerId: string): Promise<{ token: string; expiresAt: Date }> {
+    const token = randomToken(), expiresAt = new Date(Date.now() + TTL.customer);
+    await this.db.customerSession.create({ data: { tokenHash: sha256(token), customerId, expiresAt } });
+    return { token, expiresAt };
+  }
+  /** Swaps the app's token. The old one works for five more minutes, so an answer that got lost signs nobody out. */
+  async refresh(c: SignedInCustomer) {
+    await this.db.customerSession.updateMany({ where: { id: c.sessionId, replacedAt: null }, data: { replacedAt: new Date(), expiresAt: new Date(Date.now() + GRACE) } });
+    return this.startForApp(c.id);
   }
   clear(res: Response, who: Who) { res.clearCookie(this.name(who), { httpOnly: true, sameSite: 'lax', secure: !this.config.local, path: '/' }); }
   token(req: Request, who: Who): string | undefined { const t = req.cookies?.[this.name(who)]; return typeof t === 'string' ? t : undefined; }
@@ -71,7 +87,13 @@ export class AuthGuard implements CanActivate {
     if (!access) throw new AppError(403, 'forbidden', 'This address has no access rule');
 
     const who: Who = access.kind === 'staff' || access.kind === 'staff-sign-in' ? 'staff' : 'customer';
-    const token = access.kind === 'staff-sign-in' ? undefined : this.sessions.token(req, who);
+    // The app sends its token itself. Staff sign in only with cookies.
+    const own = who === 'customer' ? bearer(req) : undefined, token = own || access.kind === 'staff-sign-in' ? undefined : this.sessions.token(req, who);
+    if (own) {
+      req.customer = await this.sessions.customer(own);
+      // Said at once, even on open routes. Otherwise an order could quietly become a guest's.
+      if (!req.customer) throw new AppError(401, 'signed_out', 'Sign in to continue');
+    }
     if (token) {
       if (who === 'staff') req.staff = await this.sessions.staff(token);
       else req.customer = await this.sessions.customer(token);
@@ -87,7 +109,7 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 
-  /** Stops another website from using a visitor's session. */
+  /** Stops another website from using a visitor's session. The app's token needs no second one, because nothing sends it by itself. */
   private checkForgery(req: Req, who: Who, token?: string) {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return;
     const { web, ops, cms } = this.config.origins, origin = req.headers.origin;

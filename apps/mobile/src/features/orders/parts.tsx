@@ -1,4 +1,4 @@
-import { formatMoney, stageLabel, type Order } from '@simrayu/shop';
+import { formatMoney, stageLabel, type OrderLine } from '@simrayu/shop';
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import type { ReactNode } from 'react';
@@ -9,14 +9,14 @@ import { T } from '@/components/text';
 import { usePlace } from '@/features/shop/queries';
 import { day } from '@/lib/dates';
 import { color, corner, shared, space } from '@/theme';
-import { deliveryText, paymentText } from './queries';
+import { deliveryText, isTest, paymentText } from './queries';
 
 export const openOrder = (number: string) => router.push({ pathname: '/orders/[number]', params: { number } });
-export function OrderRow({ o }: { o: Order }) {
+export function OrderRow({ o }: { o: OrderLine }) {
   const st = stageLabel[o.stage], place = usePlace(o.package.destination.slug), d = place ?? { code: o.package.destination.iso2 ?? undefined }, amount = formatMoney(o.totalMinor, o.currency), title = o.kind === 'topup' ? `${o.package.title}, added` : o.package.title;
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${amount}. ${st.label}. Payment: ${paymentText(o)}. Delivery: ${deliveryText(o)}. Order ${o.number}, ${day(o.createdAt)}`} onPress={() => openOrder(o.number)} style={({ pressed }) => [shared.soft, s.row, pressed && { opacity: 0.75 }]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${isTest(o) ? 'Test order. ' : ''}${title}, ${amount}. ${st.label}. Payment: ${paymentText(o)}. Delivery: ${deliveryText(o)}. Order ${o.number}, ${day(o.createdAt)}`} onPress={() => openOrder(o.number)} style={({ pressed }) => [shared.soft, s.row, pressed && { opacity: 0.75 }]}>
     <View style={[shared.row, { gap: space.m }]}><PlaceMark d={d} size={36} /><View style={shared.fill}><T as="label" style={{ fontSize: 17 }}>{title}</T><T as="small">{o.number}, {day(o.createdAt)}</T></View><ChevronRight size={20} color={color.quiet} /></View>
-    <View style={[shared.row, { justifyContent: 'space-between', gap: space.s, flexWrap: 'wrap' }]}><Badge tone={st.tone}>{st.label}</Badge><T as="label" style={shared.figures}>{amount}</T></View>
+    <View style={[shared.row, { justifyContent: 'space-between', gap: space.s, flexWrap: 'wrap' }]}><View style={[shared.row, { gap: space.s, flexWrap: 'wrap' }]}><Badge tone={st.tone}>{st.label}</Badge>{isTest(o) && <Badge tone="neutral">Test</Badge>}</View><T as="label" style={shared.figures}>{amount}</T></View>
     <View style={s.two}><T as="small" style={shared.fill}>Payment: {paymentText(o)}</T><T as="small" style={shared.fill}>Delivery: {deliveryText(o)}</T></View>
   </Pressable>;
 }

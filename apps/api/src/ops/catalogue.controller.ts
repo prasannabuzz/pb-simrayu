@@ -208,7 +208,7 @@ export class OpsCatalogueController {
 
   // ── Settings ──
   @Staff('finance.view') @Get('settings') async allSettings() { return Object.fromEntries(await Promise.all((Object.keys(SETTINGS) as SettingKey[]).map(async (k) => [k, await this.settings.get(k)]))); }
-  @ApiOperation({ summary: 'Change one group: pricing, fx, suppliers, payment_methods or bank_account' })
+  @ApiOperation({ summary: 'Change one group: pricing, fx, suppliers, payment_methods, bank_account or app' })
   @Staff('finance.edit') @Put('settings/:key')
   async setSetting(@Param('key') key: string, @CurrentStaff() by: StaffMember, @ZBody(settingBody) b: z.infer<typeof settingBody>) {
     // Friend codes have their own page, because changing the discount also changes the codes.

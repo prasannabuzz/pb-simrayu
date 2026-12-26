@@ -29,6 +29,28 @@
     ]
    }
   },
+  "/v1/app-config": {
+   "get": {
+    "operationId": "AppConfigController_read",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppConfig"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Asked when the app starts: the oldest version that still works, and notices to show. Staff change both in Operations, Settings",
+    "tags": [
+     "App"
+    ]
+   }
+  },
   "/v1/destinations": {
    "get": {
     "operationId": "CatalogueController_destinations",
@@ -58,7 +80,17 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ApiPlace"
+         }
+        }
+       }
+      }
      }
     },
     "summary": "Destinations with something on sale. Prices are in paisa and cents",
@@ -82,9 +114,51 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiPlacePage"
+        }
+       }
+      }
      }
     },
+    "tags": [
+     "Catalogue"
+    ]
+   }
+  },
+  "/v1/packages": {
+   "get": {
+    "operationId": "CatalogueController_packages",
+    "parameters": [
+     {
+      "name": "featured",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "description": "true: only the plans staff picked",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ApiPlan"
+         }
+        }
+       }
+      }
+     }
+    },
+    "summary": "Plans on sale, cheapest first, at most 100. Ask for the featured ones for a front page",
     "tags": [
      "Catalogue"
     ]
@@ -105,7 +179,14 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiPlan"
+        }
+       }
+      }
      }
     },
     "tags": [
@@ -129,7 +210,17 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Device"
+         }
+        }
+       }
+      }
      }
     },
     "summary": "Phones we know about. A phone that is not listed is unknown, not unsupported",
@@ -184,7 +275,14 @@
     },
     "responses": {
      "202": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignUp"
+        }
+       }
+      }
      }
     },
     "summary": "Create an account. The answer is the same whether or not the address is already registered",
@@ -196,7 +294,17 @@
   "/v1/auth/verify-email": {
    "post": {
     "operationId": "CustomersController_verifyEmail",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "x-client",
+      "in": "header",
+      "description": "`app`: answer with a token instead of setting a cookie. Browsers cannot use this",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -229,7 +337,14 @@
     },
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignedIn"
+        }
+       }
+      }
      }
     },
     "summary": "Enter the emailed code to finish creating the account, and sign in",
@@ -241,7 +356,17 @@
   "/v1/auth/login": {
    "post": {
     "operationId": "CustomersController_login",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "x-client",
+      "in": "header",
+      "description": "`app`: answer with a token instead of setting a cookie. Browsers cannot use this",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -269,9 +394,44 @@
     },
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignedIn"
+        }
+       }
+      }
      }
     },
+    "summary": "Sign in. Orders placed as a guest with this address join the account",
+    "tags": [
+     "Customer account"
+    ]
+   }
+  },
+  "/v1/auth/refresh": {
+   "post": {
+    "operationId": "CustomersController_refresh",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refreshed"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "For the app, once a day: swap the token for a new one that lasts 30 days. The old one works for five more minutes",
     "tags": [
      "Customer account"
     ]
@@ -312,7 +472,14 @@
     "parameters": [],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Session"
+        }
+       }
+      }
      }
     },
     "summary": "Who is signed in, and the CSRF token to send as x-csrf-token with every change",
@@ -348,6 +515,14 @@
          },
          "marketing": {
           "type": "boolean"
+         },
+         "currency": {
+          "description": "What prices are shown in",
+          "type": "string",
+          "enum": [
+           "NPR",
+           "USD"
+          ]
          }
         }
        }
@@ -356,9 +531,49 @@
     },
     "responses": {
      "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Saved"
+        }
+       }
+      }
+     }
+    },
+    "tags": [
+     "Customer account"
+    ]
+   },
+   "delete": {
+    "operationId": "CustomersController_remove",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
       "description": ""
      }
     },
+    "summary": "Delete the account. Orders stay in our records without the name, addresses or phone number. Refused while an order is still moving",
     "tags": [
      "Customer account"
     ]
@@ -370,7 +585,14 @@
     "parameters": [],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Session"
+        }
+       }
+      }
      }
     },
     "summary": "The same as /auth/me, but it answers visitors too, with nulls. For the website’s header",
@@ -438,7 +660,14 @@
     },
     "responses": {
      "202": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Next"
+        }
+       }
+      }
      }
     },
     "summary": "Email a link to choose a new password. The answer never says whether the account exists",
@@ -582,7 +811,14 @@
     },
     "responses": {
      "201": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Quote"
+        }
+       }
+      }
      }
     },
     "summary": "Hold a price for 15 minutes",
@@ -600,6 +836,15 @@
       "in": "header",
       "description": "A new UUID for each checkout. Sending it again returns the same order",
       "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-client",
+      "in": "header",
+      "description": "`app` for the phone app",
+      "required": false,
       "schema": {
        "type": "string"
       }
@@ -653,24 +898,114 @@
     },
     "responses": {
      "201": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Placed"
+        }
+       }
+      }
      }
     },
-    "summary": "Place an order. Returns a token that lets this browser follow it and see the QR code for a day",
+    "summary": "Place an order. Returns a token that lets this browser follow it and see the QR code for a day. The app also gets one that shows progress for 90 days",
     "tags": [
      "Orders"
     ]
    },
    "get": {
     "operationId": "OrdersController_mine",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 100,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/OrderLine"
+         }
+        }
+       }
+      }
      }
     },
+    "summary": "My orders, newest first. A page with fewer than `size` is the last one",
     "tags": [
      "Orders"
+    ]
+   }
+  },
+  "/v1/esims": {
+   "get": {
+    "operationId": "OrdersController_myEsims",
+    "parameters": [
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "size",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 100,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/EsimLine"
+         }
+        }
+       }
+      }
+     }
+    },
+    "summary": "My eSIMs, newest first, with the last figure we have for the data left. Never the codes, so asking for this does not count as delivery",
+    "tags": [
+     "Orders",
+     "eSIMs"
     ]
    }
   },
@@ -705,7 +1040,14 @@
     },
     "responses": {
      "202": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Next"
+        }
+       }
+      }
      }
     },
     "summary": "Email a link to an order. The answer never says whether the order exists",
@@ -738,7 +1080,14 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Order"
+        }
+       }
+      }
      }
     },
     "tags": [
@@ -770,7 +1119,14 @@
     ],
     "responses": {
      "202": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Next"
+        }
+       }
+      }
      }
     },
     "summary": "Email a 6-digit code, for someone who opened the order from its emailed link",
@@ -822,7 +1178,14 @@
     },
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderKey"
+        }
+       }
+      }
      }
     },
     "summary": "Swap the code for a token that can see the QR code for 30 minutes",
@@ -851,7 +1214,17 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Method"
+         }
+        }
+       }
+      }
      }
     },
     "tags": [
@@ -904,7 +1277,14 @@
     },
     "responses": {
      "201": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Started"
+        }
+       }
+      }
      }
     },
     "tags": [
@@ -957,7 +1337,14 @@
     },
     "responses": {
      "202": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Next"
+        }
+       }
+      }
      }
     },
     "summary": "Send the bank’s transaction number. A person then checks the bank statement",
@@ -1005,7 +1392,14 @@
     },
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Returned"
+        }
+       }
+      }
      }
     },
     "summary": "The customer came back from the payment page. This makes the server ask the gateway. It proves nothing by itself",
@@ -1059,7 +1453,14 @@
     },
     "responses": {
      "202": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Next"
+        }
+       }
+      }
      }
     },
     "summary": "Ask for a refund. Staff decide",
@@ -1092,9 +1493,20 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Esim"
+         }
+        }
+       }
+      }
      }
     },
+    "summary": "The QR codes and install links. Asking for them counts as delivery, so ask only when the customer opens them",
     "tags": [
      "Orders",
      "eSIMs"
@@ -1133,7 +1545,14 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Usage"
+        }
+       }
+      }
      }
     },
     "tags": [
@@ -1174,7 +1593,17 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ApiPlan"
+         }
+        }
+       }
+      }
      }
     },
     "summary": "Plans that can be added to this eSIM",
@@ -1258,7 +1687,14 @@
     },
     "responses": {
      "201": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Quote"
+        }
+       }
+      }
      }
     },
     "summary": "Hold a price for a top-up. Then place an order with the quote as usual",
@@ -1283,7 +1719,17 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Listed"
+         }
+        }
+       }
+      }
      }
     },
     "tags": [
@@ -1314,7 +1760,14 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Words"
+        }
+       }
+      }
      }
     },
     "tags": [
@@ -4145,7 +4598,7 @@
       "description": ""
      }
     },
-    "summary": "Change one group: pricing, fx, suppliers, payment_methods or bank_account",
+    "summary": "Change one group: pricing, fx, suppliers, payment_methods, bank_account or app",
     "tags": [
      "Operations: catalogue and pricing"
     ]
@@ -4657,7 +5110,14 @@
     "parameters": [],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Friends"
+        }
+       }
+      }
      }
     },
     "summary": "My code for friends, how many used it, and the discounts I earned",
@@ -4670,7 +5130,14 @@
     "parameters": [],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Friends"
+        }
+       }
+      }
      }
     },
     "summary": "Get a code to share. Asking again returns the same one",
@@ -4694,7 +5161,14 @@
     ],
     "responses": {
      "200": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FriendCode"
+        }
+       }
+      }
      }
     },
     "summary": "Does this friend’s code work, and how much does it take off? Never says whose it is",
@@ -4975,7 +5449,14 @@
     },
     "responses": {
      "202": {
-      "description": ""
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ticket"
+        }
+       }
+      }
      }
     },
     "summary": "Send a message to support. The answer never says whether an order or a ticket exists",
@@ -5064,6 +5545,18 @@
           "default": "",
           "type": "string",
           "maxLength": 400
+         },
+         "picture": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https:\\/\\/[^\\s\"'<>]+)?$"
+         },
+         "link": {
+          "default": "",
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(\\/[a-z0-9/-]*)?$"
          },
          "note": {
           "default": "",
@@ -5173,6 +5666,18 @@
           "default": "",
           "type": "string",
           "maxLength": 400
+         },
+         "picture": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https:\\/\\/[^\\s\"'<>]+)?$"
+         },
+         "link": {
+          "default": "",
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(\\/[a-z0-9/-]*)?$"
          },
          "note": {
           "default": "",
@@ -5861,13 +6366,1706 @@
  },
  "info": {
   "title": "SIMrayu API",
-  "description": "Amounts are whole numbers of paisa or cents. Browsers sign in with cookies and send x-csrf-token with every change.",
-  "version": "0.4.0",
+  "description": "Amounts are whole numbers of paisa or cents. Browsers sign in with cookies and send x-csrf-token with every change. The app sends `x-client: app`, gets a token when it signs in, and sends it as `Authorization: Bearer`. Every error looks like `{ error: { code, message, fields, requestId } }`: `code` never changes, and `message` can be shown as it is.",
+  "version": "0.5.0",
   "contact": {}
  },
  "tags": [],
  "servers": [],
  "components": {
-  "schemas": {}
+  "securitySchemes": {
+   "bearer": {
+    "scheme": "bearer",
+    "bearerFormat": "JWT",
+    "type": "http"
+   }
+  },
+  "schemas": {
+   "Currency": {
+    "type": "string",
+    "enum": [
+     "NPR",
+     "USD"
+    ]
+   },
+   "Environment": {
+    "type": "string",
+    "enum": [
+     "mock",
+     "sandbox",
+     "production"
+    ]
+   },
+   "PaymentStatus": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "processing",
+     "paid",
+     "failed",
+     "cancelled",
+     "expired",
+     "review",
+     "refund_pending",
+     "partially_refunded",
+     "refunded"
+    ]
+   },
+   "DeliveryStatus": {
+    "type": "string",
+    "enum": [
+     "not_ready",
+     "available",
+     "sent",
+     "send_failed",
+     "delivered"
+    ]
+   },
+   "Price": {
+    "type": "object",
+    "properties": {
+     "NPR": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "USD": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     }
+    },
+    "required": [
+     "NPR",
+     "USD"
+    ]
+   },
+   "ApiCountry": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "iso2": {
+      "nullable": true,
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "name",
+     "iso2"
+    ]
+   },
+   "Snapshot": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "sim",
+       "topup"
+      ]
+     },
+     "destination": {
+      "type": "object",
+      "properties": {
+       "slug": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "country",
+         "region",
+         "global"
+        ]
+       },
+       "iso2": {
+        "nullable": true,
+        "type": "string"
+       }
+      },
+      "required": [
+       "slug",
+       "name",
+       "kind",
+       "iso2"
+      ]
+     },
+     "dataMb": {
+      "nullable": true,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "unlimited": {
+      "type": "boolean"
+     },
+     "days": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "voiceMinutes": {
+      "nullable": true,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "sms": {
+      "nullable": true,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "network": {
+      "nullable": true,
+      "type": "string"
+     },
+     "has5g": {
+      "nullable": true,
+      "type": "boolean"
+     },
+     "hotspot": {
+      "nullable": true,
+      "type": "boolean"
+     },
+     "rechargeable": {
+      "nullable": true,
+      "type": "boolean"
+     },
+     "activation": {
+      "nullable": true,
+      "type": "string"
+     },
+     "fairUse": {
+      "nullable": true,
+      "type": "string"
+     },
+     "featured": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "slug",
+     "title",
+     "kind",
+     "destination",
+     "dataMb",
+     "unlimited",
+     "days",
+     "voiceMinutes",
+     "sms",
+     "network",
+     "has5g",
+     "hotspot",
+     "rechargeable",
+     "activation",
+     "fairUse",
+     "featured"
+    ],
+    "description": "A plan as it was when it was priced or bought"
+   },
+   "ApiPlan": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "sim",
+       "topup"
+      ]
+     },
+     "destination": {
+      "type": "object",
+      "properties": {
+       "slug": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "country",
+         "region",
+         "global"
+        ]
+       },
+       "iso2": {
+        "nullable": true,
+        "type": "string"
+       }
+      },
+      "required": [
+       "slug",
+       "name",
+       "kind",
+       "iso2"
+      ]
+     },
+     "dataMb": {
+      "nullable": true,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "unlimited": {
+      "type": "boolean"
+     },
+     "days": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "voiceMinutes": {
+      "nullable": true,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "sms": {
+      "nullable": true,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "network": {
+      "nullable": true,
+      "type": "string"
+     },
+     "has5g": {
+      "nullable": true,
+      "type": "boolean"
+     },
+     "hotspot": {
+      "nullable": true,
+      "type": "boolean"
+     },
+     "rechargeable": {
+      "nullable": true,
+      "type": "boolean"
+     },
+     "activation": {
+      "nullable": true,
+      "type": "string"
+     },
+     "fairUse": {
+      "nullable": true,
+      "type": "string"
+     },
+     "featured": {
+      "type": "boolean"
+     },
+     "price": {
+      "$ref": "#/components/schemas/Price"
+     }
+    },
+    "required": [
+     "id",
+     "slug",
+     "title",
+     "kind",
+     "destination",
+     "dataMb",
+     "unlimited",
+     "days",
+     "voiceMinutes",
+     "sms",
+     "network",
+     "has5g",
+     "hotspot",
+     "rechargeable",
+     "activation",
+     "fairUse",
+     "featured",
+     "price"
+    ]
+   },
+   "ApiPlace": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "country",
+       "region",
+       "global"
+      ]
+     },
+     "iso2": {
+      "nullable": true,
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "covers": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ApiCountry"
+      }
+     },
+     "popular": {
+      "nullable": true,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "fromPrice": {
+      "nullable": true,
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/Price"
+       }
+      ]
+     }
+    },
+    "required": [
+     "slug",
+     "name",
+     "kind",
+     "iso2",
+     "note",
+     "tags",
+     "covers",
+     "popular",
+     "fromPrice"
+    ]
+   },
+   "ApiPlacePage": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "country",
+       "region",
+       "global"
+      ]
+     },
+     "iso2": {
+      "nullable": true,
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "covers": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ApiCountry"
+      }
+     },
+     "seoTitle": {
+      "nullable": true,
+      "type": "string"
+     },
+     "seoText": {
+      "nullable": true,
+      "type": "string"
+     },
+     "alsoCoveredBy": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "slug": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "country",
+          "region",
+          "global"
+         ]
+        }
+       },
+       "required": [
+        "slug",
+        "name",
+        "kind"
+       ]
+      }
+     },
+     "packages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ApiPlan"
+      }
+     }
+    },
+    "required": [
+     "slug",
+     "name",
+     "kind",
+     "iso2",
+     "note",
+     "tags",
+     "covers",
+     "seoTitle",
+     "seoText",
+     "alsoCoveredBy",
+     "packages"
+    ]
+   },
+   "Device": {
+    "type": "object",
+    "properties": {
+     "brand": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "support": {
+      "type": "string",
+      "enum": [
+       "yes",
+       "no",
+       "check"
+      ]
+     },
+     "note": {
+      "nullable": true,
+      "type": "string"
+     }
+    },
+    "required": [
+     "brand",
+     "model",
+     "support",
+     "note"
+    ]
+   },
+   "Customer": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "phone": {
+      "nullable": true,
+      "type": "string"
+     },
+     "marketing": {
+      "type": "boolean"
+     },
+     "currency": {
+      "nullable": true,
+      "description": "What prices are shown in. Null until they choose",
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/Currency"
+       }
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "email",
+     "phone",
+     "marketing",
+     "currency"
+    ]
+   },
+   "SignedIn": {
+    "type": "object",
+    "properties": {
+     "customer": {
+      "$ref": "#/components/schemas/Customer"
+     },
+     "csrfToken": {
+      "nullable": true,
+      "description": "Null for the app, which does not need one",
+      "type": "string"
+     },
+     "token": {
+      "description": "Only for the app, which asks with `x-client: app`. Send it as `Authorization: Bearer`",
+      "type": "string"
+     }
+    },
+    "required": [
+     "customer",
+     "csrfToken"
+    ]
+   },
+   "Session": {
+    "type": "object",
+    "properties": {
+     "customer": {
+      "nullable": true,
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/Customer"
+       }
+      ]
+     },
+     "csrfToken": {
+      "nullable": true,
+      "type": "string"
+     }
+    },
+    "required": [
+     "customer",
+     "csrfToken"
+    ]
+   },
+   "Saved": {
+    "type": "object",
+    "properties": {
+     "customer": {
+      "$ref": "#/components/schemas/Customer"
+     }
+    },
+    "required": [
+     "customer"
+    ]
+   },
+   "Refreshed": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string"
+     },
+     "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "token",
+     "expiresAt"
+    ]
+   },
+   "Next": {
+    "type": "object",
+    "properties": {
+     "next": {
+      "type": "string",
+      "enum": [
+       "check_email",
+       "wait_for_check",
+       "wait_for_decision"
+      ]
+     }
+    },
+    "required": [
+     "next"
+    ]
+   },
+   "SignUp": {
+    "type": "object",
+    "properties": {
+     "next": {
+      "type": "string",
+      "enum": [
+       "check_email"
+      ]
+     },
+     "signUpId": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "next",
+     "signUpId"
+    ]
+   },
+   "Friends": {
+    "type": "object",
+    "properties": {
+     "on": {
+      "type": "boolean"
+     },
+     "friendPercent": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "rewardPercent": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "holdDays": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "maxPerYear": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "code": {
+      "nullable": true,
+      "type": "string"
+     },
+     "friends": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "rewards": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "percent": {
+         "type": "number"
+        },
+        "endsAt": {
+         "type": "string",
+         "format": "date-time"
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "ready",
+          "used",
+          "ended"
+         ]
+        }
+       },
+       "required": [
+        "code",
+        "percent",
+        "endsAt",
+        "state"
+       ]
+      }
+     }
+    },
+    "required": [
+     "on",
+     "friendPercent",
+     "rewardPercent",
+     "holdDays",
+     "maxPerYear",
+     "code",
+     "friends",
+     "rewards"
+    ]
+   },
+   "FriendCode": {
+    "type": "object",
+    "properties": {
+     "works": {
+      "type": "boolean"
+     },
+     "percent": {
+      "nullable": true,
+      "type": "number"
+     }
+    },
+    "required": [
+     "works",
+     "percent"
+    ]
+   },
+   "Quote": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "package": {
+      "$ref": "#/components/schemas/Snapshot"
+     },
+     "quantity": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "subtotalMinor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "discountMinor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "taxIncludedMinor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "totalMinor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "coupon": {
+      "nullable": true,
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "percent": {
+        "type": "number"
+       },
+       "reduced": {
+        "type": "boolean",
+        "description": "The discount was smaller than usual, because the price has a lowest value"
+       }
+      },
+      "required": [
+       "code",
+       "percent",
+       "reduced"
+      ]
+     },
+     "display": {
+      "type": "object",
+      "properties": {
+       "currency": {
+        "$ref": "#/components/schemas/Currency"
+       },
+       "totalMinor": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "Paisa or cents"
+       }
+      },
+      "required": [
+       "currency",
+       "totalMinor"
+      ]
+     },
+     "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "package",
+     "quantity",
+     "currency",
+     "subtotalMinor",
+     "discountMinor",
+     "taxIncludedMinor",
+     "totalMinor",
+     "coupon",
+     "display",
+     "expiresAt"
+    ]
+   },
+   "Placed": {
+    "type": "object",
+    "properties": {
+     "number": {
+      "type": "string"
+     },
+     "accessToken": {
+      "type": "string",
+      "description": "Opens everything for a day"
+     },
+     "followToken": {
+      "description": "Only for the app. Shows progress for 90 days, and never the QR code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number",
+     "accessToken"
+    ]
+   },
+   "Stage": {
+    "type": "string",
+    "enum": [
+     "awaiting_payment",
+     "checking_payment",
+     "payment_not_completed",
+     "expired",
+     "refund_in_progress",
+     "refunded",
+     "cannot_deliver",
+     "preparing",
+     "ready"
+    ]
+   },
+   "OrderLine": {
+    "type": "object",
+    "properties": {
+     "number": {
+      "type": "string"
+     },
+     "environment": {
+      "$ref": "#/components/schemas/Environment"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "stage": {
+      "$ref": "#/components/schemas/Stage"
+     },
+     "payment": {
+      "$ref": "#/components/schemas/PaymentStatus"
+     },
+     "delivery": {
+      "$ref": "#/components/schemas/DeliveryStatus"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "sim",
+       "topup"
+      ]
+     },
+     "package": {
+      "$ref": "#/components/schemas/Snapshot"
+     },
+     "quantity": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "totalMinor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "esims": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    },
+    "required": [
+     "number",
+     "environment",
+     "createdAt",
+     "stage",
+     "payment",
+     "delivery",
+     "kind",
+     "package",
+     "quantity",
+     "totalMinor",
+     "currency",
+     "esims"
+    ]
+   },
+   "Order": {
+    "type": "object",
+    "properties": {
+     "number": {
+      "type": "string"
+     },
+     "environment": {
+      "$ref": "#/components/schemas/Environment"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "access": {
+      "type": "string",
+      "enum": [
+       "link",
+       "full"
+      ],
+      "description": "`link`: progress only. `full`: also the name and the eSIMs"
+     },
+     "stage": {
+      "$ref": "#/components/schemas/Stage"
+     },
+     "payment": {
+      "$ref": "#/components/schemas/PaymentStatus"
+     },
+     "fulfilment": {
+      "type": "string",
+      "enum": [
+       "not_started",
+       "queued",
+       "submitted",
+       "unknown",
+       "fulfilled",
+       "failed",
+       "cancelled"
+      ]
+     },
+     "delivery": {
+      "$ref": "#/components/schemas/DeliveryStatus"
+     },
+     "email": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     },
+     "esims": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "sim",
+       "topup"
+      ]
+     },
+     "topUpFor": {
+      "nullable": true,
+      "type": "object",
+      "properties": {
+       "order": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "order"
+      ]
+     },
+     "package": {
+      "$ref": "#/components/schemas/Snapshot"
+     },
+     "quantity": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "subtotalMinor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "discountMinor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "taxIncludedMinor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "totalMinor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Paisa or cents"
+     },
+     "display": {
+      "type": "object",
+      "properties": {
+       "currency": {
+        "$ref": "#/components/schemas/Currency"
+       },
+       "totalMinor": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "Paisa or cents"
+       }
+      },
+      "required": [
+       "currency",
+       "totalMinor"
+      ]
+     },
+     "priceHeldUntil": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "payments": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "reference": {
+         "type": "string"
+        },
+        "method": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "open",
+          "submitted",
+          "paid",
+          "failed",
+          "cancelled",
+          "expired",
+          "review",
+          "duplicate"
+         ]
+        },
+        "amountMinor": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991,
+         "description": "Paisa or cents"
+        },
+        "currency": {
+         "$ref": "#/components/schemas/Currency"
+        },
+        "createdAt": {
+         "type": "string",
+         "format": "date-time"
+        }
+       },
+       "required": [
+        "reference",
+        "method",
+        "status",
+        "amountMinor",
+        "currency",
+        "createdAt"
+       ]
+      }
+     },
+     "refunds": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "status": {
+         "type": "string",
+         "enum": [
+          "requested",
+          "rejected",
+          "processing",
+          "manual",
+          "completed"
+         ]
+        },
+        "amountMinor": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991,
+         "description": "Paisa or cents"
+        },
+        "currency": {
+         "$ref": "#/components/schemas/Currency"
+        },
+        "createdAt": {
+         "type": "string",
+         "format": "date-time"
+        },
+        "completedAt": {
+         "nullable": true,
+         "type": "string",
+         "format": "date-time"
+        }
+       },
+       "required": [
+        "status",
+        "amountMinor",
+        "currency",
+        "createdAt",
+        "completedAt"
+       ]
+      }
+     }
+    },
+    "required": [
+     "number",
+     "environment",
+     "createdAt",
+     "access",
+     "stage",
+     "payment",
+     "fulfilment",
+     "delivery",
+     "email",
+     "kind",
+     "topUpFor",
+     "package",
+     "quantity",
+     "currency",
+     "subtotalMinor",
+     "discountMinor",
+     "taxIncludedMinor",
+     "totalMinor",
+     "display",
+     "priceHeldUntil",
+     "payments",
+     "refunds"
+    ]
+   },
+   "OrderKey": {
+    "type": "object",
+    "properties": {
+     "accessToken": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "accessToken"
+    ]
+   },
+   "Method": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "environment": {
+      "type": "string"
+     },
+     "automatic": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "code",
+     "name",
+     "environment",
+     "automatic"
+    ]
+   },
+   "BankAccount": {
+    "type": "object",
+    "properties": {
+     "bank": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "number": {
+      "type": "string"
+     },
+     "branch": {
+      "type": "string"
+     },
+     "hours": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "bank",
+     "name",
+     "number",
+     "branch",
+     "hours"
+    ]
+   },
+   "Started": {
+    "type": "object",
+    "properties": {
+     "reference": {
+      "type": "string"
+     },
+     "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "action": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "redirect"
+          ]
+         },
+         "url": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "kind",
+         "url"
+        ]
+       },
+       {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "form"
+          ]
+         },
+         "url": {
+          "type": "string"
+         },
+         "fields": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "kind",
+         "url",
+         "fields"
+        ]
+       },
+       {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "bank_transfer"
+          ]
+         },
+         "account": {
+          "$ref": "#/components/schemas/BankAccount"
+         },
+         "reference": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "kind",
+         "account",
+         "reference"
+        ]
+       }
+      ]
+     }
+    },
+    "required": [
+     "reference",
+     "expiresAt",
+     "action"
+    ]
+   },
+   "Returned": {
+    "type": "object",
+    "properties": {
+     "order": {
+      "type": "string"
+     },
+     "payment": {
+      "$ref": "#/components/schemas/PaymentStatus"
+     },
+     "attempt": {
+      "type": "string",
+      "enum": [
+       "open",
+       "submitted",
+       "paid",
+       "failed",
+       "cancelled",
+       "expired",
+       "review",
+       "duplicate"
+      ]
+     }
+    },
+    "required": [
+     "order",
+     "payment",
+     "attempt"
+    ]
+   },
+   "Usage": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "not_active",
+       "active",
+       "finished",
+       "expired",
+       "unavailable"
+      ]
+     },
+     "unlimited": {
+      "type": "boolean"
+     },
+     "totalMb": {
+      "nullable": true,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "remainingMb": {
+      "nullable": true,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "expiresAt": {
+      "nullable": true,
+      "type": "string",
+      "format": "date-time"
+     },
+     "checkedAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "status",
+     "unlimited",
+     "totalMb",
+     "remainingMb",
+     "expiresAt",
+     "checkedAt"
+    ]
+   },
+   "EsimLine": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "nullable": true,
+      "description": "Null while it is being prepared",
+      "type": "string",
+      "format": "uuid"
+     },
+     "order": {
+      "type": "string"
+     },
+     "environment": {
+      "$ref": "#/components/schemas/Environment"
+     },
+     "package": {
+      "$ref": "#/components/schemas/Snapshot"
+     },
+     "orderedAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "stage": {
+      "$ref": "#/components/schemas/Stage"
+     },
+     "usage": {
+      "nullable": true,
+      "description": "The last figure we have. Nothing new is asked",
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/Usage"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "order",
+     "environment",
+     "package",
+     "orderedAt",
+     "stage",
+     "usage"
+    ]
+   },
+   "Esim": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "iccid": {
+      "type": "string"
+     },
+     "installation": {
+      "nullable": true,
+      "type": "object",
+      "properties": {
+       "activationCode": {
+        "nullable": true,
+        "type": "string"
+       },
+       "smdpAddress": {
+        "nullable": true,
+        "type": "string"
+       },
+       "confirmationCode": {
+        "nullable": true,
+        "type": "string"
+       },
+       "iosUrl": {
+        "nullable": true,
+        "type": "string"
+       },
+       "androidUrl": {
+        "nullable": true,
+        "type": "string"
+       }
+      },
+      "required": [
+       "activationCode",
+       "smdpAddress",
+       "confirmationCode",
+       "iosUrl",
+       "androidUrl"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "iccid",
+     "installation"
+    ]
+   },
+   "Listed": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "seoTitle": {
+      "type": "string"
+     },
+     "seoText": {
+      "type": "string"
+     },
+     "picture": {
+      "type": "string"
+     },
+     "link": {
+      "type": "string"
+     },
+     "publishedAt": {
+      "nullable": true,
+      "type": "string",
+      "format": "date-time"
+     },
+     "body": {
+      "description": "Only in the list of questions",
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "title",
+     "summary",
+     "seoTitle",
+     "seoText",
+     "picture",
+     "link",
+     "publishedAt"
+    ]
+   },
+   "Words": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "seoTitle": {
+      "type": "string"
+     },
+     "seoText": {
+      "type": "string"
+     },
+     "picture": {
+      "type": "string"
+     },
+     "link": {
+      "type": "string"
+     },
+     "publishedAt": {
+      "nullable": true,
+      "type": "string",
+      "format": "date-time"
+     },
+     "body": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "title",
+     "summary",
+     "seoTitle",
+     "seoText",
+     "picture",
+     "link",
+     "publishedAt",
+     "body"
+    ]
+   },
+   "Ticket": {
+    "type": "object",
+    "properties": {
+     "number": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "number"
+    ]
+   },
+   "AppConfig": {
+    "type": "object",
+    "properties": {
+     "oldest": {
+      "type": "object",
+      "properties": {
+       "ios": {
+        "type": "string"
+       },
+       "android": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "ios",
+       "android"
+      ],
+      "description": "Older versions must be updated before they can be used"
+     },
+     "notices": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "body": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "title",
+        "body"
+       ]
+      }
+     }
+    },
+    "required": [
+     "oldest",
+     "notices"
+    ]
+   }
+  }
  }
 }

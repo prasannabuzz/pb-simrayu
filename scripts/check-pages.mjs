@@ -11,14 +11,14 @@ const site = ['/', '/destinations', '/destinations?type=region', '/destinations?
 const extra = ['/compare?place=india', '/sign-in?new=1'], forms = ['/sign-in?reset=1', '/reset-password', '/reset-password?expired=1'];
 const ops = ['/', '/orders', '/orders/SR-26412', '/orders/SR-26411', '/orders/SR-26406', '/fulfilment', '/transfers', '/refunds', '/suppliers', '/catalogue', '/pricing', '/customers', '/payments', '/promotions', '/support', '/reports', '/staff', '/audit'];
 const opsNow = ['/', '/orders', '/fulfilment', '/transfers', '/refunds', '/support', '/catalogue', '/pricing', '/promotions', '/friend-codes', '/groups', '/suppliers', '/customers', '/payments', '/reconcile', '/reports', '/settings', '/staff', '/audit'];
-const cmsNow = ['/', '/homepage', '/faqs', '/destinations', '/destinations?open=japan', '/schedule', '/seo', '/content/new?type=blog', '/content/new?type=faq'];
+const cmsNow = ['/', '/homepage', '/faqs', '/destinations', '/destinations?open=japan', '/schedule', '/seo', '/content/new?type=blog', '/content/new?type=faq', '/content/new?type=banner'];
 const cms = ['/', '/content/how-much-data', '/content/refunds', '/homepage', '/destinations', '/faqs', '/testimonials', '/media', '/seo', '/schedule', '/revisions'];
 const routes = {
   index: ['/'],
   'concept-a': site,
   ...Object.fromEntries([...'bcdefghi'].map((c) => [`concept-${c}`, [...site, ...extra]])),
   'concept-j': [...site, ...extra, ...forms],
-  web: [...site, ...extra, ...forms, '/account/invite', '/friend/NOTREAL', '/stop-emails', '/stop-emails#t=x'].filter((r) => !/SR-DEMO|expired/.test(r)), // Real orders are added below.
+  web: [...site, ...extra, ...forms, '/account/invite', '/account/delete', '/friend/NOTREAL', '/stop-emails', '/stop-emails#t=x'].filter((r) => !/SR-DEMO|expired/.test(r)), // Real orders are added below.
   ops: opsNow, cms: cmsNow, 'preview-ops': ops, 'preview-cms': cms,
 };
 mkdirSync(new URL('../.checks', import.meta.url), { recursive: true });
@@ -36,7 +36,7 @@ if (api && (!only.length || only.includes('web'))) {
   const c = await sharer(api, true), fq = await api.send('/quotes', { body: { ...q, coupon: c.code } }), fo = await api.send('/orders', { key: crypto.randomUUID(), body: { quoteId: fq.id, name: 'Friend', email: 'friend@example.com', phone: '9800000000', phoneSupportsEsim: true, acceptsTerms: true } });
   const { reference } = await api.send(`/orders/${fo.number}/payments`, { token: fo.accessToken, body: { method: 'mock' } }); await api.send(`/mock/pay/${reference}`, { body: { outcome: 'complete' } }); await api.send('/payments/returned', { body: { method: 'mock', query: { reference } } });
   await api.until('the thank-you', async () => { await api.hurry(); return (await api.send(`/mock/mail?to=${c.email}`)).some((m) => /off your next/.test(m.subject)); });
-  jobs.push(...['/account', '/account/invite', `/friend/${c.code}`].flatMap((r) => [375, 1440].map((w) => ({ app: 'web', r, w, cookie: c.cookie, name: `signed_in${r.startsWith('/friend') ? '_friend' : r.replaceAll('/', '_')}` }))));
+  jobs.push(...['/account', '/account/invite', '/account/delete', `/friend/${c.code}`].flatMap((r) => [375, 1440].map((w) => ({ app: 'web', r, w, cookie: c.cookie, name: `signed_in${r.startsWith('/friend') ? '_friend' : r.replaceAll('/', '_')}` }))));
   keys = { [o.number]: o.token, [open.number]: open.accessToken };
   for (const r of [`/orders/${o.number}`, `/orders/${o.number}/top-up`, `/checkout/${top.slug}?topup=${o.number}`, `/orders/${open.number}`, `/pay/${open.number}`]) jobs.push(...[375, 1440].map((w) => ({ app: 'web', r, w })));
 }
