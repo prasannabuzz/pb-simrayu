@@ -88,15 +88,26 @@ Messages come from the website's contact form. If the order number doesn't belon
 
 ## Testimonials
 
-Under **Testimonials** (CMS), add what a customer wrote about us. Only real customers count.
+Under **Testimonials** (CMS), you see what customers agreed to share. Only real customers count.
+
+**From the feedback form:** a comment appears here by itself when the customer ticked the box. Check that it holds no phone number or other private detail, then press **Publish**.
+
+**From an email or a message,** add it yourself:
 
 1. Ask the customer in writing if we may show their words, a name and where they travelled. Keep their answer.
 2. Enter the order number, **their exact words**, the name they agreed to and where their answer is kept.
 3. A content manager checks it and presses **Publish**.
 
+- **Never offer a reward for a good review.**
 - The homepage section appears when three are published, and shows the newest six.
 - **If a customer changes their mind,** press **Take down**, then **Remove**. The words are deleted for good.
 - If the page says the homepage section is switched off, tick "What travellers say" on the homepage and publish it.
+
+## Feedback
+
+**Feedback** (CMS) lists every rating customers sent after a trip, with the average. **It is private** unless the "Testimonial" column says otherwise, so don't quote it elsewhere.
+
+Customers reach the form from an email when their plan has ended, or from their order page once they have used the eSIM. Switch the email on or off in Operations, under **Settings**, **Feedback emails**. **Ask the lawyer before switching it on.**
 
 ## The phone app
 

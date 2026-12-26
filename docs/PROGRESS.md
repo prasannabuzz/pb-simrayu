@@ -141,6 +141,9 @@ Started before Phase 5. Details in documents [11](11-backend.md) and [12](12-sta
 - [x] Customer groups, and a yes or no to offers by email
 - [x] Staff guide
 - [x] Testimonials: CMS page, approval and homepage section, hidden until three are published
+- [x] Feedback form after a trip, with a box to share the comment, an email that asks once, and a list in the CMS
+- [ ] The lawyer checks the words beside the box, and who may get the feedback email. Then staff switch the email on
+- [ ] A link to the feedback form in the phone app
 - [ ] Friend-code discounts and limits decided by the business
 - [ ] **Trial day: staff work without developers** (checklist in document 12)
 - [ ] Approval from the business

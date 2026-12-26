@@ -141,7 +141,7 @@ test('deleting an account removes the person and keeps the amounts', async () =>
   const { id } = await kit.db.customer.findUniqueOrThrow({ where: { email } }), before = await kit.db.customerOrder.findUniqueOrThrow({ where: { number } });
   const friend = await kit.db.coupon.create({ data: { code: 'LEAVING1', percent: 10, startsAt: new Date(0), endsAt: new Date(Date.now() + DAY), kind: 'referral', ownerId: id } });
   const cms = await kit.staff('Content Manager'), said = { orderNumber: number, text: 'The number is private joke, but it worked.', name: 'Leaving Traveller', permission: `Email from ${email}`, agreed: true };
-  await cms.ok(cms.post('/cms/testimonials', said));
+  await ok(phone('POST', `/orders/${number}/feedback`, { rating: 4, text: said.text, share: true, name: said.name }, { token }));
   await ok(phone('DELETE', '/auth/me', { password: PASSWORD }, { token }));
   await kit.drain();
   assert.equal((await cms.post('/cms/testimonials', said)).body.error.code, 'customer_gone');

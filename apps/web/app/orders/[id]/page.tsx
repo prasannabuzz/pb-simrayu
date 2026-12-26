@@ -9,7 +9,7 @@ import { DataLeft } from '@/components/data-left';
 import { InstallSteps } from '@/components/install';
 import { Button, ButtonLink, Card, Empty, Input, Notice, Rows, Textarea, cx } from '@/components/kit';
 import { Scene } from '@/components/scene';
-import { api, ApiError, BANK, messageOf, methodName, orderTitle, type Order } from '@/lib/api';
+import { api, ApiError, BANK, messageOf, methodName, orderTitle, type FeedbackForm, type Order } from '@/lib/api';
 import { useEsims, useOrder, type Line } from '@/lib/order';
 import { formatMoney, gb, toPlan } from '@/lib/plans';
 import { keepToken, tokenFor, usePlace } from '@/lib/store';
@@ -59,6 +59,13 @@ function RefundForm({ o, reload }: { o: Order; reload: () => Promise<unknown> })
 }
 const askRefund = (o: Order, reason: string) => api(`/orders/${o.number}/refund-request`, { body: { reason }, token: tokenFor(o.number) });
 
+/** Shown once the eSIM has been used, until they answer. */
+function AskFeedback({ number }: { number: string }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { api<FeedbackForm>(`/orders/${number}/feedback`, { token: tokenFor(number) }).then((f) => setOpen(f.state === 'open'), () => {}); }, [number]);
+  return open && <Card as="section" className="sm:p-7!"><h2 className="text-2xl">How is it going?</h2><p className="mt-2 text-muted">Tell us how the eSIM worked for you.</p><ButtonLink href={`/feedback/${number}`} variant="secondary" size="sm" className="mt-4">Give feedback</ButtonLink></Card>;
+}
+
 export default function OrderPage() {
   const { id } = useParams<{ id: string }>();
   const { ready, order: o, missing, error, slow, reload } = useOrder(id), { lines, error: esimError, retry } = useEsims(o), place = usePlace(o?.package.destination.slug ?? '');
@@ -100,6 +107,7 @@ export default function OrderPage() {
         <aside className="space-y-6">
           {done && !topUp && full && <Card as="section" className="sm:p-7!"><h2 className="text-2xl">{usage?.unlimited ? 'Unlimited data' : left !== null ? `${left} GB left` : 'Data left'}</h2>{left !== null && total ? <><p className="mt-1 mb-4 text-muted">of {total} GB. Usage can take a while to update.</p><DataLeft left={left} total={total} /></> : !usage?.unlimited && <p className="mt-1 text-muted">{lines?.[0]?.noUsage || (usage && left === null) ? 'We can’t see the data left right now. Your phone’s settings show it too.' : 'Checking'}</p>}{p.topUp && <ButtonLink href={`/orders/${o.number}/top-up`} variant="secondary" className="mt-5">Add data</ButtonLink>}<Rows className="mt-5" items={[['Days start', activation(p)], ['Network', p.network]]} /></Card>}
           <Card as="section" className="sm:p-7!"><h2 className="text-2xl">Order {o.number}</h2><Rows className="mt-2" items={[['Placed', new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })], ['Amount charged', paid ? amount : person ? 'Being checked' : 'Nothing yet'], ...(o.discountMinor ? [['Discount', formatMoney(o.discountMinor, o.currency)] as [string, string]] : []), ...(o.display.currency !== o.currency ? [['Shown as', formatMoney(o.display.totalMinor, o.display.currency)] as [string, string]] : []), ...(returned ? [['Refunded', formatMoney(returned, o.currency)] as [string, string]] : [])]} /></Card>
+          {done && !topUp && used && <AskFeedback number={o.number} />}
           <Card as="section" className="sm:p-7!"><h2 className="text-2xl">Need a hand?</h2><p className="mt-2 text-muted">Tell us your order number and we’ll look it up.</p><div className="mt-4 flex flex-wrap gap-2"><ButtonLink href={`/contact?order=${o.number}`} variant="secondary" size="sm">Contact us</ButtonLink>{done && full && !topUp && !asked && !refused && !returned && !used && lines && <RefundForm o={o} reload={reload} />}</div>
             {done && asked && <Notice tone="warn" className="mt-4" title="Refund requested">Please don’t install or use the eSIM while we check.</Notice>}{refused && <Notice className="mt-4" title="We couldn’t approve your refund request">Contact us if you think that’s wrong.</Notice>}
             {done && !topUp && used && <p className="mt-3 text-sm text-muted">This plan has been used, so it can’t be refunded. <Link href="/policies/refunds" className="underline">Refund policy</Link></p>}</Card>

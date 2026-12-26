@@ -533,6 +533,7 @@ model CustomerOrder {
   redemption       CouponRedemption?
   tickets          SupportTicket[]
   testimonial      Testimonial?
+  feedback         Feedback?
 
   @@index([email])
   @@index([customerId])
@@ -859,6 +860,19 @@ model Testimonial {
 }
 
 // ───────────── Support ─────────────
+
+/// What a customer said after a trip. Only staff see it. Words they agreed to share are also in Testimonial.
+model Feedback {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  orderId   String        @unique @db.Uuid
+  order     CustomerOrder @relation(fields: [orderId], references: [id])
+  rating    Int // 1 to 5
+  text      String // empty when they only chose stars, or when a shared comment was removed
+  createdAt DateTime      @default(now()) @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("feedback")
+}
 
 enum TicketStatus {
   open // waiting for us

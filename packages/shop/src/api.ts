@@ -37,5 +37,6 @@ export type Esim = { id: string; iccid: string; installation: { activationCode: 
 export type Listed = { slug: string; title: string; summary: string; seoTitle: string; seoText: string; picture: string; link: string; publishedAt: string | null; body?: string };
 export type Words = { slug: string; title: string; summary: string; seoTitle: string; seoText: string; picture: string; link: string; publishedAt: string | null; body: string };
 export type Testimonial = { id: string; text: string; name: string; place: string };
+export type FeedbackForm = { state: 'open' | 'sent' | 'closed'; place: string; agreement: string };
 export type Ticket = { number: string };
 export type AppConfig = { oldest: { ios: string; android: string }; notices: { id: string; title: string; body: string }[] };

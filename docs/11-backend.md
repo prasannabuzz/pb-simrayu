@@ -186,6 +186,7 @@ The journeys are in `scripts/portal-flows.mjs`. They sign in as different roles 
 | `DELETE /auth/me` | Deletes the account. Needs the password |
 | `GET /packages?featured=true` | Plans staff marked as featured |
 | `GET /testimonials` | The newest six approved testimonials, or an empty list until there are three. The website uses it; the app does not yet |
+| `GET /orders/:number/feedback`, `POST` | Whether the order can be rated, and the rating itself. The website uses it; the app does not yet |
 | `GET /content/banner` | App banners, with a picture and a link |
 | `GET /app-config` | Oldest supported app versions, and notices |
 
@@ -212,6 +213,17 @@ The code is in `src/cms/testimonials.controller.ts`.
 - **The words can't be edited.** To fix a typing mistake, remove it and add it again.
 - **The website shows none until three are published,** then the newest six.
 - **Removing one deletes the words and the name.** The audit log keeps only the order number. Deleting an account removes that customer's testimonials too.
+
+## Feedback after a trip
+
+The code is in `src/feedback`. The page is `/feedback/<order number>` on the website.
+
+- **Private unless the customer ticks the box.** The box is never ticked beforehand. A shared comment waits as a testimonial until staff publish it.
+- **The words beside the box come from the API** (`AGREEMENT`), and are saved with the comment as proof. A lawyer should check them before launch and before any change.
+- **The email goes once, after the plan has ended.** A job looks first when the plan's days have passed since delivery, then every 3 days for up to 180 days. It sends nothing for an eSIM that was never used, or if the same address was asked in the last 90 days.
+- **The email is off by default** (setting `feedback`). The sample data switches it on.
+- Its link opens the order at the "link" level for 90 days, so it never shows the QR code.
+- Deleting an account deletes the feedback.
 
 ## Rules to keep
 
