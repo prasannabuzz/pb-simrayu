@@ -9,7 +9,7 @@ import { DataLeft } from '@/components/data-left';
 import { InstallSteps } from '@/components/install';
 import { Button, ButtonLink, Card, Empty, Input, Notice, Rows, Textarea, cx } from '@/components/kit';
 import { Scene } from '@/components/scene';
-import { api, ApiError, BANK, messageOf, methodName, type Order } from '@/lib/api';
+import { api, ApiError, BANK, messageOf, methodName, orderTitle, type Order } from '@/lib/api';
 import { useEsims, useOrder, type Line } from '@/lib/order';
 import { formatMoney, gb, toPlan } from '@/lib/plans';
 import { keepToken, tokenFor, usePlace } from '@/lib/store';
@@ -71,7 +71,7 @@ export default function OrderPage() {
   const asked = o.refunds.find((r) => ['requested', 'processing', 'manual'].includes(r.status)), refused = !asked && o.refunds[0]?.status === 'rejected', returned = o.refunds.filter((r) => r.status === 'completed').reduce((t, r) => t + r.amountMinor, 0);
   const bank = last?.method === BANK, person = o.payment === 'review' || (bank && last.status === 'submitted'), usage = lines?.[0]?.usage, used = !!usage && usage.status !== 'not_active' && usage.remainingMb !== usage.totalMb;
   const total = usage?.totalMb != null ? gb(usage.totalMb) : null, left = usage?.remainingMb != null ? gb(usage.remainingMb) : null;
-  const head = { awaiting_payment: 'This order is waiting for payment', checking_payment: bank ? 'We’re checking your transfer' : person ? 'We’re checking your payment' : 'We’re confirming your payment', payment_not_completed: o.payment === 'cancelled' ? 'You cancelled the payment' : 'The payment didn’t go through', expired: 'This order has closed', refund_in_progress: 'Your refund is on its way', refunded: 'We sent your refund', cannot_deliver: 'We can’t deliver this plan', preparing: 'Getting your eSIM ready', ready: topUp ? 'Data added' : 'Your eSIM is ready' }[o.stage];
+  const head = orderTitle(o);
   const again = o.topUpFor ? `/orders/${o.topUpFor.order}/top-up` : `/plans/${p.id}`;
   const refundNow = async () => { setBusy(true); setFailed(''); try { await askRefund(o, 'The supplier could not deliver this plan'); await reload(); } catch (e) { setFailed(e instanceof ApiError && e.code === 'code_required' ? 'Open this order in the browser you ordered from, or sign in, to ask for a refund.' : messageOf(e)); } setBusy(false); };
   return (

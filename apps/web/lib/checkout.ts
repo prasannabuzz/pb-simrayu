@@ -1,14 +1,9 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, ApiError, BANK, messageOf, type Method, type Order, type Quote, type Started } from './api';
+import { api, ApiError, BANK, fields, messageOf, problem, type Field, type Method, type Order, type Quote, type Started } from './api';
 import { formatMoney } from './plans';
 import { dropFriendCode, friendCode, keepToken, tokenFor, useStore } from './store';
-
-export const fields = { name: 'Name', email: 'Email', phone: 'Phone' } as const;
-export type Field = keyof typeof fields;
-/** What is wrong with one answer, or an empty string. The API checks again. */
-export const problem = (k: Field, v: string) => k === 'name' ? (v.trim().length < 2 ? 'Enter your name' : '') : k === 'email' ? (/^\S+@\S+\.\S+$/.test(v.trim()) ? '' : 'Enter an email address like name@example.com') : v.replace(/\D/g, '').length < 7 ? 'Enter a phone number we can reach you on' : '';
 
 const isCode = (e: ApiError) => e.code === 'bad_coupon' || e.code === 'coupon_refused';
 export function useMethods() {
@@ -123,4 +118,4 @@ export function useCheckout(id: string, topUpFor?: string) {
     parent, missingParent, quote, quoteError, retryQuote: () => setRound((n) => n + 1), total: charged, priceNote,
   };
 }
-export { BANK };
+export { BANK, fields, problem, type Field };

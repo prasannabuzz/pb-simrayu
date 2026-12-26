@@ -12,6 +12,7 @@
     "dev:web": "npm run dev -w @simrayu/web",
     "dev:ops": "npm run dev -w @simrayu/ops",
     "dev:cms": "npm run dev -w @simrayu/cms",
+    "dev:mobile": "npm start -w @simrayu/mobile",
     "services": "docker compose up -d --wait",
     "setup:api": "npm run setup -w @simrayu/api",
     "dev:api": "npm run dev -w @simrayu/api",

@@ -2,13 +2,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Search } from 'lucide-react';
-import { searchPlaces, type Place, type Plan } from '@/lib/plans';
+import { searchPlaces, type Place } from '@/lib/plans';
 import { useStore } from '@/lib/store';
 import { Flag, cx } from './kit';
 
-export const activation = (p: Pick<Plan, 'activation'>) => (p.activation === 'first-use' ? 'When you first connect abroad' : p.activation === 'installation' ? 'When you install it' : 'Not confirmed');
-export const yesNo = (v: boolean | null) => (v === null ? 'Not confirmed' : v ? 'Yes' : 'No');
-export const planFacts = (p: Plan): [string, string][] => [['Network', `${p.network}, ${p.has5g ? '4G, and 5G where available' : '4G'}`], ['Days start', activation(p)], ['Calls and texts', p.voiceMin === null ? 'Data only' : `${p.voiceMin} minutes, ${p.sms ?? 0} texts`], ['Hotspot', yesNo(p.hotspot)], ['Add data later', yesNo(p.topUp)], ...(p.fairUse ? [['Fair use', p.fairUse] as [string, string]] : [])];
+export { activation, planFacts, yesNo } from '@/lib/plans';
 export const CoverageFlags = ({ d }: { d: Place }) => <ul className="grid grid-cols-2 gap-x-5 gap-y-1 sm:grid-cols-3">{d.covers!.map((c) => <li key={c.slug}><Link href={`/destinations/${c.slug}`} className="flex min-h-10 items-center gap-2.5 hover:underline"><Flag code={c.code} size={26} />{c.name}</Link></li>)}</ul>;
 /** The flag, or the number of countries for a wider plan. */
 export const PlaceMark = ({ d, size = 40 }: { d: Pick<Place, 'code' | 'covers'>; size?: number }) => d.code ? <Flag code={d.code} size={size} /> : <span aria-hidden className="grid shrink-0 place-items-center rounded-[6px] bg-pine font-display font-extrabold text-white" style={{ width: size, height: size * 0.75, fontSize: size * 0.4 }}>{d.covers?.length ?? '+'}</span>;

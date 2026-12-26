@@ -1,11 +1,12 @@
 'use client';
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { lengths, longest, planTitle, suggest, uses, type Plan, type UseId } from '@/lib/plans';
+import { lengthText, lengths, planTitle, suggest, uses, verdict, type Plan, type Trip, type UseId } from '@/lib/plans';
 import { Word, usePlaceOptions } from './dropdown';
 import { ButtonLink, Leaf, cx } from './kit';
 import { useStore } from '@/lib/store';
 
-interface Trip { slug: string; days: number; use: UseId }
+export { verdict };
+
 const Ctx = createContext<{ trip: Trip; setTrip: (t: Partial<Trip>) => void } | null>(null);
 /** Remembers the trip while the customer moves between pages. */
 export function TripProvider({ children }: { children: ReactNode }) {
@@ -15,7 +16,6 @@ export function TripProvider({ children }: { children: ReactNode }) {
 }
 export const useTrip = () => { const v = useContext(Ctx); if (!v) throw new Error('TripProvider is missing'); return v; };
 
-const lengthText = (days: number) => (days > 30 ? 'more than a month' : lengths.find((l) => l.days === days)!.label);
 const lengthOptions = lengths.map((l) => ({ value: String(l.days), label: lengthText(l.days), note: l.days > 30 ? undefined : `${l.days} days` }));
 const useOptions = uses.map((u) => ({ value: u.id, label: u.label, note: `about ${u.perDay} GB a day` }));
 export const LengthWord = ({ end }: { end?: string }) => { const { trip, setTrip } = useTrip(); return <Word end={end} label="How long" value={String(trip.days)} options={lengthOptions} onChange={(v) => setTrip({ days: Number(v) })} />; };
@@ -56,16 +56,6 @@ export function SizeBars({ slug, plans: all, value, onPick, suggested }: { slug:
   );
 }
 
-/** Says plainly how the chosen plan compares with the trip. */
-export function verdict(p: Plan, plans: Plan[], trip: Trip, needGb: number, short: 'data' | 'days' | null) {
-  const what = uses.find((u) => u.id === trip.use)!.label, span = trip.days > 30 ? 'A month' : lengthText(trip.days).replace(/^./, (c) => c.toUpperCase());
-  const est = `${span} of ${what} takes about ${needGb} GB, by our estimate.`;
-  const max = longest(plans);
-  if (p.days < Math.min(trip.days, max)) return `This plan ends after ${p.days} days, before your trip does.`;
-  if (trip.days > max) return `${est} Plans last up to ${max} days, so you’d need another one after that.`;
-  if (p.dataGb !== null && p.dataGb < needGb) return short === 'data' ? `${est} No plan this long is that big, so save video for Wi-Fi.` : `${est} This plan is smaller than that.`;
-  return p.dataGb === null ? `${est} This plan has no data limit, but speed can drop after heavy use.` : `${est} This plan covers it.`;
-}
 /** Needs at least one plan. */
 export function useSuggestion(slug: string, plans: Plan[]) {
   const { trip } = useTrip();

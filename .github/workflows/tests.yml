@@ -43,6 +43,20 @@ jobs:
           npm run docs -w @simrayu/api
           git diff --exit-code -- apps/api/openapi.json || { echo "::error::Run: npm run docs -w @simrayu/api, and commit apps/api/openapi.json"; exit 1; }
 
+  mobile: # On its own, so the app never slows the website's checks.
+    name: Mobile app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { EXPO_NO_TELEMETRY: 1 }
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: npm run typecheck -w @simrayu/mobile
+      - run: npm test -w @simrayu/mobile
+      - name: The app bundles for iPhone and Android
+        run: npm run bundle -w @simrayu/mobile
+
   browser:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
