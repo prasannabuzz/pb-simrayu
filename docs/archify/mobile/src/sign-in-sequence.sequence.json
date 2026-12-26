@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Signing in on the phone",
+    "locale": "en",
+    "output": "docs/archify/mobile/sign-in-sequence.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "security": {
+          "label": "secure storage"
+        },
+        "dashed": {
+          "label": "background"
+        }
+      }
+    },
+    "parentHref": "app-architecture.html"
+  },
+  "participants": [
+    {
+      "id": "customer",
+      "type": "external",
+      "label": "Customer",
+      "sublabel": "on the phone"
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "App",
+      "sublabel": "Expo"
+    },
+    {
+      "id": "store",
+      "type": "security",
+      "label": "Secure storage",
+      "sublabel": "this device only"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "NestJS"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Database",
+      "sublabel": "PostgreSQL"
+    }
+  ],
+  "segments": [
+    {
+      "from": 149,
+      "to": 315,
+      "label": "Sign in"
+    },
+    {
+      "from": 353,
+      "to": 553,
+      "label": "Every day"
+    },
+    {
+      "from": 591,
+      "to": 689,
+      "label": "Session ended"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1-customer-app",
+      "from": "customer",
+      "to": "app",
+      "y": 165,
+      "label": "email and password",
+      "variant": "default"
+    },
+    {
+      "id": "m2-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 199,
+      "label": "sign in, ask for a token",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m3-api-db",
+      "from": "api",
+      "to": "db",
+      "y": 233,
+      "label": "save only its hash",
+      "variant": "default"
+    },
+    {
+      "id": "m4-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 267,
+      "label": "customer and token",
+      "variant": "return"
+    },
+    {
+      "id": "m5-app-store",
+      "from": "app",
+      "to": "store",
+      "y": 301,
+      "label": "keep the token",
+      "variant": "security"
+    },
+    {
+      "id": "m6-customer-app",
+      "from": "customer",
+      "to": "app",
+      "y": 369,
+      "label": "face or fingerprint",
+      "variant": "default"
+    },
+    {
+      "id": "m7-store-app",
+      "from": "store",
+      "to": "app",
+      "y": 403,
+      "label": "unlock the token",
+      "variant": "security"
+    },
+    {
+      "id": "m8-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 437,
+      "label": "request with Bearer token",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m9-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 471,
+      "label": "answer",
+      "variant": "return"
+    },
+    {
+      "id": "m10-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 505,
+      "label": "renew once a day",
+      "variant": "dashed"
+    },
+    {
+      "id": "m11-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 539,
+      "label": "new token",
+      "variant": "return"
+    },
+    {
+      "id": "m12-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 607,
+      "label": "401 signed out",
+      "variant": "return"
+    },
+    {
+      "id": "m13-app-store",
+      "from": "app",
+      "to": "store",
+      "y": 641,
+      "label": "delete the keys",
+      "variant": "security"
+    },
+    {
+      "id": "m14-app-customer",
+      "from": "app",
+      "to": "customer",
+      "y": 675,
+      "label": "ask to sign in",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Same sessions as the website",
+      "items": [
+        "Bearer tokens and renewal are proposed additions to the API (M3)."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Face or fingerprint",
+      "items": [
+        "It only unlocks a session already on this phone. It is not another way to sign in."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "When a session ends",
+      "items": [
+        "Saved private data is deleted too. After signing in, the customer returns to the same screen."
+      ]
+    }
+  ]
+}

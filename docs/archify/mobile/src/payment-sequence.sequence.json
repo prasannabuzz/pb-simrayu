@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Paying in the app",
+    "locale": "en",
+    "output": "docs/archify/mobile/payment-sequence.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "security": {
+          "label": "payment check"
+        },
+        "dashed": {
+          "label": "background work"
+        }
+      }
+    },
+    "parentHref": "app-architecture.html"
+  },
+  "participants": [
+    {
+      "id": "customer",
+      "type": "external",
+      "label": "Customer",
+      "sublabel": "on the phone"
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "App",
+      "sublabel": "Expo"
+    },
+    {
+      "id": "sheet",
+      "type": "frontend",
+      "label": "Browser sheet",
+      "sublabel": "system browser"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "NestJS"
+    },
+    {
+      "id": "gateway",
+      "type": "security",
+      "label": "Gateway",
+      "sublabel": "payment company"
+    },
+    {
+      "id": "worker",
+      "type": "messagebus",
+      "label": "Worker",
+      "sublabel": "background jobs"
+    }
+  ],
+  "segments": [
+    {
+      "from": 149,
+      "to": 349,
+      "label": "Order"
+    },
+    {
+      "from": 387,
+      "to": 553,
+      "label": "Payment"
+    },
+    {
+      "from": 591,
+      "to": 791,
+      "label": "Check"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1-customer-app",
+      "from": "customer",
+      "to": "app",
+      "y": 165,
+      "label": "Pay",
+      "variant": "default"
+    },
+    {
+      "id": "m2-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 199,
+      "label": "order + one key per quote",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m3-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 233,
+      "label": "order number",
+      "variant": "return"
+    },
+    {
+      "id": "m4-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 267,
+      "label": "start payment, return to app",
+      "variant": "default"
+    },
+    {
+      "id": "m5-api-gateway",
+      "from": "api",
+      "to": "gateway",
+      "y": 301,
+      "label": "start payment",
+      "variant": "security"
+    },
+    {
+      "id": "m6-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 335,
+      "label": "address to open",
+      "variant": "return"
+    },
+    {
+      "id": "m7-app-sheet",
+      "from": "app",
+      "to": "sheet",
+      "y": 403,
+      "label": "open address",
+      "variant": "default"
+    },
+    {
+      "id": "m8-sheet-gateway",
+      "from": "sheet",
+      "to": "gateway",
+      "y": 437,
+      "label": "payment page",
+      "variant": "default"
+    },
+    {
+      "id": "m9-customer-gateway",
+      "from": "customer",
+      "to": "gateway",
+      "y": 471,
+      "label": "pays",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m10-gateway-sheet",
+      "from": "gateway",
+      "to": "sheet",
+      "y": 505,
+      "label": "back to simrayu.com",
+      "variant": "return"
+    },
+    {
+      "id": "m11-sheet-app",
+      "from": "sheet",
+      "to": "app",
+      "y": 539,
+      "label": "app link",
+      "variant": "return"
+    },
+    {
+      "id": "m12-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 607,
+      "label": "payment returned",
+      "variant": "default"
+    },
+    {
+      "id": "m13-api-gateway",
+      "from": "api",
+      "to": "gateway",
+      "y": 641,
+      "label": "verify payment",
+      "variant": "security"
+    },
+    {
+      "id": "m14-gateway-api",
+      "from": "gateway",
+      "to": "api",
+      "y": 675,
+      "label": "complete",
+      "variant": "return"
+    },
+    {
+      "id": "m15-worker-gateway",
+      "from": "worker",
+      "to": "gateway",
+      "y": 709,
+      "label": "checks too",
+      "variant": "dashed"
+    },
+    {
+      "id": "m16-app-api",
+      "from": "app",
+      "to": "api",
+      "y": 743,
+      "label": "read order until answered",
+      "variant": "default"
+    },
+    {
+      "id": "m17-api-app",
+      "from": "api",
+      "to": "app",
+      "y": 777,
+      "label": "paid, getting eSIM ready",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "The return link proves nothing",
+      "items": [
+        "Only our server can mark an order as paid, after checking status, amount and currency.",
+        "The worker checks too, in case the app never comes back."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Never repeated by itself",
+      "items": [
+        "Starting a payment is not tried again automatically. Orders repeat only with the same key."
+      ]
+    }
+  ]
+}

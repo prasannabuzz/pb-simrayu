@@ -4,7 +4,7 @@
   "meta": {
     "title": "Content publishing",
     "locale": "en",
-    "output": "docs/archify/publishing-states.html",
+    "output": "docs/archify/web/publishing-states.html",
     "quality_profile": "showcase",
     "parentHref": "system-architecture.html"
   },

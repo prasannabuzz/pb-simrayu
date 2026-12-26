@@ -18,6 +18,8 @@ A multi-supplier eSIM marketplace from Nepal: customer website, Operations porta
 | [10. Prototype](docs/10-prototype.md) | How to run it, what is sample data |
 | [11. Backend](docs/11-backend.md) | How to run and test it, its rules, what is missing |
 | [12. Staff guide](docs/12-staff-guide.md) | How staff use Operations and the CMS, and the trial-day checklist |
+| [13. Mobile architecture](docs/13-mobile-architecture.md) | The iPhone and Android app: how it uses the backend, what the API is missing, phases |
+| [14. Mobile design](docs/14-mobile-design.md) | The app's screens, movement between them, and design system |
 | [Progress](docs/PROGRESS.md) | Checklist |
 
-**Interactive diagrams:** [docs/archify](docs/archify/README.md). The documents also contain simpler Mermaid versions, with image copies in [docs/diagrams](docs/diagrams).
+**Interactive diagrams:** [docs/archify](docs/archify/README.md). The documents also contain simpler Mermaid versions, with image copies in [docs/diagrams](docs/diagrams). Both folders are split into `web` and `mobile`.
