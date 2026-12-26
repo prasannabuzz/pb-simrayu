@@ -4,7 +4,7 @@
   "meta": {
     "title": "Staff, content and platform schema",
     "locale": "en",
-    "output": "docs/archify/erd-platform.html",
+    "output": "docs/archify/web/erd-platform.html",
     "quality_profile": "standard"
   },
   "layout": {

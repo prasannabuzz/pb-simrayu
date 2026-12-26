@@ -1,0 +1,312 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Buying in the app",
+    "locale": "en",
+    "output": "docs/archify/mobile/buying-journey.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Screen"
+        },
+        "external": {
+          "label": "Decision"
+        },
+        "messagebus": {
+          "label": "Waiting or help"
+        },
+        "security": {
+          "label": "Problem"
+        },
+        "backend": {
+          "label": "Server work"
+        },
+        "cloud": {
+          "label": "eSIM"
+        }
+      }
+    },
+    "parentHref": "app-architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "help",
+      "label": "Help and changes",
+      "variant": "exception"
+    },
+    {
+      "id": "choose",
+      "label": "Choose and check out"
+    },
+    {
+      "id": "pay",
+      "label": "Pay"
+    },
+    {
+      "id": "get",
+      "label": "Get the eSIM"
+    }
+  ],
+  "mainPath": [
+    "trip",
+    "plan",
+    "phone",
+    "checkout",
+    "quote",
+    "sheet"
+  ],
+  "nodes": [
+    {
+      "id": "trip",
+      "lane": "choose",
+      "col": 0,
+      "type": "frontend",
+      "label": "Trip or search"
+    },
+    {
+      "id": "plan",
+      "lane": "choose",
+      "col": 1,
+      "type": "frontend",
+      "label": "Choose a plan"
+    },
+    {
+      "id": "phone",
+      "lane": "choose",
+      "col": 2,
+      "type": "external",
+      "label": "Phone supported?"
+    },
+    {
+      "id": "checkout",
+      "lane": "choose",
+      "col": 3,
+      "type": "frontend",
+      "label": "Checkout",
+      "sublabel": "guest or signed in"
+    },
+    {
+      "id": "quote",
+      "lane": "choose",
+      "col": 4,
+      "type": "external",
+      "label": "Price still held?",
+      "sublabel": "15 minutes"
+    },
+    {
+      "id": "nophone",
+      "lane": "help",
+      "col": 2,
+      "type": "security",
+      "label": "Explain why",
+      "sublabel": "use another phone"
+    },
+    {
+      "id": "unsure",
+      "lane": "help",
+      "col": 3,
+      "type": "messagebus",
+      "label": "How to check",
+      "sublabel": "dial *#06#"
+    },
+    {
+      "id": "newprice",
+      "lane": "help",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Show new price",
+      "sublabel": "before paying"
+    },
+    {
+      "id": "sheet",
+      "lane": "pay",
+      "col": 4,
+      "type": "frontend",
+      "label": "Payment sheet",
+      "sublabel": "secure browser"
+    },
+    {
+      "id": "verified",
+      "lane": "pay",
+      "col": 3,
+      "type": "external",
+      "label": "Verified by server?"
+    },
+    {
+      "id": "checking",
+      "lane": "pay",
+      "col": 2,
+      "type": "messagebus",
+      "label": "We are checking",
+      "sublabel": "do not pay again"
+    },
+    {
+      "id": "progress",
+      "lane": "get",
+      "col": 3,
+      "type": "backend",
+      "label": "Getting it ready"
+    },
+    {
+      "id": "safe",
+      "lane": "get",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Taking longer",
+      "sublabel": "payment is safe"
+    },
+    {
+      "id": "ready",
+      "lane": "get",
+      "col": 2,
+      "type": "cloud",
+      "label": "eSIM is ready"
+    },
+    {
+      "id": "guide",
+      "lane": "get",
+      "col": 1,
+      "type": "cloud",
+      "label": "Install guide"
+    }
+  ],
+  "edges": [
+    {
+      "id": "trip-plan",
+      "from": "trip",
+      "to": "plan"
+    },
+    {
+      "id": "plan-phone",
+      "from": "plan",
+      "to": "phone"
+    },
+    {
+      "id": "phone-checkout",
+      "from": "phone",
+      "to": "checkout",
+      "label": "yes"
+    },
+    {
+      "id": "phone-unsure",
+      "from": "phone",
+      "to": "unsure",
+      "label": "not sure",
+      "variant": "dashed"
+    },
+    {
+      "id": "unsure-checkout",
+      "from": "unsure",
+      "to": "checkout"
+    },
+    {
+      "id": "phone-nophone",
+      "from": "phone",
+      "to": "nophone",
+      "label": "no",
+      "variant": "security"
+    },
+    {
+      "id": "checkout-quote",
+      "from": "checkout",
+      "to": "quote"
+    },
+    {
+      "id": "quote-newprice",
+      "from": "quote",
+      "to": "newprice",
+      "label": "no",
+      "variant": "dashed"
+    },
+    {
+      "id": "newprice-checkout",
+      "from": "newprice",
+      "to": "checkout",
+      "label": "agree",
+      "variant": "dashed"
+    },
+    {
+      "id": "quote-sheet",
+      "from": "quote",
+      "to": "sheet",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sheet-verified",
+      "from": "sheet",
+      "to": "verified",
+      "label": "closed or paid"
+    },
+    {
+      "id": "verified-sheet",
+      "from": "verified",
+      "to": "sheet",
+      "label": "not paid",
+      "variant": "security"
+    },
+    {
+      "id": "verified-checking",
+      "from": "verified",
+      "to": "checking",
+      "label": "pending",
+      "variant": "dashed"
+    },
+    {
+      "id": "checking-verified",
+      "from": "checking",
+      "to": "verified",
+      "variant": "dashed"
+    },
+    {
+      "id": "verified-progress",
+      "from": "verified",
+      "to": "progress",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "progress-safe",
+      "from": "progress",
+      "to": "safe",
+      "label": "slow",
+      "variant": "dashed"
+    },
+    {
+      "id": "safe-progress",
+      "from": "safe",
+      "to": "progress",
+      "variant": "dashed"
+    },
+    {
+      "id": "progress-ready",
+      "from": "progress",
+      "to": "ready",
+      "label": "delivered",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ready-guide",
+      "from": "ready",
+      "to": "guide"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Closing the sheet",
+      "items": [
+        "It is not a cancelled payment. The app asks the server every time."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "If the app closes while paying",
+      "items": [
+        "The order number and its key are saved, so the next start continues here."
+      ]
+    }
+  ]
+}

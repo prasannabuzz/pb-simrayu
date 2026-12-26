@@ -1,0 +1,168 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "eSIM status in the app",
+    "locale": "en",
+    "output": "docs/archify/mobile/esim-states.html",
+    "quality_profile": "showcase",
+    "parentHref": "app-architecture.html"
+  },
+  "mainPath": [
+    "preparing",
+    "ready",
+    "said",
+    "active",
+    "used"
+  ],
+  "states": [
+    {
+      "id": "preparing",
+      "type": "start",
+      "label": "Getting ready",
+      "sublabel": "paid, not delivered"
+    },
+    {
+      "id": "ready",
+      "type": "waiting",
+      "label": "Ready to install",
+      "sublabel": "delivered"
+    },
+    {
+      "id": "said",
+      "type": "waiting",
+      "label": "You installed it",
+      "sublabel": "customer said so"
+    },
+    {
+      "id": "active",
+      "type": "success",
+      "label": "Active",
+      "sublabel": "supplier: active"
+    },
+    {
+      "id": "used",
+      "type": "neutral",
+      "label": "Data used up",
+      "sublabel": "supplier: finished"
+    },
+    {
+      "id": "expired",
+      "type": "neutral",
+      "label": "Expired",
+      "sublabel": "supplier: expired"
+    },
+    {
+      "id": "refunded",
+      "type": "neutral",
+      "label": "Refunded",
+      "sublabel": "or order cancelled"
+    },
+    {
+      "id": "unknown",
+      "type": "decision",
+      "label": "Not available",
+      "sublabel": "shows last figure"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "preparing-ready",
+      "from": "preparing",
+      "to": "ready",
+      "label": "delivered"
+    },
+    {
+      "id": "ready-said",
+      "from": "ready",
+      "to": "said",
+      "label": "customer says yes"
+    },
+    {
+      "id": "said-active",
+      "from": "said",
+      "to": "active",
+      "label": "first use"
+    },
+    {
+      "id": "active-used",
+      "from": "active",
+      "to": "used",
+      "label": "no data left"
+    },
+    {
+      "id": "ready-active",
+      "from": "ready",
+      "to": "active",
+      "label": "first use"
+    },
+    {
+      "id": "used-active",
+      "from": "used",
+      "to": "active",
+      "label": "top-up",
+      "variant": "dashed"
+    },
+    {
+      "id": "active-expired",
+      "from": "active",
+      "to": "expired",
+      "label": "days ended"
+    },
+    {
+      "id": "ready-expired",
+      "from": "ready",
+      "to": "expired",
+      "label": "not used in time"
+    },
+    {
+      "id": "said-expired",
+      "from": "said",
+      "to": "expired",
+      "label": "not used in time"
+    },
+    {
+      "id": "preparing-refunded",
+      "from": "preparing",
+      "to": "refunded",
+      "label": "cannot supply",
+      "variant": "security"
+    },
+    {
+      "id": "ready-refunded",
+      "from": "ready",
+      "to": "refunded",
+      "label": "refund approved"
+    },
+    {
+      "id": "active-unknown",
+      "from": "active",
+      "to": "unknown",
+      "label": "no answer",
+      "variant": "dashed"
+    },
+    {
+      "id": "unknown-active",
+      "from": "unknown",
+      "to": "active",
+      "label": "answers again",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Who decides",
+      "items": [
+        "Only the supplier can make an eSIM Active, Data used up or Expired."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "No false claims",
+      "items": [
+        "The app cannot see whether an eSIM is installed, so it says who told it."
+      ]
+    }
+  ]
+}

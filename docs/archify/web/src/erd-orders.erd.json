@@ -4,7 +4,7 @@
   "meta": {
     "title": "Orders, payments and eSIMs schema",
     "locale": "en",
-    "output": "docs/archify/erd-orders.html",
+    "output": "docs/archify/web/erd-orders.html",
     "quality_profile": "standard"
   },
   "layout": {

@@ -1,0 +1,318 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Mobile app screens",
+    "locale": "en",
+    "output": "docs/archify/mobile/screen-map.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "cloud": {
+          "label": "Tab"
+        },
+        "frontend": {
+          "label": "Screen"
+        },
+        "backend": {
+          "label": "App start"
+        },
+        "external": {
+          "label": "Decision"
+        }
+      }
+    },
+    "parentHref": "app-architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "start",
+      "label": "Start"
+    },
+    {
+      "id": "shop",
+      "label": "Shop"
+    },
+    {
+      "id": "buy",
+      "label": "Buy"
+    },
+    {
+      "id": "mine",
+      "label": "My eSIMs"
+    },
+    {
+      "id": "me",
+      "label": "Profile"
+    }
+  ],
+  "mainPath": [
+    "home",
+    "place",
+    "plan",
+    "checkout"
+  ],
+  "nodes": [
+    {
+      "id": "launch",
+      "lane": "start",
+      "col": 0,
+      "type": "backend",
+      "label": "Launch"
+    },
+    {
+      "id": "first",
+      "lane": "start",
+      "col": 1,
+      "type": "external",
+      "label": "First time?"
+    },
+    {
+      "id": "onboard",
+      "lane": "start",
+      "col": 2,
+      "type": "frontend",
+      "label": "Onboarding",
+      "sublabel": "can be skipped"
+    },
+    {
+      "id": "home",
+      "lane": "shop",
+      "col": 1,
+      "type": "cloud",
+      "label": "Home"
+    },
+    {
+      "id": "explore",
+      "lane": "shop",
+      "col": 2,
+      "type": "cloud",
+      "label": "Explore"
+    },
+    {
+      "id": "place",
+      "lane": "shop",
+      "col": 3,
+      "type": "frontend",
+      "label": "Place",
+      "sublabel": "plans and filters"
+    },
+    {
+      "id": "plan",
+      "lane": "shop",
+      "col": 4,
+      "type": "frontend",
+      "label": "Plan details",
+      "sublabel": "phone check"
+    },
+    {
+      "id": "compare",
+      "lane": "shop",
+      "col": 5,
+      "type": "frontend",
+      "label": "Compare",
+      "sublabel": "up to three"
+    },
+    {
+      "id": "orders",
+      "lane": "buy",
+      "col": 1,
+      "type": "cloud",
+      "label": "Orders"
+    },
+    {
+      "id": "progress",
+      "lane": "buy",
+      "col": 2,
+      "type": "frontend",
+      "label": "Order progress"
+    },
+    {
+      "id": "payment",
+      "lane": "buy",
+      "col": 3,
+      "type": "frontend",
+      "label": "Payment sheet"
+    },
+    {
+      "id": "checkout",
+      "lane": "buy",
+      "col": 4,
+      "type": "frontend",
+      "label": "Checkout"
+    },
+    {
+      "id": "esims",
+      "lane": "mine",
+      "col": 0,
+      "type": "cloud",
+      "label": "My eSIMs"
+    },
+    {
+      "id": "esim",
+      "lane": "mine",
+      "col": 1,
+      "type": "frontend",
+      "label": "eSIM details",
+      "sublabel": "data and days left"
+    },
+    {
+      "id": "install",
+      "lane": "mine",
+      "col": 2,
+      "type": "frontend",
+      "label": "Install guide"
+    },
+    {
+      "id": "topup",
+      "lane": "mine",
+      "col": 4,
+      "type": "frontend",
+      "label": "Top up"
+    },
+    {
+      "id": "profile",
+      "lane": "me",
+      "col": 0,
+      "type": "cloud",
+      "label": "Profile"
+    },
+    {
+      "id": "account",
+      "lane": "me",
+      "col": 1,
+      "type": "frontend",
+      "label": "Account",
+      "sublabel": "details, currency"
+    },
+    {
+      "id": "help",
+      "lane": "me",
+      "col": 2,
+      "type": "frontend",
+      "label": "Help and messages"
+    }
+  ],
+  "edges": [
+    {
+      "id": "launch-first",
+      "from": "launch",
+      "to": "first"
+    },
+    {
+      "id": "first-onboard",
+      "from": "first",
+      "to": "onboard",
+      "label": "yes"
+    },
+    {
+      "id": "first-home",
+      "from": "first",
+      "to": "home",
+      "label": "no"
+    },
+    {
+      "id": "onboard-home",
+      "from": "onboard",
+      "to": "home"
+    },
+    {
+      "id": "home-place",
+      "from": "home",
+      "to": "place"
+    },
+    {
+      "id": "explore-place",
+      "from": "explore",
+      "to": "place"
+    },
+    {
+      "id": "place-plan",
+      "from": "place",
+      "to": "plan"
+    },
+    {
+      "id": "place-compare",
+      "from": "place",
+      "to": "compare"
+    },
+    {
+      "id": "compare-plan",
+      "from": "compare",
+      "to": "plan"
+    },
+    {
+      "id": "plan-checkout",
+      "from": "plan",
+      "to": "checkout"
+    },
+    {
+      "id": "checkout-payment",
+      "from": "checkout",
+      "to": "payment"
+    },
+    {
+      "id": "payment-progress",
+      "from": "payment",
+      "to": "progress"
+    },
+    {
+      "id": "orders-progress",
+      "from": "orders",
+      "to": "progress"
+    },
+    {
+      "id": "progress-install",
+      "from": "progress",
+      "to": "install",
+      "label": "ready",
+      "variant": "emphasis"
+    },
+    {
+      "id": "esims-esim",
+      "from": "esims",
+      "to": "esim"
+    },
+    {
+      "id": "esim-install",
+      "from": "esim",
+      "to": "install"
+    },
+    {
+      "id": "esim-topup",
+      "from": "esim",
+      "to": "topup"
+    },
+    {
+      "id": "topup-checkout",
+      "from": "topup",
+      "to": "checkout"
+    },
+    {
+      "id": "profile-account",
+      "from": "profile",
+      "to": "account"
+    },
+    {
+      "id": "profile-help",
+      "from": "profile",
+      "to": "help"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Five tabs",
+      "items": [
+        "Home, Explore, My eSIMs, Orders and Profile. Each remembers where you were."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Focused screens",
+      "items": [
+        "Checkout and installing cover the tabs, so nobody leaves by accident."
+      ]
+    }
+  ]
+}

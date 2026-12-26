@@ -4,7 +4,7 @@
   "meta": {
     "title": "Marketing, finance and messages schema",
     "locale": "en",
-    "output": "docs/archify/erd-marketing-finance.html",
+    "output": "docs/archify/web/erd-marketing-finance.html",
     "quality_profile": "standard"
   },
   "layout": {

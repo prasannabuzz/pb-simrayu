@@ -1,0 +1,253 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Installing an eSIM in the app",
+    "locale": "en",
+    "output": "docs/archify/mobile/install-journey.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Step"
+        },
+        "cloud": {
+          "label": "Way to install"
+        },
+        "external": {
+          "label": "Question"
+        },
+        "messagebus": {
+          "label": "Help"
+        },
+        "security": {
+          "label": "Private codes"
+        },
+        "backend": {
+          "label": "Supplier status"
+        }
+      }
+    },
+    "parentHref": "app-architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "before",
+      "label": "Before installing"
+    },
+    {
+      "id": "ways",
+      "label": "Three ways"
+    },
+    {
+      "id": "after",
+      "label": "After installing"
+    },
+    {
+      "id": "fix",
+      "label": "Help",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "phone",
+    "wifi",
+    "when",
+    "code"
+  ],
+  "nodes": [
+    {
+      "id": "phone",
+      "lane": "before",
+      "col": 0,
+      "type": "frontend",
+      "label": "Your phone",
+      "sublabel": "supports eSIM?"
+    },
+    {
+      "id": "wifi",
+      "lane": "before",
+      "col": 1,
+      "type": "frontend",
+      "label": "Wi-Fi check",
+      "sublabel": "warns, never stops"
+    },
+    {
+      "id": "when",
+      "lane": "before",
+      "col": 2,
+      "type": "frontend",
+      "label": "When to install",
+      "sublabel": "when days start"
+    },
+    {
+      "id": "code",
+      "lane": "before",
+      "col": 3,
+      "type": "security",
+      "label": "Get the codes",
+      "sublabel": "marks as delivered"
+    },
+    {
+      "id": "direct",
+      "lane": "ways",
+      "col": 2,
+      "type": "cloud",
+      "label": "On this phone",
+      "sublabel": "install link"
+    },
+    {
+      "id": "hand",
+      "lane": "ways",
+      "col": 3,
+      "type": "cloud",
+      "label": "By hand",
+      "sublabel": "copy the code"
+    },
+    {
+      "id": "screen",
+      "lane": "ways",
+      "col": 4,
+      "type": "cloud",
+      "label": "Another screen",
+      "sublabel": "full-screen QR"
+    },
+    {
+      "id": "asked",
+      "lane": "after",
+      "col": 3,
+      "type": "external",
+      "label": "Did it install?",
+      "sublabel": "customer answers"
+    },
+    {
+      "id": "land",
+      "lane": "after",
+      "col": 2,
+      "type": "frontend",
+      "label": "When you land",
+      "sublabel": "data and roaming on"
+    },
+    {
+      "id": "active",
+      "lane": "after",
+      "col": 1,
+      "type": "backend",
+      "label": "Active",
+      "sublabel": "supplier reports use"
+    },
+    {
+      "id": "fixes",
+      "lane": "fix",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Show fixes",
+      "sublabel": "for this phone"
+    },
+    {
+      "id": "contact",
+      "lane": "fix",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Contact us",
+      "sublabel": "order filled in"
+    }
+  ],
+  "edges": [
+    {
+      "id": "phone-wifi",
+      "from": "phone",
+      "to": "wifi"
+    },
+    {
+      "id": "wifi-when",
+      "from": "wifi",
+      "to": "when"
+    },
+    {
+      "id": "when-code",
+      "from": "when",
+      "to": "code"
+    },
+    {
+      "id": "code-direct",
+      "from": "code",
+      "to": "direct",
+      "label": "first choice",
+      "variant": "emphasis"
+    },
+    {
+      "id": "code-hand",
+      "from": "code",
+      "to": "hand"
+    },
+    {
+      "id": "code-screen",
+      "from": "code",
+      "to": "screen"
+    },
+    {
+      "id": "direct-asked",
+      "from": "direct",
+      "to": "asked"
+    },
+    {
+      "id": "hand-asked",
+      "from": "hand",
+      "to": "asked"
+    },
+    {
+      "id": "screen-asked",
+      "from": "screen",
+      "to": "asked"
+    },
+    {
+      "id": "asked-land",
+      "from": "asked",
+      "to": "land",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "land-active",
+      "from": "land",
+      "to": "active"
+    },
+    {
+      "id": "asked-fixes",
+      "from": "asked",
+      "to": "fixes",
+      "label": "no",
+      "variant": "security"
+    },
+    {
+      "id": "fixes-contact",
+      "from": "fixes",
+      "to": "contact",
+      "label": "still stuck"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "The app cannot see an installed eSIM",
+      "items": [
+        "\"You installed it\" is the customer's own answer. \"Active\" comes only from the supplier."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Codes stay private",
+      "items": [
+        "They are requested only on this screen and leave memory when it closes."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Install links",
+      "items": [
+        "iPhone needs iOS 17.4 or newer. The Android link still needs checking on real phones."
+      ]
+    }
+  ]
+}

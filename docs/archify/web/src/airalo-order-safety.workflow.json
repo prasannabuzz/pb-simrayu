@@ -4,7 +4,7 @@
   "meta": {
     "title": "Ordering from Airalo without duplicates",
     "locale": "en",
-    "output": "docs/archify/airalo-order-safety.html",
+    "output": "docs/archify/web/airalo-order-safety.html",
     "quality_profile": "showcase",
     "legend": {
       "entries": {

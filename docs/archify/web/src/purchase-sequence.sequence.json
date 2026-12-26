@@ -4,7 +4,7 @@
   "meta": {
     "title": "What happens behind a purchase",
     "locale": "en",
-    "output": "docs/archify/purchase-sequence.html",
+    "output": "docs/archify/web/purchase-sequence.html",
     "quality_profile": "showcase",
     "legend": {
       "entries": {

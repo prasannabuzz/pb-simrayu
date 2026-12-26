@@ -1,0 +1,344 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Proposed database additions for the app",
+    "locale": "en",
+    "output": "docs/archify/mobile/erd-app-additions.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 110,
+    "gapY": 46
+  },
+  "entities": [
+    {
+      "id": "customer_session",
+      "label": "customer_session",
+      "tag": "account",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "replaced_at",
+          "type": "timestamptz",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "id": "customer",
+      "label": "customer",
+      "tag": "account",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "password_hash",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "enum"
+        },
+        {
+          "name": "marketing",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "currency",
+          "type": "enum",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "id": "push_device",
+      "label": "push_device",
+      "tag": "messages",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk",
+          "change": "added"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id",
+          "change": "added"
+        },
+        {
+          "name": "push_token",
+          "type": "text",
+          "key": "uk",
+          "change": "added"
+        },
+        {
+          "name": "platform",
+          "type": "enum",
+          "change": "added"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "change": "added"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamptz",
+          "change": "added"
+        }
+      ],
+      "change": "added"
+    },
+    {
+      "id": "app_message",
+      "label": "app_message",
+      "tag": "messages",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk",
+          "change": "added"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id",
+          "change": "added"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id",
+          "change": "added"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "change": "added"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "change": "added"
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "change": "added"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "change": "added"
+        },
+        {
+          "name": "read_at",
+          "type": "timestamptz",
+          "change": "added"
+        }
+      ],
+      "change": "added"
+    },
+    {
+      "id": "message_choice",
+      "label": "message_choice",
+      "tag": "messages",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "customer.id",
+          "change": "added"
+        },
+        {
+          "name": "order_updates",
+          "type": "boolean",
+          "change": "added"
+        },
+        {
+          "name": "data_left",
+          "type": "boolean",
+          "change": "added"
+        },
+        {
+          "name": "offers",
+          "type": "boolean",
+          "change": "added"
+        }
+      ],
+      "change": "added"
+    },
+    {
+      "id": "customer_order",
+      "label": "customer_order",
+      "tag": "account",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "customer-sessions",
+      "from": "customer",
+      "to": "customer_session",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "label": "signs in"
+    },
+    {
+      "id": "customer-orders",
+      "from": "customer",
+      "to": "customer_order",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true,
+      "label": "places"
+    },
+    {
+      "id": "customer-devices",
+      "from": "customer",
+      "to": "push_device",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "label": "uses"
+    },
+    {
+      "id": "customer-messages",
+      "from": "customer",
+      "to": "app_message",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "label": "receives",
+      "toSide": "top"
+    },
+    {
+      "id": "customer-choices",
+      "from": "customer",
+      "to": "message_choice",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true,
+      "label": "chooses"
+    },
+    {
+      "id": "order-messages",
+      "from": "customer_order",
+      "to": "app_message",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true,
+      "label": "about"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Proposed, not built",
+      "items": [
+        "Marked columns and tables are new. The rest exists today; customer_order shows only its keys."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "No table needed",
+      "items": [
+        "Oldest supported app version uses the existing setting table. Banner picture and link are fields of the content entry."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Kept out",
+      "items": [
+        "App messages never hold QR or activation codes."
+      ]
+    }
+  ]
+}
