@@ -9,9 +9,9 @@ The prototype was a customer website, an Operations portal and a CMS with sample
 | Website | `npm run dev:web` | http://localhost:3000 |
 | Operations | `npm run dev:ops` | http://localhost:3001 |
 | CMS | `npm run dev:cms` | http://localhost:3002 |
-| Design index, all twelve designs, and the earlier Operations and CMS | `npm run preview` | http://localhost:3003 |
+| Design index, all thirteen designs, and the earlier Operations and CMS | `npm run preview` | http://localhost:3003 |
 
-The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept L at `/concept-l`. The earlier Operations and CMS are at `/ops` and `/cms`. It also uses ports 3201 to 3214.
+The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept M at `/concept-m`. The earlier Operations and CMS are at `/ops` and `/cms`. It also uses ports 3201 to 3215.
 
 Run `npm install` once first. To check everything: `npm run build` and `npm run build:preview`, then `npm test`, `npm run check:pages` and `npm run check:flows` (the last two need Chrome).
 
@@ -67,6 +67,7 @@ Redesigned on 24 December 2026 to match the website. The earlier versions are ke
 - **Concept J has its own dropdowns** (`preview/concept-j/components/dropdown.tsx`), not the browser's. Places show a flag and lowest price. On a phone the list opens as a sheet from the bottom. The arrow keys, typing a name, Enter, Escape and Tab all work. The other concepts still use the browser's dropdowns.
 - **Concept K is Concept J in the colours and logo of brand guidelines v3.0 (Rhododendron)**, made to try another colour theme. It is not the website's theme. Layout, words and journeys are the same. All its colours are at the top of `preview/concept-k/app/globals.css`; the drawings have their own in `components/scene.tsx`. Its logo files are in `brand/logo-v3`. Green is kept for the logo, plants in the drawings, and things that are done, connected or left to use.
 - **Concept L is Concept J in the colours and logo of brand guidelines v4.0 (Indigo Dusk)**, made in the same way as Concept K, with its logo files in `brand/logo-v4`. The Buy button on dark panels is Apricot, because Indigo hardly shows on Ink.
+- **Concept M is Concept J in the colours and logo of brand guidelines v6.0 (Ocean Coral)**, made in the same way, with its logo files in `brand/logo-v6`. The Buy button on dark panels is Coral. Secondary text is `#50677a`, slightly darker than the guide's Slate, which is too light to read on Foam.
 - To refresh the pictures on the index: `npm run build:preview`, `npm run shots`, then `npm run build:preview` again.
 
 ## What is real and what is sample
@@ -103,7 +104,7 @@ This describes the designs in the `preview` folder.
 | `packages/kit` | The chosen design's parts, shared by the website, Operations and CMS |
 | `preview/ops`, `preview/cms` | Earlier Operations and CMS |
 | `preview/index` | Design index |
-| `preview/concept-a` to `preview/concept-l` | The twelve designs |
+| `preview/concept-a` to `preview/concept-m` | The thirteen designs |
 | `packages/storefront` | Page text shared by the website and all designs; orders and currency for the designs |
 | `packages/ui` | Shared brand theme and components |
 | `packages/mock-data` | Sample data, price calculation, order states, tests |
