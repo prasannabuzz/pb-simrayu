@@ -14,6 +14,7 @@ Open any file in a browser; they work offline. In each set, start with the archi
 | [Supplier fulfilment status](web/fulfilment-states.html) | From paid to eSIM received |
 | [Customer delivery status](web/delivery-states.html) | Email and order-page delivery |
 | [Content publishing](web/publishing-states.html) | CMS workflow |
+| [Whole application database](web/erd-whole-application.html) | All 51 tables that are built, with every column and foreign key. The four schemas below are the design by area, and include tables not built yet |
 | [Catalogue and pricing schema](web/erd-catalogue.html) | Suppliers, packages, prices |
 | [Orders, payments and eSIMs schema](web/erd-orders.html) | Orders through to eSIMs |
 | [Staff, content and platform schema](web/erd-platform.html) | Access, CMS, testimonials, feedback, jobs |

@@ -1,0 +1,3284 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Whole application database",
+    "locale": "en",
+    "output": "docs/archify/web/erd-whole-application.html",
+    "quality_profile": "standard",
+    "repository": {
+      "url": "https://github.com/prasannabuzz/pb-simrayu.git",
+      "revision": "d1e35ba5566e1aedf4bb2064fc335d4c6ee6d94e"
+    },
+    "views": [
+      {
+        "id": "sell",
+        "label": "What we sell",
+        "focus": [
+          "supplier",
+          "supplier_location",
+          "supplier_package",
+          "destination",
+          "package",
+          "package_source",
+          "package_price"
+        ],
+        "note": "Supplier packages become our packages through package_source."
+      },
+      {
+        "id": "buy",
+        "label": "Buying",
+        "focus": [
+          "customer",
+          "customer_order",
+          "order_item",
+          "payment",
+          "refund",
+          "coupon",
+          "coupon_redemption"
+        ],
+        "note": "Guests have no customer row, so customerId can be empty."
+      },
+      {
+        "id": "esim",
+        "label": "Getting the eSIM",
+        "focus": [
+          "order_item",
+          "supplier",
+          "supplier_order",
+          "esim",
+          "esim_installation",
+          "esim_usage",
+          "supplier_refund"
+        ],
+        "note": "A top-up is an order item that points at an existing eSIM."
+      },
+      {
+        "id": "after",
+        "label": "After the sale",
+        "focus": [
+          "customer_order",
+          "support_ticket",
+          "support_message",
+          "notification",
+          "testimonial",
+          "feedback"
+        ],
+        "note": "One testimonial and one feedback at most for each order."
+      },
+      {
+        "id": "staff",
+        "label": "Staff and content",
+        "focus": [
+          "staff_user",
+          "staff_session",
+          "RoleToStaffUser",
+          "role",
+          "audit_log",
+          "content_entry",
+          "content_revision"
+        ],
+        "note": "Staff ids in the audit log and content have no foreign key."
+      }
+    ]
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 110,
+    "gapY": 46
+  },
+  "entities": [
+    {
+      "id": "supplier_sync_run",
+      "label": "supplier_sync_run",
+      "tag": "suppliers",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplierId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier.id"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "seen",
+          "type": "integer"
+        },
+        {
+          "name": "added",
+          "type": "integer"
+        },
+        {
+          "name": "changed",
+          "type": "integer"
+        },
+        {
+          "name": "missing",
+          "type": "integer"
+        },
+        {
+          "name": "detail",
+          "type": "text ?"
+        },
+        {
+          "name": "startedAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "finishedAt",
+          "type": "timestamptz ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 178,
+          "end_line": 193
+        }
+      ]
+    },
+    {
+      "id": "supplier",
+      "label": "supplier",
+      "tag": "suppliers",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "environment",
+          "type": "Environment"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "orderingPaused",
+          "type": "boolean"
+        },
+        {
+          "name": "pausedReason",
+          "type": "text ?"
+        },
+        {
+          "name": "creditBalance",
+          "type": "decimal(14,4) ?"
+        },
+        {
+          "name": "creditCurrency",
+          "type": "text ?"
+        },
+        {
+          "name": "creditCheckedAt",
+          "type": "timestamptz ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 159,
+          "end_line": 176
+        }
+      ]
+    },
+    {
+      "id": "supplier_location",
+      "label": "supplier_location",
+      "tag": "suppliers",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplierId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier.id"
+        },
+        {
+          "name": "externalId",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "DestinationKind"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "iso2",
+          "type": "text ?"
+        },
+        {
+          "name": "destinationId",
+          "type": "uuid ?",
+          "key": "fk",
+          "references": "destination.id"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 195,
+          "end_line": 209
+        }
+      ]
+    },
+    {
+      "id": "supplier_package",
+      "label": "supplier_package",
+      "tag": "suppliers",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplierId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier.id"
+        },
+        {
+          "name": "locationId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_location.id"
+        },
+        {
+          "name": "externalId",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "PackageKind"
+        },
+        {
+          "name": "parentExternalIds",
+          "type": "text[] ?"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "operator",
+          "type": "text"
+        },
+        {
+          "name": "attributes",
+          "type": "jsonb"
+        },
+        {
+          "name": "raw",
+          "type": "jsonb"
+        },
+        {
+          "name": "availability",
+          "type": "Availability"
+        },
+        {
+          "name": "missedSyncs",
+          "type": "integer"
+        },
+        {
+          "name": "soldOutAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "lastSeenAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 222,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "supplier_package_cost",
+      "label": "supplier_package_cost",
+      "tag": "suppliers",
+      "row": 4,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplierPackageId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_package.id"
+        },
+        {
+          "name": "netCost",
+          "type": "decimal(12,4)"
+        },
+        {
+          "name": "recommendedRetail",
+          "type": "decimal(12,4) ?"
+        },
+        {
+          "name": "minimumPrice",
+          "type": "decimal(12,4) ?"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "validFrom",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 247,
+          "end_line": 259
+        }
+      ]
+    },
+    {
+      "id": "supplier_order",
+      "label": "supplier_order",
+      "tag": "eSIMs",
+      "row": 5,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "itemId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "order_item.id"
+        },
+        {
+          "name": "supplierId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier.id"
+        },
+        {
+          "name": "attempt",
+          "type": "integer"
+        },
+        {
+          "name": "ourReference",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "externalOrderId",
+          "type": "text ?"
+        },
+        {
+          "name": "externalRequestId",
+          "type": "text ?"
+        },
+        {
+          "name": "status",
+          "type": "SupplierOrderStatus"
+        },
+        {
+          "name": "reason",
+          "type": "text ?"
+        },
+        {
+          "name": "searches",
+          "type": "integer"
+        },
+        {
+          "name": "submittedAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "settledAt",
+          "type": "timestamptz ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 694,
+          "end_line": 713
+        }
+      ]
+    },
+    {
+      "id": "esim",
+      "label": "esim",
+      "tag": "eSIMs",
+      "row": 6,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "supplierOrderId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_order.id"
+        },
+        {
+          "name": "iccid",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "activatedAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "expiresAt",
+          "type": "timestamptz ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 715,
+          "end_line": 728
+        }
+      ]
+    },
+    {
+      "id": "esim_installation",
+      "label": "esim_installation",
+      "tag": "eSIMs",
+      "row": 7,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "esimId",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "esim.id"
+        },
+        {
+          "name": "activationCode",
+          "type": "bytea"
+        },
+        {
+          "name": "smdpAddress",
+          "type": "text"
+        },
+        {
+          "name": "confirmationCode",
+          "type": "bytea ?"
+        },
+        {
+          "name": "iosUrl",
+          "type": "bytea ?"
+        },
+        {
+          "name": "androidUrl",
+          "type": "bytea ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 761,
+          "end_line": 771
+        }
+      ]
+    },
+    {
+      "id": "esim_usage",
+      "label": "esim_usage",
+      "tag": "eSIMs",
+      "row": 8,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "esimId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "esim.id"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "unlimited",
+          "type": "boolean"
+        },
+        {
+          "name": "totalMb",
+          "type": "integer ?"
+        },
+        {
+          "name": "remainingMb",
+          "type": "integer ?"
+        },
+        {
+          "name": "expiresAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 773,
+          "end_line": 786
+        }
+      ]
+    },
+    {
+      "id": "supplier_refund",
+      "label": "supplier_refund",
+      "tag": "eSIMs",
+      "row": 9,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "esimId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "esim.id"
+        },
+        {
+          "name": "status",
+          "type": "SupplierRefundStatus"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text ?"
+        },
+        {
+          "name": "externalRefundId",
+          "type": "text ?"
+        },
+        {
+          "name": "creditAmount",
+          "type": "decimal(12,4) ?"
+        },
+        {
+          "name": "outcomeNote",
+          "type": "text ?"
+        },
+        {
+          "name": "requestedBy",
+          "type": "text"
+        },
+        {
+          "name": "requestedByStaffId",
+          "type": "uuid"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "settledAt",
+          "type": "timestamptz ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 740,
+          "end_line": 758
+        }
+      ]
+    },
+    {
+      "id": "device_model",
+      "label": "device_model",
+      "tag": "catalogue",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "brand",
+          "type": "text"
+        },
+        {
+          "name": "model",
+          "type": "text"
+        },
+        {
+          "name": "support",
+          "type": "text"
+        },
+        {
+          "name": "note",
+          "type": "text ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 396,
+          "end_line": 405
+        }
+      ]
+    },
+    {
+      "id": "DestinationMember",
+      "label": "_DestinationMember",
+      "tag": "catalogue",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "A",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "destination.id"
+        },
+        {
+          "name": "B",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "destination.id"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 269,
+          "end_line": 287
+        }
+      ]
+    },
+    {
+      "id": "destination",
+      "label": "destination",
+      "tag": "catalogue",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "DestinationKind"
+        },
+        {
+          "name": "iso2",
+          "type": "text ?",
+          "key": "uk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "seoTitle",
+          "type": "text"
+        },
+        {
+          "name": "seoText",
+          "type": "text"
+        },
+        {
+          "name": "tags",
+          "type": "text[] ?"
+        },
+        {
+          "name": "popular",
+          "type": "integer ?"
+        },
+        {
+          "name": "visible",
+          "type": "boolean"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 269,
+          "end_line": 287
+        }
+      ]
+    },
+    {
+      "id": "package",
+      "label": "package",
+      "tag": "catalogue",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "PackageKind"
+        },
+        {
+          "name": "destinationId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "destination.id"
+        },
+        {
+          "name": "dataMb",
+          "type": "integer ?"
+        },
+        {
+          "name": "isUnlimited",
+          "type": "boolean"
+        },
+        {
+          "name": "validityDays",
+          "type": "integer"
+        },
+        {
+          "name": "voiceMinutes",
+          "type": "integer ?"
+        },
+        {
+          "name": "smsCount",
+          "type": "integer ?"
+        },
+        {
+          "name": "network",
+          "type": "text ?"
+        },
+        {
+          "name": "has5g",
+          "type": "boolean ?"
+        },
+        {
+          "name": "hotspot",
+          "type": "boolean ?"
+        },
+        {
+          "name": "rechargeable",
+          "type": "boolean ?"
+        },
+        {
+          "name": "activationPolicy",
+          "type": "text ?"
+        },
+        {
+          "name": "fairUse",
+          "type": "text ?"
+        },
+        {
+          "name": "visible",
+          "type": "boolean"
+        },
+        {
+          "name": "featured",
+          "type": "boolean"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 289,
+          "end_line": 316
+        }
+      ]
+    },
+    {
+      "id": "package_source",
+      "label": "package_source",
+      "tag": "catalogue",
+      "row": 4,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "packageId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "package.id"
+        },
+        {
+          "name": "supplierPackageId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "supplier_package.id"
+        },
+        {
+          "name": "priority",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 318,
+          "end_line": 329
+        }
+      ]
+    },
+    {
+      "id": "order_note",
+      "label": "order_note",
+      "tag": "orders",
+      "row": 5,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "staffId",
+          "type": "uuid"
+        },
+        {
+          "name": "author",
+          "type": "text"
+        },
+        {
+          "name": "text",
+          "type": "text"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 582,
+          "end_line": 593
+        }
+      ]
+    },
+    {
+      "id": "order_item",
+      "label": "order_item",
+      "tag": "orders",
+      "row": 6,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "kind",
+          "type": "PackageKind"
+        },
+        {
+          "name": "packageId",
+          "type": "uuid"
+        },
+        {
+          "name": "supplierPackageId",
+          "type": "uuid"
+        },
+        {
+          "name": "topUpEsimId",
+          "type": "uuid ?",
+          "key": "fk",
+          "references": "esim.id"
+        },
+        {
+          "name": "quantity",
+          "type": "integer"
+        },
+        {
+          "name": "packageSnapshot",
+          "type": "jsonb"
+        },
+        {
+          "name": "costSnapshot",
+          "type": "decimal(12,4)"
+        },
+        {
+          "name": "retailSnapshot",
+          "type": "decimal(12,4) ?"
+        },
+        {
+          "name": "costCurrency",
+          "type": "text"
+        },
+        {
+          "name": "unitPriceMinor",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 545,
+          "end_line": 564
+        }
+      ]
+    },
+    {
+      "id": "order_event",
+      "label": "order_event",
+      "tag": "orders",
+      "row": 7,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "dimension",
+          "type": "text"
+        },
+        {
+          "name": "from",
+          "type": "text ?"
+        },
+        {
+          "name": "to",
+          "type": "text"
+        },
+        {
+          "name": "actor",
+          "type": "text"
+        },
+        {
+          "name": "detail",
+          "type": "text ?"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 567,
+          "end_line": 580
+        }
+      ]
+    },
+    {
+      "id": "customer_session",
+      "label": "customer_session",
+      "tag": "customers",
+      "row": 8,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "tokenHash",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "customerId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "expiresAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "replaces",
+          "type": "uuid ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 65,
+          "end_line": 76
+        }
+      ]
+    },
+    {
+      "id": "marketing_consent",
+      "label": "marketing_consent",
+      "tag": "marketing",
+      "row": 9,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customerId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer.id"
+        },
+        {
+          "name": "agreed",
+          "type": "boolean"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 41,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "customer_segment",
+      "label": "customer_segment",
+      "tag": "marketing",
+      "row": 10,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "rules",
+          "type": "jsonb"
+        },
+        {
+          "name": "createdBy",
+          "type": "text"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 54,
+          "end_line": 63
+        }
+      ]
+    },
+    {
+      "id": "pricing_rule",
+      "label": "pricing_rule",
+      "tag": "pricing",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "scope",
+          "type": "RuleScope"
+        },
+        {
+          "name": "targetId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "markupPercent",
+          "type": "decimal(7,3)"
+        },
+        {
+          "name": "markupFixed",
+          "type": "decimal(12,4)"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 369,
+          "end_line": 379
+        }
+      ]
+    },
+    {
+      "id": "exchange_rate",
+      "label": "exchange_rate",
+      "tag": "pricing",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "pair",
+          "type": "text"
+        },
+        {
+          "name": "rate",
+          "type": "decimal(14,6)"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "reason",
+          "type": "text ?"
+        },
+        {
+          "name": "expiresAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "effectiveAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 382,
+          "end_line": 394
+        }
+      ]
+    },
+    {
+      "id": "package_price",
+      "label": "package_price",
+      "tag": "pricing",
+      "row": 3,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "packageId",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "package.id"
+        },
+        {
+          "name": "currency",
+          "type": "Currency",
+          "key": "pk"
+        },
+        {
+          "name": "amountMinor",
+          "type": "integer"
+        },
+        {
+          "name": "manualOverrideMinor",
+          "type": "integer ?"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 336,
+          "end_line": 346
+        }
+      ]
+    },
+    {
+      "id": "price_history",
+      "label": "price_history",
+      "tag": "pricing",
+      "row": 4,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "packageId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "package.id"
+        },
+        {
+          "name": "currency",
+          "type": "Currency"
+        },
+        {
+          "name": "amountMinor",
+          "type": "integer"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 349,
+          "end_line": 360
+        }
+      ]
+    },
+    {
+      "id": "quote",
+      "label": "quote",
+      "tag": "orders",
+      "row": 5,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "packageId",
+          "type": "uuid"
+        },
+        {
+          "name": "supplierPackageId",
+          "type": "uuid"
+        },
+        {
+          "name": "topUpEsimId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "quantity",
+          "type": "integer"
+        },
+        {
+          "name": "currency",
+          "type": "Currency"
+        },
+        {
+          "name": "unitPriceMinor",
+          "type": "integer"
+        },
+        {
+          "name": "subtotalMinor",
+          "type": "integer"
+        },
+        {
+          "name": "discountMinor",
+          "type": "integer"
+        },
+        {
+          "name": "taxMinor",
+          "type": "integer"
+        },
+        {
+          "name": "totalMinor",
+          "type": "integer"
+        },
+        {
+          "name": "couponId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "costSnapshot",
+          "type": "decimal(12,4)"
+        },
+        {
+          "name": "retailSnapshot",
+          "type": "decimal(12,4) ?"
+        },
+        {
+          "name": "costCurrency",
+          "type": "text"
+        },
+        {
+          "name": "fxRate",
+          "type": "decimal(14,6)"
+        },
+        {
+          "name": "packageSnapshot",
+          "type": "jsonb"
+        },
+        {
+          "name": "displayCurrency",
+          "type": "Currency"
+        },
+        {
+          "name": "displayMinor",
+          "type": "integer"
+        },
+        {
+          "name": "expiresAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 444,
+          "end_line": 468
+        }
+      ]
+    },
+    {
+      "id": "order_access",
+      "label": "order_access",
+      "tag": "orders",
+      "row": 6,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "tokenHash",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "level",
+          "type": "text"
+        },
+        {
+          "name": "expiresAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 596,
+          "end_line": 606
+        }
+      ]
+    },
+    {
+      "id": "customer_order",
+      "label": "customer_order",
+      "tag": "orders",
+      "row": 7,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "customerId",
+          "type": "uuid ?",
+          "key": "fk",
+          "references": "customer.id"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "idempotencyKey",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "quoteId",
+          "type": "uuid",
+          "key": "uk"
+        },
+        {
+          "name": "paymentStatus",
+          "type": "PaymentStatus"
+        },
+        {
+          "name": "fulfilmentStatus",
+          "type": "FulfilmentStatus"
+        },
+        {
+          "name": "deliveryStatus",
+          "type": "DeliveryStatus"
+        },
+        {
+          "name": "currency",
+          "type": "Currency"
+        },
+        {
+          "name": "subtotalMinor",
+          "type": "integer"
+        },
+        {
+          "name": "discountMinor",
+          "type": "integer"
+        },
+        {
+          "name": "taxMinor",
+          "type": "integer"
+        },
+        {
+          "name": "feeMinor",
+          "type": "integer"
+        },
+        {
+          "name": "totalMinor",
+          "type": "integer"
+        },
+        {
+          "name": "displayCurrency",
+          "type": "Currency"
+        },
+        {
+          "name": "displayMinor",
+          "type": "integer"
+        },
+        {
+          "name": "fxRateSnapshot",
+          "type": "decimal(14,6)"
+        },
+        {
+          "name": "quoteExpiresAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "environment",
+          "type": "Environment"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 501,
+          "end_line": 543
+        }
+      ]
+    },
+    {
+      "id": "customer",
+      "label": "customer",
+      "tag": "customers",
+      "row": 8,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text ?"
+        },
+        {
+          "name": "passwordHash",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "CustomerStatus"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "marketing",
+          "type": "boolean"
+        },
+        {
+          "name": "currency",
+          "type": "Currency ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 17,
+          "end_line": 33
+        }
+      ]
+    },
+    {
+      "id": "coupon",
+      "label": "coupon",
+      "tag": "marketing",
+      "row": 9,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "percent",
+          "type": "decimal(5,2)"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "startsAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "endsAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "maxUses",
+          "type": "integer ?"
+        },
+        {
+          "name": "perEmail",
+          "type": "integer"
+        },
+        {
+          "name": "destinations",
+          "type": "text[] ?"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "ownerId",
+          "type": "uuid ?",
+          "key": "fk",
+          "references": "customer.id"
+        },
+        {
+          "name": "forOrderId",
+          "type": "uuid ?",
+          "key": "uk"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 409,
+          "end_line": 427
+        }
+      ]
+    },
+    {
+      "id": "coupon_redemption",
+      "label": "coupon_redemption",
+      "tag": "marketing",
+      "row": 10,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "couponId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "coupon.id"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid",
+          "key": [
+            "uk",
+            "fk"
+          ],
+          "references": "customer_order.id"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 429,
+          "end_line": 441
+        }
+      ]
+    },
+    {
+      "id": "audit_log",
+      "label": "audit_log",
+      "tag": "staff access",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "staffId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "actor",
+          "type": "text"
+        },
+        {
+          "name": "action",
+          "type": "text"
+        },
+        {
+          "name": "entity",
+          "type": "text"
+        },
+        {
+          "name": "entityId",
+          "type": "text"
+        },
+        {
+          "name": "before",
+          "type": "jsonb ?"
+        },
+        {
+          "name": "after",
+          "type": "jsonb ?"
+        },
+        {
+          "name": "requestId",
+          "type": "text ?"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 134,
+          "end_line": 149
+        }
+      ]
+    },
+    {
+      "id": "staff_session",
+      "label": "staff_session",
+      "tag": "staff access",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "tokenHash",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "staffId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "staff_user.id"
+        },
+        {
+          "name": "mfa",
+          "type": "boolean"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "expiresAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 94,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "id": "staff_user",
+      "label": "staff_user",
+      "tag": "staff access",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "passwordHash",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "totpSecret",
+          "type": "bytea ?"
+        },
+        {
+          "name": "totpEnabledAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "totpLastStep",
+          "type": "integer ?"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 78,
+          "end_line": 92
+        }
+      ]
+    },
+    {
+      "id": "RoleToStaffUser",
+      "label": "_RoleToStaffUser",
+      "tag": "staff access",
+      "row": 3,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "A",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "role.id"
+        },
+        {
+          "name": "B",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "staff_user.id"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 107,
+          "end_line": 114
+        }
+      ]
+    },
+    {
+      "id": "role",
+      "label": "role",
+      "tag": "staff access",
+      "row": 4,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "permissions",
+          "type": "text[] ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 107,
+          "end_line": 114
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "label": "payment",
+      "tag": "payments",
+      "row": 5,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "gateway",
+          "type": "text"
+        },
+        {
+          "name": "environment",
+          "type": "Environment"
+        },
+        {
+          "name": "merchantReference",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "gatewayReference",
+          "type": "text ?"
+        },
+        {
+          "name": "gatewayTransactionId",
+          "type": "text ?"
+        },
+        {
+          "name": "status",
+          "type": "AttemptStatus"
+        },
+        {
+          "name": "amountMinor",
+          "type": "integer"
+        },
+        {
+          "name": "currency",
+          "type": "Currency"
+        },
+        {
+          "name": "receivedMinor",
+          "type": "integer ?"
+        },
+        {
+          "name": "receivedCurrency",
+          "type": "text ?"
+        },
+        {
+          "name": "gatewayFeeMinor",
+          "type": "integer"
+        },
+        {
+          "name": "submittedReference",
+          "type": "text ?"
+        },
+        {
+          "name": "submittedByStaffId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "reviewReason",
+          "type": "text ?"
+        },
+        {
+          "name": "checks",
+          "type": "integer"
+        },
+        {
+          "name": "expiresAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "paidAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 622,
+          "end_line": 650
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "label": "refund",
+      "tag": "payments",
+      "row": 6,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "paymentId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "payment.id"
+        },
+        {
+          "name": "amountMinor",
+          "type": "integer"
+        },
+        {
+          "name": "currency",
+          "type": "Currency"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "RefundStatus"
+        },
+        {
+          "name": "requestedBy",
+          "type": "text"
+        },
+        {
+          "name": "requestedByStaffId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "decidedByStaffId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "decisionNote",
+          "type": "text ?"
+        },
+        {
+          "name": "gatewayRefundId",
+          "type": "text ?"
+        },
+        {
+          "name": "sentAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "completedAt",
+          "type": "timestamptz ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 660,
+          "end_line": 682
+        }
+      ]
+    },
+    {
+      "id": "support_ticket",
+      "label": "support_ticket",
+      "tag": "support and messages",
+      "row": 7,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "topic",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid ?",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "orderNumber",
+          "type": "text ?"
+        },
+        {
+          "name": "status",
+          "type": "TicketStatus"
+        },
+        {
+          "name": "staffId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "staffName",
+          "type": "text ?"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 883,
+          "end_line": 901
+        }
+      ]
+    },
+    {
+      "id": "support_message",
+      "label": "support_message",
+      "tag": "support and messages",
+      "row": 8,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "ticketId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "support_ticket.id"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "author",
+          "type": "text"
+        },
+        {
+          "name": "staffId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "text",
+          "type": "text"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 903,
+          "end_line": 915
+        }
+      ]
+    },
+    {
+      "id": "notification",
+      "label": "notification",
+      "tag": "support and messages",
+      "row": 9,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid ?",
+          "key": "fk",
+          "references": "customer_order.id"
+        },
+        {
+          "name": "template",
+          "type": "text"
+        },
+        {
+          "name": "channel",
+          "type": "text"
+        },
+        {
+          "name": "recipient",
+          "type": "text"
+        },
+        {
+          "name": "payload",
+          "type": "bytea ?"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "attempts",
+          "type": "integer"
+        },
+        {
+          "name": "sentAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 927,
+          "end_line": 942
+        }
+      ]
+    },
+    {
+      "id": "testimonial",
+      "label": "testimonial",
+      "tag": "feedback",
+      "row": 10,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid",
+          "key": [
+            "uk",
+            "fk"
+          ],
+          "references": "customer_order.id"
+        },
+        {
+          "name": "text",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "permission",
+          "type": "text"
+        },
+        {
+          "name": "addedBy",
+          "type": "text"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "publishedBy",
+          "type": "text ?"
+        },
+        {
+          "name": "publishedAt",
+          "type": "timestamptz ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 846,
+          "end_line": 860
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "label": "feedback",
+      "tag": "feedback",
+      "row": 11,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid",
+          "key": [
+            "uk",
+            "fk"
+          ],
+          "references": "customer_order.id"
+        },
+        {
+          "name": "rating",
+          "type": "integer"
+        },
+        {
+          "name": "text",
+          "type": "text"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 865,
+          "end_line": 875
+        }
+      ]
+    },
+    {
+      "id": "outbox_job",
+      "label": "outbox_job",
+      "tag": "platform",
+      "row": 0,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "type",
+          "type": "text"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "dedupeKey",
+          "type": "text ?",
+          "key": "uk"
+        },
+        {
+          "name": "status",
+          "type": "JobStatus"
+        },
+        {
+          "name": "attempts",
+          "type": "integer"
+        },
+        {
+          "name": "runAfter",
+          "type": "timestamptz"
+        },
+        {
+          "name": "leaseUntil",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "lastError",
+          "type": "text ?"
+        },
+        {
+          "name": "requestId",
+          "type": "text ?"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "finishedAt",
+          "type": "timestamptz ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 964,
+          "end_line": 980
+        }
+      ]
+    },
+    {
+      "id": "webhook_event",
+      "label": "webhook_event",
+      "tag": "platform",
+      "row": 1,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        },
+        {
+          "name": "dedupeKey",
+          "type": "text"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "receivedAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "processedAt",
+          "type": "timestamptz ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 944,
+          "end_line": 954
+        }
+      ]
+    },
+    {
+      "id": "alert",
+      "label": "alert",
+      "tag": "platform",
+      "row": 2,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "severity",
+          "type": "text"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        },
+        {
+          "name": "orderId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "dedupeKey",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "resolvedAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "resolvedBy",
+          "type": "text ?"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 983,
+          "end_line": 996
+        }
+      ]
+    },
+    {
+      "id": "one_time_token",
+      "label": "one_time_token",
+      "tag": "platform",
+      "row": 3,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "purpose",
+          "type": "text"
+        },
+        {
+          "name": "subject",
+          "type": "text"
+        },
+        {
+          "name": "tokenHash",
+          "type": "text"
+        },
+        {
+          "name": "data",
+          "type": "bytea ?"
+        },
+        {
+          "name": "attempts",
+          "type": "integer"
+        },
+        {
+          "name": "usedAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "expiresAt",
+          "type": "timestamptz"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 117,
+          "end_line": 131
+        }
+      ]
+    },
+    {
+      "id": "setting",
+      "label": "setting",
+      "tag": "platform",
+      "row": 4,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "key",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "value",
+          "type": "jsonb"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 919,
+          "end_line": 925
+        }
+      ]
+    },
+    {
+      "id": "mock_state",
+      "label": "mock_state",
+      "tag": "platform",
+      "row": 5,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "key",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "value",
+          "type": "jsonb"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 999,
+          "end_line": 1005
+        }
+      ]
+    },
+    {
+      "id": "content_entry",
+      "label": "content_entry",
+      "tag": "content",
+      "row": 6,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "type",
+          "type": "ContentType"
+        },
+        {
+          "name": "slug",
+          "type": "text"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 808,
+          "end_line": 818
+        }
+      ]
+    },
+    {
+      "id": "content_revision",
+      "label": "content_revision",
+      "tag": "content",
+      "row": 7,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "entryId",
+          "type": "uuid",
+          "key": "fk",
+          "references": "content_entry.id"
+        },
+        {
+          "name": "number",
+          "type": "integer"
+        },
+        {
+          "name": "status",
+          "type": "RevisionStatus"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "summary",
+          "type": "text"
+        },
+        {
+          "name": "body",
+          "type": "text"
+        },
+        {
+          "name": "seoTitle",
+          "type": "text"
+        },
+        {
+          "name": "seoText",
+          "type": "text"
+        },
+        {
+          "name": "picture",
+          "type": "text"
+        },
+        {
+          "name": "link",
+          "type": "text"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "author",
+          "type": "text"
+        },
+        {
+          "name": "staffId",
+          "type": "uuid ?"
+        },
+        {
+          "name": "approvedBy",
+          "type": "text"
+        },
+        {
+          "name": "publishAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "publishedAt",
+          "type": "timestamptz ?"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamptz"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/api/prisma/schema.prisma",
+          "line": 820,
+          "end_line": 843
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "customer-customer-session-customerid",
+      "from": "customer",
+      "to": "customer_session",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "staff-user-staff-session-staffid",
+      "from": "staff_user",
+      "to": "staff_session",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-supplier-sync-run-supplierid",
+      "from": "supplier",
+      "to": "supplier_sync_run",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-supplier-location-supplierid",
+      "from": "supplier",
+      "to": "supplier_location",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "destination-supplier-location-destinationid",
+      "from": "destination",
+      "to": "supplier_location",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "fromOptional": true
+    },
+    {
+      "id": "supplier-supplier-package-supplierid",
+      "from": "supplier",
+      "to": "supplier_package",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-location-supplier-package-locationid",
+      "from": "supplier_location",
+      "to": "supplier_package",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-package-supplier-package-cost-supplierpackageid",
+      "from": "supplier_package",
+      "to": "supplier_package_cost",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "destination-package-destinationid",
+      "from": "destination",
+      "to": "package",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "package-package-source-packageid",
+      "from": "package",
+      "to": "package_source",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-package-package-source-supplierpackageid",
+      "from": "supplier_package",
+      "to": "package_source",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "package-package-price-packageid",
+      "from": "package",
+      "to": "package_price",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "package-price-history-packageid",
+      "from": "package",
+      "to": "price_history",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "coupon-coupon-redemption-couponid",
+      "from": "coupon",
+      "to": "coupon_redemption",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-order-coupon-redemption-orderid",
+      "from": "customer_order",
+      "to": "coupon_redemption",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "customer-customer-order-customerid",
+      "from": "customer",
+      "to": "customer_order",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "fromOptional": true
+    },
+    {
+      "id": "customer-order-order-item-orderid",
+      "from": "customer_order",
+      "to": "order_item",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "esim-order-item-topupesimid",
+      "from": "esim",
+      "to": "order_item",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "fromOptional": true,
+      "label": "topped up by"
+    },
+    {
+      "id": "customer-order-order-event-orderid",
+      "from": "customer_order",
+      "to": "order_event",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-order-order-note-orderid",
+      "from": "customer_order",
+      "to": "order_note",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-order-order-access-orderid",
+      "from": "customer_order",
+      "to": "order_access",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-order-payment-orderid",
+      "from": "customer_order",
+      "to": "payment",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-order-refund-orderid",
+      "from": "customer_order",
+      "to": "refund",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "payment-refund-paymentid",
+      "from": "payment",
+      "to": "refund",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "order-item-supplier-order-itemid",
+      "from": "order_item",
+      "to": "supplier_order",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-supplier-order-supplierid",
+      "from": "supplier",
+      "to": "supplier_order",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "supplier-order-esim-supplierorderid",
+      "from": "supplier_order",
+      "to": "esim",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "esim-esim-installation-esimid",
+      "from": "esim",
+      "to": "esim_installation",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "esim-esim-usage-esimid",
+      "from": "esim",
+      "to": "esim_usage",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "content-entry-content-revision-entryid",
+      "from": "content_entry",
+      "to": "content_revision",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-order-notification-orderid",
+      "from": "customer_order",
+      "to": "notification",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "fromOptional": true
+    },
+    {
+      "id": "role-roletostaffuser-a",
+      "from": "role",
+      "to": "RoleToStaffUser",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "staff-user-roletostaffuser-b",
+      "from": "staff_user",
+      "to": "RoleToStaffUser",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "destination-destinationmember-a",
+      "from": "destination",
+      "to": "DestinationMember",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "label": "A"
+    },
+    {
+      "id": "destination-destinationmember-b",
+      "from": "destination",
+      "to": "DestinationMember",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "label": "B"
+    },
+    {
+      "id": "esim-supplier-refund-esimid",
+      "from": "esim",
+      "to": "supplier_refund",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-order-support-ticket-orderid",
+      "from": "customer_order",
+      "to": "support_ticket",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "fromOptional": true
+    },
+    {
+      "id": "support-ticket-support-message-ticketid",
+      "from": "support_ticket",
+      "to": "support_message",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-marketing-consent-customerid",
+      "from": "customer",
+      "to": "marketing_consent",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "id": "customer-coupon-ownerid",
+      "from": "customer",
+      "to": "coupon",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "fromOptional": true
+    },
+    {
+      "id": "customer-order-testimonial-orderid",
+      "from": "customer_order",
+      "to": "testimonial",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "customer-order-feedback-orderid",
+      "from": "customer_order",
+      "to": "feedback",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "How to read this",
+      "items": [
+        "All 51 tables in the built database, with every column, taken from the migrations.",
+        "A question mark after a type means the column can be empty.",
+        "A line is a real foreign key. Lines show what the database allows, so a parent can have no children.",
+        "Types that start with a capital letter, such as PaymentStatus, are fixed lists in the database."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Ids stored without a foreign key",
+      "items": [
+        "customer_order.quoteId: the quote it came from",
+        "order_item and quote: packageId and supplierPackageId",
+        "quote: couponId and topUpEsimId",
+        "coupon.forOrderId and alert.orderId: an order",
+        "Staff ids in audit_log, order_note, payment, refund, supplier_refund, support tables and content_revision",
+        "pricing_rule.targetId: a supplier, destination or package, depending on scope",
+        "one_time_token.subject: a customer or an order",
+        "customer_session.replaces: the session it was swapped for"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Unique together",
+      "items": [
+        "supplier_location and supplier_package: supplierId, externalId",
+        "package_source: packageId, supplierPackageId; and packageId, priority",
+        "payment: gateway, gatewayTransactionId",
+        "supplier_order: itemId, attempt",
+        "content_entry: type, slug",
+        "content_revision: entryId, number",
+        "webhook_event: source, dedupeKey",
+        "device_model: brand, model"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Only one at a time",
+      "items": [
+        "One paid payment for each order",
+        "One live supplier order for each order item",
+        "One live supplier refund for each eSIM",
+        "One published revision for each content entry",
+        "One active pricing rule for each target",
+        "One referral code for each customer"
+      ]
+    }
+  ]
+}
