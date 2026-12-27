@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { lengthText, lengths, planTitle, suggest, uses, verdict, type Plan, type Trip, type UseId } from '@/lib/plans';
+import { lengthText, lengths, planTitle, plansForTrip, suggest, uses, verdict, type Plan, type Trip, type UseId } from '@/lib/plans';
 import { Word, usePlaceOptions } from './dropdown';
 import { ButtonLink, Leaf, cx } from './kit';
 import { useStore } from '@/lib/store';
@@ -27,8 +27,8 @@ export function PlaceWord() {
 
 /** The logo's rising bars as the size picker: taller means more data. */
 export function SizeBars({ slug, plans: all, value, onPick, suggested }: { slug: string; plans: Plan[]; value: string; onPick: (id: string) => void; suggested: string }) {
-  const { money, currency } = useStore();
-  const bars = all.filter((p) => p.voiceMin === null), calls = all.find((p) => p.voiceMin !== null);
+  const { money, currency } = useStore(), { trip } = useTrip();
+  const bars = plansForTrip(all, trip.days, value), calls = all.find((p) => p.voiceMin !== null), hidden = new Set(all.filter((p) => p.voiceMin === null).map((p) => p.dataGb)).size - bars.length;
   const say = (p: Plan) => `${planTitle(p)} for ${p.days} days${p.voiceMin ? ' with calls' : ''}, ${money(p.price)}${p.id === suggested ? ', our pick' : ''}`;
   return (
     <fieldset className="min-w-0">
@@ -42,15 +42,16 @@ export function SizeBars({ slug, plans: all, value, onPick, suggested }: { slug:
               {p.id === suggested && <span aria-hidden className="mb-1.5 flex flex-col items-center gap-1 text-xs font-semibold whitespace-nowrap text-forest sm:text-sm"><Leaf className="h-8 sm:h-11" />Our pick</span>}
               <span aria-hidden className="tnum mb-1.5 text-[13px] font-semibold whitespace-nowrap text-pine sm:text-[15px]"><span className="max-lg:hidden">{currency} </span>{money(p.price).replace(/^\D+/, '')}</span>
               <span aria-hidden style={{ '--n': i } as React.CSSProperties} className={cx('flex h-[calc(var(--n)*30px+70px)] w-full flex-col items-center justify-end rounded-[8px] pb-3 leading-none transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus sm:h-[calc(var(--n)*42px+92px)] sm:rounded-[14px]', on ? 'bg-forest text-white' : 'bg-mint text-pine group-hover:bg-lime')}>
-                <span className={cx('font-display font-extrabold', p.dataGb === null ? 'text-2xl sm:text-sm lg:text-base' : 'text-2xl sm:text-4xl')}>{p.dataGb ?? <><span className="sm:hidden">∞</span><span className="max-sm:hidden">Unlimited</span></>}</span>
+                <span className={cx('font-display font-extrabold', p.dataGb === null ? cx('text-2xl', bars.length > 6 ? 'sm:text-xs' : 'sm:text-sm lg:text-base') : 'text-2xl sm:text-4xl')}>{p.dataGb ?? <><span className="sm:hidden">∞</span><span className="max-sm:hidden">Unlimited</span></>}</span>
                 {p.dataGb !== null && <span className="mt-1 text-xs font-semibold sm:text-sm">GB</span>}
               </span>
-              <span aria-hidden className="mt-2 text-xs text-muted sm:text-sm">{p.days} days</span>
+              <span aria-hidden className="mt-2 text-xs whitespace-nowrap text-muted max-sm:tracking-tight sm:text-sm">{p.days} days</span>
             </label>
           );
         })}
       </div>
-      <p className="mt-3 text-sm text-muted lg:hidden">Prices in {currency}. <span className="sm:hidden">∞ means unlimited.</span></p>
+      <p className="mt-3 text-sm text-muted lg:hidden">Prices in {currency}. {bars.some((p) => p.dataGb === null) && <span className="sm:hidden">∞ means unlimited.</span>}</p>
+      {hidden > 0 && <p className="mt-3 text-sm text-muted">{hidden === 1 ? '1 other size doesn’t' : `${hidden} other sizes don’t`} come in a plan this long.</p>}
       {calls && <label className={cx('mt-5 flex cursor-pointer items-center gap-3 rounded-card p-3.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-focus', calls.id === value ? 'bg-mint' : 'bg-mist hover:bg-mint')}><input type="radio" name={`size-${slug}`} className="size-5 shrink-0 accent-forest" checked={calls.id === value} onChange={() => onPick(calls.id)} aria-label={say(calls)} /><span aria-hidden className="flex flex-1 flex-wrap justify-between gap-x-4"><span>Need calls too? {planTitle(calls)}, {calls.days} days, {calls.voiceMin} minutes{calls.sms ? ` and ${calls.sms} texts` : ''}</span><strong className="tnum text-pine">{money(calls.price)}</strong></span></label>}
     </fieldset>
   );

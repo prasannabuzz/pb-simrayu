@@ -1,18 +1,33 @@
 // Turns the prototype's sample data into the mock supplier's catalogue and the local seed.
 // Run with `npm run fixtures -w @simrayu/api` after changing packages/mock-data.
 import { writeFileSync } from 'node:fs';
-import { coupons, destinations, devices, plans, rolePermissions } from '@simrayu/mock-data';
+import { coupons, destinations, devices, plans as prototypePlans, rolePermissions, sellingPrice } from '@simrayu/mock-data';
 import { faqs, policies, posts } from '../../../packages/storefront/src/content.ts';
 
 const usd = (cents: number) => (cents / 100).toFixed(2);
 const save = (name: string, data: unknown) => writeFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), `${JSON.stringify(data, null, 1)}\n`);
+
+// Airalo sells most sizes in several lengths: 1, 3, 5, 10, 20, 50 GB and unlimited, for 3, 7, 15 or 30 days. The prototype has one length for each size,
+// and its designs depend on that, so the other lengths are added here. Prices are invented. Not every place has every plan, as with a real supplier.
+const MORE: [gb: number | null, days: number, factor: number, skip?: number][] = [
+  [1, 3, 0.8], [3, 7, 1.8], [3, 30, 2.4], [5, 7, 2.5], [5, 15, 2.7], [10, 7, 4.2], [10, 15, 4.5], [20, 7, 6.8], [20, 15, 7.2],
+  [50, 15, 13, 3], [50, 30, 14, 3], [null, 3, 3.8], [null, 15, 13.5, 2], [null, 30, 24, 2],
+];
+const more = destinations.flatMap((d, i) => {
+  const like = (gb: number | null) => prototypePlans.find((p) => p.destination === d.slug && p.dataGb === gb && p.voiceMin === null)!;
+  return MORE.filter(([, , , skip]) => !skip || i % skip !== skip - 1).map(([gb, days, factor]) => {
+    const costCents = Math.round(d.base * factor), floorCents = Math.round(costCents * 1.3), id = `${d.slug}-${gb === null ? 'unlimited' : `${gb}gb`}-${days}d`;
+    return { ...like(gb === 50 ? 20 : gb), id, sourceId: `mock-${id}`, name: `${d.name} ${gb === null ? 'Unlimited' : `${gb} GB`}`, dataGb: gb, days, costCents, floorCents, price: sellingPrice(costCents, floorCents), featured: false };
+  });
+});
+const plans = [...prototypePlans, ...more];
 
 const packages = plans.map((p) => ({
   id: p.sourceId, kind: 'sim', location: p.destination, title: p.name, operator: p.network, dataMb: p.dataGb === null ? null : p.dataGb * 1024, unlimited: p.dataGb === null,
   days: p.days, voiceMinutes: p.voiceMin, sms: p.sms, has5g: p.tech === '4G/5G', hotspot: p.hotspot, rechargeable: p.topUp, activation: p.activation, fairUse: p.fairUse,
   netCost: usd(p.costCents), retail: usd(p.floorCents), minimum: usd(p.floorCents), parents: [] as string[], slug: p.id, featured: !!p.featured,
 }));
-const topUps = packages.filter((p) => p.rechargeable && p.voiceMinutes === null).map((p) => ({
+const topUps = packages.slice(0, prototypePlans.length).filter((p) => p.rechargeable && p.voiceMinutes === null).map((p) => ({
   ...p, id: `${p.id}-topup`, kind: 'topup', title: `${p.title} top-up`, slug: `${p.slug}-topup`, featured: false,
   parents: packages.filter((x) => x.location === p.location && x.rechargeable).map((x) => x.id),
 }));

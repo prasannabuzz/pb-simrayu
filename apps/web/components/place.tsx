@@ -30,7 +30,7 @@ function PlacePlans({ d, plans, planId }: { d: Place; plans: Plan[]; planId?: st
         <div className="p-5 sm:p-9 lg:p-10">
           <p className="mb-6 font-display text-[26px] sm:mb-9 leading-[1.3] font-extrabold tracking-[-0.015em] text-pine sm:text-4xl">I’m staying <LengthWord end="," /> mostly for <UseWord end="." /></p>
           <Planner slug={slug} plans={plans} plan={p} why={verdict(p, plans, { ...trip, slug }, s.needGb, s.short)} suggested={s.plan.id} onPick={setPicked} />
-          <p className="mt-6"><Link href={`/compare?place=${slug}`} className={textLink}>Compare all {plans.length} sizes in a table</Link></p>
+          <p className="mt-6"><Link href={`/compare?place=${slug}`} className={textLink}>Compare all {plans.length} plans in a table</Link></p>
         </div>
       </div>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">

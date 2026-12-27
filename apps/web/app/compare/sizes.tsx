@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { planTitle, type Plan } from '@/lib/plans';
+import { bySize, planTitle, type Plan } from '@/lib/plans';
 import { Page, Title } from '@/components/chrome';
 import { yesNo } from '@/components/bits';
 import { Select, usePlaceOptions } from '@/components/dropdown';
@@ -9,7 +9,7 @@ import { usePlace, usePlans, useStore } from '@/lib/store';
 export function Sizes({ start }: { start: { slug: string; plans: Plan[] } }) {
   const [slug, setSlug] = useState(start.slug), { shown, loading, failed, retry } = usePlans(slug, start);
   const { money } = useStore();
-  const place = usePlace(slug), plans = shown?.plans ?? [];
+  const place = usePlace(slug), plans = [...(shown?.plans ?? [])].sort(bySize);
   const cell = 'px-3 py-4 whitespace-nowrap first:pl-0';
   return (
     <Page><Title sub="Cost per GB makes the sizes easy to compare.">Plans for {place?.name}</Title>
