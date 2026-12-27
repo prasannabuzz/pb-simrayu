@@ -9,9 +9,9 @@ The prototype was a customer website, an Operations portal and a CMS with sample
 | Website | `npm run dev:web` | http://localhost:3000 |
 | Operations | `npm run dev:ops` | http://localhost:3001 |
 | CMS | `npm run dev:cms` | http://localhost:3002 |
-| Design index, all eighteen designs, and the earlier Operations and CMS | `npm run preview` | http://localhost:3003 |
+| Design index, all nineteen designs, and the earlier Operations and CMS | `npm run preview` | http://localhost:3003 |
 
-The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept R at `/concept-r`. The earlier Operations and CMS are at `/ops` and `/cms`. It also uses ports 3201 to 3220.
+The design index opens Concept A at `/concept-a`, Concept B at `/concept-b`, and so on to Concept S at `/concept-s`. The earlier Operations and CMS are at `/ops` and `/cms`. It also uses ports 3201 to 3221.
 
 Run `npm install` once first. To check everything: `npm run build` and `npm run build:preview`, then `npm test`, `npm run check:pages` and `npm run check:flows` (the last two need Chrome).
 
@@ -73,6 +73,7 @@ Redesigned on 24 December 2026 to match the website. The earlier versions are ke
 - **Concept P combines Concepts N and O.** From N: the near-white page, warm grey for large panels, and the pale blue and sand background shapes. From O: deep green headings and dark panels, the green buttons, and the natural drawings. Mint is kept for small things that can be pressed or that show a state, such as plan sizes, tabs and data left.
 - **Concept Q is a second try at Concept N's idea, with more life.** Pages stay neutral, and Forest and Emerald from the logo still mark actions and progress. Large panels are pale sky, small controls are cream, and the Buy button and accents are the yellow of the sun in the drawings. That yellow is not in the brand guidelines.
 - **Concept R is Concept Q without its pale yellows**, which the owner did not like. Small controls are a cool light grey, the page is a cooler white, and the sand background shapes are a pale leaf green. The sky panels, the logo's greens, the drawings and the yellow Buy button are Concept Q's.
+- **Concept S is Concept J with new colours and an illustrated footer.** The owner asked for a footer like airalo.com's, where the logo is very large and has people in it. Only that idea is borrowed. The logo's outlines are the official white file's, and the travellers, the Himalayan monal, the rhododendrons and the mountains are our own drawing (`preview/web/concept-s/components/signpost.tsx`). Airalo is the planned first supplier, so decide whether the likeness is acceptable before launch. The greens are Concept J's, the pages are pale sky, the accent is marigold, which is not in the brand guidelines, and the drawings are Concept O's. The policy links moved to a row under the logo. It has no "Apply Theme" button, because a theme changes colours only and the footer is a layout change.
 - **Concepts J to R can be used on the website with one button.** On the design index, "Apply Theme" writes the letter to `apps/web/theme.json` and copies the logo that belongs to it. A website running with `npm run dev:web` changes at once. Customers see it after `theme.json` is committed and released, so switching back works the same way. The button works only on the computer that runs the preview.
 - **The website's themes are in `apps/web/app/themes.css`.** They change colours, drawings and logo, not layout or words. New website code should use colour names by job, such as `bg-panel`, `text-haze` and `bg-good-soft` (`packages/kit/src/theme.css`), so it follows every theme. `npm run check:pages -- web` checks reading contrast in all nine.
 - **The mobile app follows the same `theme.json`**, so it always matches the website. An app running with `npm run dev:mobile` changes by itself. The app icon and launch screen, which differ only in K, L and M, change when the app is built again. Customers get a new theme with an app update, so the website can change some days before their app does. After changing `apps/web/app/themes.css`, run `npm run assets -w @simrayu/mobile`; a test fails if this is forgotten, and also checks reading contrast in all nine.
@@ -113,7 +114,7 @@ This describes the designs in the `preview` folder.
 | `packages/kit` | The chosen design's parts, shared by the website, Operations and CMS |
 | `preview/ops`, `preview/cms` | Earlier Operations and CMS |
 | `preview/index` | Design index |
-| `preview/web/concept-a` to `preview/web/concept-r` | The eighteen designs |
+| `preview/web/concept-a` to `preview/web/concept-s` | The nineteen designs |
 | `packages/storefront` | Page text shared by the website and all designs; orders and currency for the designs |
 | `packages/ui` | Shared brand theme and components |
 | `packages/mock-data` | Sample data, price calculation, order states, tests |

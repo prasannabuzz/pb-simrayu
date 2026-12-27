@@ -4,7 +4,7 @@ const other = { 'preview/web/concept-k': ['trials/v3-rhododendron', 'charcoal'],
 const { theme } = JSON.parse(readFileSync(new URL('../apps/web/theme.json', import.meta.url), 'utf8'));
 other['apps/web'] = other[`preview/web/concept-${theme}`];
 const files = ['horizontal-color', 'horizontal-reverse-transparent', 'icon-color', 'icon-reverse', 'app-icon-light', 'app-icon-pine'];
-for (const app of ['apps/web', 'apps/ops', 'apps/cms', 'preview/index', 'preview/ops', 'preview/cms', ...[...'abcdefghijklmnopqr'].map((c) => `preview/web/concept-${c}`)]) {
+for (const app of ['apps/web', 'apps/ops', 'apps/cms', 'preview/index', 'preview/ops', 'preview/cms', ...[...'abcdefghijklmnopqrs'].map((c) => `preview/web/concept-${c}`)]) {
   const out = new URL(`../${app}/public/brand/`, import.meta.url);
   mkdirSync(out, { recursive: true });
   // Unchanged files are left alone, so several builds can run at the same time.
