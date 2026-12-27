@@ -55,8 +55,19 @@ export function suggest(plans: Plan[], days: number, use: UseId): Suggestion {
   const data = plans.filter((p) => p.voiceMin === null), list = data.length ? data : plans, max = longest(list), covered = Math.min(days, max);
   const needGb = Math.round(uses.find((u) => u.id === use)!.perDay * covered * 10) / 10;
   const lasts = list.filter((p) => p.days >= covered), fits = lasts.filter((p) => (p.dataGb ?? Infinity) >= needGb).sort((a, b) => a.price.USD - b.price.USD);
-  const plan = fits[0] ?? [...lasts].sort((a, b) => (b.dataGb ?? Infinity) - (a.dataGb ?? Infinity))[0]!;
+  const plan = fits[0] ?? [...lasts].sort((a, b) => size(b) - size(a) || a.price.USD - b.price.USD)[0]!;
   return { plan, needGb, short: days > max ? 'days' : fits.length ? null : 'data' };
+}
+const size = (p: Plan) => p.dataGb ?? Number.MAX_VALUE;
+/** Least data first and unlimited last, then the shortest first. */
+export const bySize = (a: Plan, b: Plan) => size(a) - size(b) || a.days - b.days;
+/** One plan for each amount of data: the cheapest that lasts the trip, or that lasts as long as we sell. `keep` is always in the list, in place of the one we would show for its size. */
+export function plansForTrip(plans: Plan[], days: number, keep?: string): Plan[] {
+  const data = plans.filter((p) => p.voiceMin === null), covered = Math.min(days, longest(data)), out = new Map<number | null, Plan>();
+  for (const p of data.filter((x) => x.days >= covered).sort((a, b) => a.price.USD - b.price.USD)) if (!out.has(p.dataGb)) out.set(p.dataGb, p);
+  const kept = data.find((p) => p.id === keep);
+  if (kept) out.set(kept.dataGb, kept);
+  return [...out.values()].sort(bySize);
 }
 
 // ── The trip ──
